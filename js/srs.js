@@ -205,7 +205,10 @@
     for (var i = 0; i < aufgaben.length; i++) {
       var a = aufgaben[i];
       if (nurPaket && a.paket !== nurPaket) continue;
-      if (nurArt && a.art !== nurArt) continue;
+      // 'stunden' ist keine Art, sondern eine Herkunft: alles, was aus Paulos
+      // Mitschrift stammt. Sonst gehen die Wörter aus den Stunden in der Menge unter.
+      if (nurArt === 'stunden') { if (!a.klasse) continue; }
+      else if (nurArt && a.art !== nurArt) continue;
       var richtungen = a.richtungen || ['pt_de'];
       for (var r = 0; r < richtungen.length; r++) {
         var ri = richtungen[r];
@@ -240,6 +243,15 @@
     // Innerhalb einer gewählten Übungsart gilt deren eigene Reihenfolge: bei
     // Vokabeln das alltäglichste Wort zuerst. Ohne Auswahl die Gesamtreihenfolge.
     neu.sort(function (x, y) {
+      if (nurArt === 'stunden') {
+        // Neueste Stunde zuerst, innerhalb einer Stunde erst Wörter, dann Wendungen, dann Sätze.
+        var kx = x.aufgabe.klasse, ky = y.aufgabe.klasse;
+        if (kx !== ky) return kx < ky ? 1 : -1;
+        var rang = { vokabeln: 0, wendungen: 1, saetze: 2, grammatik: 3, formen: 4 };
+        var rx = rang[x.aufgabe.art] || 0, ry = rang[y.aufgabe.art] || 0;
+        if (rx !== ry) return rx - ry;
+        return (x.aufgabe.stufe || 0) - (y.aufgabe.stufe || 0);
+      }
       var a = nurArt ? (x.aufgabe.stufe != null ? x.aufgabe.stufe : x.aufgabe.platz)
                      : (x.aufgabe.platz || 0);
       var b = nurArt ? (y.aufgabe.stufe != null ? y.aufgabe.stufe : y.aufgabe.platz)

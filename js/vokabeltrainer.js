@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var DATEN = 'daten/trainer.json?v=20261003a';
+  var DATEN = 'daten/trainer.json?v=20261115a';
 
   /** Arbeit, die warten kann, bis der Bildschirm steht. */
   function spaeter(fn) {
@@ -159,8 +159,8 @@
       kachel('mittel', z['geht so'], 'auf dem Weg') +
       kachel('schwach', z['nicht gut'], 'hakt noch');
 
-    var artName = { vokabeln: 'Vokabeln', wendungen: 'Wendungen', formen: 'Verbformen',
-                    grammatik: 'Grammatik', saetze: 'ganze Sätze', alle: 'alles gemischt' };
+    artName = { vokabeln: 'Vokabeln', wendungen: 'Wendungen', formen: 'Verbformen',
+                    grammatik: 'Grammatik', saetze: 'ganze Sätze', stunden: 'Aus deinen Stunden', alle: 'alles gemischt' };
     var gewaehlt = o.art || 'vokabeln';
     if (z.gesehen === 0) {
       text(el.startTitel, 'Fang einfach an');
@@ -201,6 +201,8 @@
    * Die Vorauswahl. Je Art steht dabei, wie viel davon noch nicht gesehen ist,
    * damit er erkennt, wo es noch etwas zu holen gibt.
    */
+  var artName = {};
+
   function zeichneArten(gewaehlt) {
     var staende = PTSrs.staende();
     var offen = {};
@@ -215,6 +217,10 @@
       if (!gesehen) o.offen++;
       var g = offen.alle || (offen.alle = { gesamt: 0, offen: 0 });
       g.gesamt++; if (!gesehen) g.offen++;
+      if (a.klasse) {
+        var k = offen.stunden || (offen.stunden = { gesamt: 0, offen: 0 });
+        k.gesamt++; if (!gesehen) k.offen++;
+      }
     });
     Array.prototype.forEach.call(el.artWahl.querySelectorAll('.art'), function (b) {
       var art = b.dataset.art;

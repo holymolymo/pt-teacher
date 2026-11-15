@@ -199,6 +199,20 @@ def diagnose_bindung(pt, notiz):
 
 # ------------------------------------------------------------------ Karten lesen
 
+# Aus welcher Stunde eine Karte stammt (JJJJ-MM-TT). Damit kann die App
+# gezielt das abfragen, worüber Moritz und Paulo zuletzt gesprochen haben.
+import unicodedata
+def _hnorm(s):
+    s = unicodedata.normalize('NFD', (s or '').strip().lower())
+    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+    s = re.sub(r'''[.!?,;:'"„“”\\/()–—-]''', ' ', s)
+    return re.sub(r'\s+', ' ', s).strip()
+try:
+    HERKUNFT = json.load(open(os.path.join(HIER, '_herkunft.json'), encoding='utf-8'))
+except FileNotFoundError:
+    HERKUNFT = {}
+
+
 def lies_pakete(h):
     raus = []
     for paket in PAKETE:
@@ -217,6 +231,7 @@ def lies_pakete(h):
                 # Aktualität: was erkennbar aus einer Live-Klasse stammt, steht vorne.
                 A = 1.0 if re.search(r'(deiner Klasse|in der Klasse|dein Lehrer|Hat dein Lehrer)', notiz) else 0.0
                 raus.append({
+                    'klasse': HERKUNFT.get(_hnorm(pt), ''),
                     'typ': typ.lower(), 'pt': pt, 'de': de, 'notiz': notiz, 'paket': paket,
                     'F': F, 'G': G, 'A': A, 'fehler': fehler, 'fquelle': quelle,
                     'richtungen': ['pt_de', 'de_pt'],
@@ -241,6 +256,12 @@ def alle_verben():
         import _verben_neu as N
         verben.update(N.VERBEN_NEU)
         reflexive.update(N.REFLEXIVE_NEU)
+    except ImportError:
+        pass
+    try:
+        import _verben_klassen as K      # aus dem Klassen-Dokument, gerechnet
+        for inf, v in K.VERBEN_KLASSEN.items():
+            verben.setdefault(inf, v)
     except ImportError:
         pass
     return V, verben, reflexive
