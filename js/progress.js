@@ -3,7 +3,7 @@
  *
  * Jede abgeschlossene Übung wird
  *   1. lokal gespeichert (localStorage, funktioniert auch offline) und
- *   2. an Supabase geschickt (Tabelle pt_results). Klappt das gerade nicht
+ *   2. an Supabase geschickt (Schublade pt, Tabelle results). Klappt das gerade nicht
  *      (kein Netz), bleibt der Eintrag in einer Warteschlange und wird beim
  *      nächsten Seitenaufruf oder sobald das Netz zurück ist nachgeschickt.
  *   3. Beim Öffnen holt sich die App außerdem alles aus Supabase, was lokal
@@ -13,9 +13,10 @@
  *   <script src="js/progress.js"></script>
  *   PTProgress.save({ exerciseId, exerciseName, topic, sections: [{name, score, total, wrong: [{q,user,correct}]}] })
  *
- * Der Supabase-Schlüssel unten ist der öffentliche "publishable key". Er darf
- * hier stehen; die Tabelle ist per Row-Level-Security so eingestellt, dass die
- * App nur eintragen und lesen kann, nie ändern oder löschen.
+ * Seit 22.12.2026 liegt alles im Brain-Projekt. Die App spricht dort nur mit der
+ * Edge Function „pt-app“ (Quelltext: datenbank/pt-app/index.ts). Die kann nur
+ * anhängen und lesen. Deshalb steht hier KEIN Schlüssel, und es darf auch keiner
+ * hier hinein: Dieses Repo ist öffentlich, das Brain-Projekt nicht.
  */
 
 (function() {
@@ -26,11 +27,11 @@
 
   // ---- Supabase ----
   const SB = {
-    url: 'https://zhddqcgvrfhajbgpekon.supabase.co',
-    key: 'sb_publishable_FuqpDPiql_-yAbBauzq06Q_of3BWnMd',
-    table: 'pt_results'
+    url: 'https://hbidncsgqxucqmubjdjq.supabase.co/functions/v1/pt-app',
+    table: 'results'
   };
-  const SB_HEADERS = { 'apikey': SB.key, 'Authorization': 'Bearer ' + SB.key, 'Content-Type': 'application/json' };
+  const SB_HEADERS = { 'Content-Type': 'application/json' };
+  const UMZUG_KEY = 'pt_teacher_umzug_2026_12';   // einmalig: alles Lokale in die neue Datenbank nachreichen
 
   // ---- lokale Historie ----
   function loadHistory() {
@@ -64,6 +65,12 @@
       if (!h.clientId) { h.clientId = makeClientId(h.timestamp); changed = true; enqueue(h.clientId); }
     });
     if (changed) saveHistory(history);
+    // Umzug vom 22.12.2026: die neue Datenbank war leer. Jedes Gerät reicht seine
+    // Historie einmal nach, doppelte Einträge erkennt sie an der client_id.
+    if (!loadJSON(UMZUG_KEY, null)) {
+      history.forEach(h => enqueue(h.clientId));
+      saveJSON(UMZUG_KEY, new Date().toISOString());
+    }
   }
 
   // ---- Warteschlange ----
@@ -106,11 +113,11 @@
       for (const id of queue) {
         const h = byId[id];
         if (!h) { dequeue(id); continue; }          // gibt es lokal nicht mehr
-        const res = await fetch(SB.url + '/rest/v1/' + SB.table + '?on_conflict=client_id', {
-          method: 'POST', headers: Object.assign({ 'Prefer': 'resolution=ignore-duplicates' }, SB_HEADERS),
+        const res = await fetch(SB.url + '/' + SB.table, {
+          method: 'POST', headers: SB_HEADERS,
           body: JSON.stringify(toRow(h))
         });
-        if (res.ok || res.status === 409) { dequeue(id); sent++; }
+        if (res.ok) { dequeue(id); sent++; }
         else { throw new Error('Supabase ' + res.status); }
       }
       setMeta({ lastPush: new Date().toISOString(), lastError: null });
@@ -127,7 +134,7 @@
     const m = meta();
     if (!opts.force && m.lastPull && (Date.now() - new Date(m.lastPull).getTime()) < 30 * 60 * 1000) return 0; // max. alle 30 Min
     try {
-      const res = await fetch(SB.url + '/rest/v1/' + SB.table + '?select=client_id,client_ts,created_at,exercise_id,exercise_name,topic,total_score,total_count,pct,sections&order=created_at.asc&limit=' + MAX_HISTORY, { headers: SB_HEADERS });
+      const res = await fetch(SB.url + '/' + SB.table + '?limit=' + MAX_HISTORY);
       if (!res.ok) throw new Error('Supabase ' + res.status);
       const rows = await res.json();
       const history = loadHistory();

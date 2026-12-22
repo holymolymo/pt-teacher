@@ -10,26 +10,25 @@ Am Anfang jeder Sitzung aufrufen, zusammen mit pull_results.py:
     python3 tools/pull_vokabeln.py --tage 7   # nur die letzte Woche
     python3 tools/pull_vokabeln.py --json     # roh zum Weiterrechnen
 
-ACHTUNG: Das Supabase-Projekt ist im Gratis-Tarif und pausiert nach etwa einer
-Woche ohne Zugriff. Kommt hier ein Verbindungsfehler, ist es meist nur das.
-Aufwecken über den Supabase-MCP (restore_project) oder die Weboberfläche,
-dann dauert es ein bis zwei Minuten. Moritz' Antworten gehen dabei nicht
-verloren, sie warten auf seinem Gerät in der Warteschlange.
+Die Daten liegen seit 22.12.2026 im Brain-Projekt (Schublade pt), der Weg führt
+über die Edge Function „pt-app“ und braucht keinen Schlüssel. Kommt hier ein
+Verbindungsfehler, geht nichts verloren: Moritz' Antworten warten auf seinem
+Gerät in der Warteschlange.
+
+Zeilen mit quelle = 'uebernahme' sind keine Antworten. Das ist der Lernstand,
+den ein Gerät beim Umzug einmal nachgereicht hat. Sie zählen beim Stand mit,
+aber nicht bei Antworten und Lerntagen.
 """
 
-import argparse, collections, json, sys, urllib.error, urllib.request
+import argparse, collections, json, sys, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
-URL   = 'https://zhddqcgvrfhajbgpekon.supabase.co'
-KEY   = 'sb_publishable_FuqpDPiql_-yAbBauzq06Q_of3BWnMd'
+URL   = 'https://hbidncsgqxucqmubjdjq.supabase.co/functions/v1/pt-app'
 NOTEN = {0: 'nicht gut', 1: 'geht so', 2: 'sitzt'}
 
 
 def hole(pfad, params):
-    frage = '&'.join(f'{k}={v}' for k, v in params.items())
-    req = urllib.request.Request(
-        f'{URL}/rest/v1/{pfad}?{frage}',
-        headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY})
+    req = urllib.request.Request(f'{URL}/{pfad}?{urllib.parse.urlencode(params)}')
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
@@ -41,16 +40,15 @@ def main():
     p.add_argument('--json', action='store_true', help='Rohdaten ausgeben')
     a = p.parse_args()
 
-    params = {'select': '*', 'order': 'client_ts.desc', 'limit': '5000'}
+    params = {'limit': '10000'}
     if a.tage:
         seit = (datetime.now(timezone.utc) - timedelta(days=a.tage)).isoformat()
-        params['client_ts'] = f'gte.{seit}'
+        params['seit'] = seit
 
     try:
-        log = hole('pt_vokabel_log', params)
+        log = hole('vokabel_log', params)
     except urllib.error.URLError as e:
         print(f'Kein Zugriff auf die Datenbank: {e}')
-        print('Wahrscheinlich pausiert das Projekt. Siehe Hinweis oben im Skript.')
         sys.exit(1)
 
     if a.json:
@@ -60,13 +58,15 @@ def main():
     if not log:
         print('Noch keine einzige Antwort im Vokabeltrainer.')
         print('Entweder hat Moritz noch nicht angefangen, oder seine Antworten hängen')
-        print('noch in der Warteschlange auf dem Gerät, weil die Datenbank schlief.')
+        print('noch auf dem Gerät und kommen beim nächsten Öffnen der App.')
         return
 
     # Aktueller Stand je Aufgabe = neueste Zeile (die Liste kommt absteigend sortiert)
     stand = {}
     for z in log:
         stand.setdefault(z['aufgabe_id'], z)
+    uebernommen = sum(1 for z in log if z.get('quelle') == 'uebernahme')
+    log = [z for z in log if z.get('quelle') != 'uebernahme']
 
     noten = collections.Counter(z['note'] for z in stand.values())
     pakete = collections.defaultdict(lambda: collections.Counter())
@@ -74,10 +74,13 @@ def main():
         pakete[z.get('paket') or '?'][z['note']] += 1
 
     tage = collections.Counter(z['client_ts'][:10] for z in log)
-    erste, letzte = log[-1]['client_ts'][:16], log[0]['client_ts'][:16]
 
-    print(f'{len(log)} Antworten auf {len(stand)} verschiedene Aufgaben')
-    print(f'von {erste} bis {letzte}, an {len(tage)} verschiedenen Tagen\n')
+    print(f'{len(log)} Antworten, {len(stand)} verschiedene Aufgaben mit Lernstand')
+    if uebernommen:
+        print(f'davon {uebernommen} Lernstände beim Umzug vom Gerät übernommen (ohne einzelne Antworten)')
+    if log:
+        print(f'von {log[-1]["client_ts"][:16]} bis {log[0]["client_ts"][:16]}, an {len(tage)} verschiedenen Tagen')
+    print()
 
     print('Wie steht es um die Aufgaben, die er schon gesehen hat:')
     for n in (2, 1, 0):
@@ -100,7 +103,7 @@ def main():
         print(f'\nWas gerade nicht sitzt ({len(schwach)} Aufgaben, hier {min(grenze, len(schwach))}):')
         for z in schwach[:grenze]:
             antwort = f'  er tippte: {z["antwort"]}' if z.get('antwort') else ''
-            print(f'   [{z.get("paket","?")[:12]:13}] {(z.get("pt") or "")[:40]:42} {(z.get("de") or "")[:34]}{antwort}')
+            print(f'   [{(z.get("paket") or "?")[:12]:13}] {(z.get("pt") or "")[:40]:42} {(z.get("de") or "")[:34]}{antwort}')
 
     falsch = [z for z in log if z.get('antwort') and z.get('richtig') is False]
     if falsch:

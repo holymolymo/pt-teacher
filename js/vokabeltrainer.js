@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var DATEN = 'daten/trainer.json?v=20261115a';
+  var DATEN = 'daten/trainer.json?v=20261222b';
 
   /** Arbeit, die warten kann, bis der Bildschirm steht. */
   function spaeter(fn) {
@@ -117,6 +117,7 @@
       // erst, wenn die erste Karte längst steht.
       spaeter(function () {
         if (!window.PTVokabelSync) return;
+        PTVokabelSync.reicheStandNach(daten.aufgaben);
         PTVokabelSync.hole().then(function (r) { if (r && r.uebernommen) zeigeStart(); });
       });
     }).catch(function () {

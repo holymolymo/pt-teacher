@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Holt Moritz' Übungsergebnisse aus Supabase (Tabelle pt_results) und gibt sie
+Holt Moritz' Übungsergebnisse aus Supabase (Brain-Projekt, Schublade pt, Tabelle results) und gibt sie
 im selben Textformat aus, das früher der "In Zwischenablage kopieren"-Knopf
 erzeugt hat. Für Claude zum Lesen am Session-Start.
 
@@ -10,25 +10,18 @@ Aufruf:
   python3 tools/pull_results.py --since 2026-08-01
   python3 tools/pull_results.py --json     # Rohdaten
 
-Der Schlüssel ist der öffentliche "publishable key" (steht auch in js/progress.js).
+Der Weg führt über die Edge Function „pt-app“ und braucht keinen Schlüssel.
 """
 import argparse, json, sys, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 
-URL   = "https://zhddqcgvrfhajbgpekon.supabase.co"
-KEY   = "sb_publishable_FuqpDPiql_-yAbBauzq06Q_of3BWnMd"
-TABLE = "pt_results"
+URL   = "https://hbidncsgqxucqmubjdjq.supabase.co/functions/v1/pt-app"
 
 def fetch(since=None, limit=1000):
-    params = {
-        "select": "id,created_at,client_ts,device,exercise_id,exercise_name,topic,total_score,total_count,pct,sections",
-        "order": "created_at.asc",
-        "limit": str(limit),
-    }
+    params = {"limit": str(limit)}
     if since:
-        params["created_at"] = "gte." + since
-    q = urllib.parse.urlencode(params, safe=".,:+")
-    req = urllib.request.Request(f"{URL}/rest/v1/{TABLE}?{q}", headers={"apikey": KEY, "Authorization": f"Bearer {KEY}"})
+        params["seit"] = since
+    req = urllib.request.Request(f"{URL}/results?{urllib.parse.urlencode(params)}")
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read().decode("utf-8"))
 

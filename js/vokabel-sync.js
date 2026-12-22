@@ -15,22 +15,23 @@
         Gerät den Stand übernehmen kann, ohne nachzurechnen, und damit ich den
         Stand lesen kann, ohne die Datendatei zu kennen.
 
-   WICHTIG: Das Supabase-Projekt liegt im Gratis-Tarif und pausiert nach etwa
-   einer Woche ohne Zugriff. Dann schlagen die Sendeversuche fehl. Das ist kein
-   Datenverlust: die Warteschlange bleibt liegen und wird abgearbeitet, sobald
-   die Datenbank wieder da ist. Die App funktioniert währenddessen vollständig.
+   Seit 22.12.2026 liegt alles im Brain-Projekt, das täglich benutzt wird und
+   deshalb nicht einschläft. Die App spricht nur mit der Edge Function „pt-app“
+   (Quelltext: datenbank/pt-app/index.ts), die anhängen und lesen kann. Hier
+   steht KEIN Schlüssel und es darf auch keiner hier hinein, das Repo ist
+   öffentlich. Ist die Datenbank einmal weg, bleibt die Warteschlange liegen
+   und wird später abgearbeitet. Die App funktioniert währenddessen vollständig.
    ========================================================================== */
 
 (function () {
   'use strict';
 
   var SB = {
-    url: 'https://zhddqcgvrfhajbgpekon.supabase.co',
-    key: 'sb_publishable_FuqpDPiql_-yAbBauzq06Q_of3BWnMd',
-    tabelle: 'pt_vokabel_log',
-    sicht: 'pt_vokabel_stand'
+    url: 'https://hbidncsgqxucqmubjdjq.supabase.co/functions/v1/pt-app',
+    tabelle: 'vokabel_log',
+    sicht: 'vokabel_stand'
   };
-  var KOPF = { 'apikey': SB.key, 'Authorization': 'Bearer ' + SB.key, 'Content-Type': 'application/json' };
+  var KOPF = { 'Content-Type': 'application/json' };
 
   var Q_KEY    = 'pt_vokabel_queue';
   var META_KEY = 'pt_vokabel_sync_meta';
@@ -89,9 +90,9 @@
     try {
       while (q.length) {
         var teil = q.slice(0, BUENDEL);
-        var res = await fetch(SB.url + '/rest/v1/' + SB.tabelle + '?on_conflict=client_id', {
+        var res = await fetch(SB.url + '/' + SB.tabelle, {
           method: 'POST',
-          headers: Object.assign({}, KOPF, { 'Prefer': 'resolution=ignore-duplicates,return=minimal' }),
+          headers: KOPF,
           body: JSON.stringify(teil)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -132,8 +133,7 @@
     if (!erzwingen && m.letzterAbruf && (Date.now() - new Date(m.letzterAbruf)) < 2 * 3600 * 1000) return null;
     if (!navigator.onLine) return null;
     try {
-      var res = await fetch(SB.url + '/rest/v1/' + SB.sicht +
-        '?select=aufgabe_id,richtung,note,wdh,intervall,faktor,faellig,client_ts&limit=5000', { headers: KOPF });
+      var res = await fetch(SB.url + '/' + SB.sicht + '?limit=10000');
       if (!res.ok) throw new Error('HTTP ' + res.status);
       var zeilen = await res.json();
       var uebernommen = window.PTSrs ? window.PTSrs.uebernehme(zeilen) : 0;
@@ -144,6 +144,32 @@
       meta({ fehler: String(e.message || e) });
       return null;
     }
+  }
+
+  /**
+   * Einmaliger Umzug (22.12.2026): Die neue Datenbank war leer, der Lernstand
+   * steht aber auf dem Gerät. Jedes Gerät reicht seinen Stand einmal nach.
+   * Die Kennung hängt nur am Inhalt, ein zweiter Versuch legt nichts doppelt an.
+   */
+  async function reicheStandNach(aufgaben) {
+    if (meta().standNachgereicht || !navigator.onLine || !window.PTSrs) return 0;
+    var staende = PTSrs.staende(), je = {}, zeilen = [], jetzt = new Date().toISOString();
+    (aufgaben || []).forEach(function (a) { je[a.id] = a; });
+    for (var k in staende) {
+      var s = staende[k], teil = k.split('|'), a = je[teil[0]] || {};
+      if (!s.wdh) continue;
+      zeilen.push({ client_id: 'umzug-' + teil[0] + '-' + teil[1] + '-' + s.wdh + '-' + s.faellig, client_ts: jetzt,
+                    device: geraet(), aufgabe_id: teil[0], richtung: teil[1], pt: a.pt, de: a.de, paket: a.paket,
+                    note: s.note, wdh: s.wdh, intervall: s.iv, faktor: s.ease, faellig: s.faellig, quelle: 'uebernahme' });
+    }
+    try {
+      for (var i = 0; i < zeilen.length; i += BUENDEL) {
+        var res = await fetch(SB.url + '/' + SB.tabelle, { method: 'POST', headers: KOPF, body: JSON.stringify(zeilen.slice(i, i + BUENDEL)) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+      }
+      meta({ standNachgereicht: jetzt });
+      return zeilen.length;
+    } catch (e) { return 0; }      // beim nächsten Öffnen noch einmal
   }
 
   /** Notausgang ohne Cloud: alles als Datei speichern. */
@@ -163,7 +189,7 @@
   }
 
   window.PTVokabelSync = {
-    merke: merke, sende: sende, hole: hole, status: status, alsDatei: alsDatei,
+    merke: merke, sende: sende, hole: hole, reicheStandNach: reicheStandNach, status: status, alsDatei: alsDatei,
     SUPABASE: { url: SB.url, tabelle: SB.tabelle }
   };
 
@@ -173,7 +199,7 @@
     var q = lies(Q_KEY, []);
     if (!q.length || !navigator.sendBeacon) return;
     try {
-      var url = SB.url + '/rest/v1/' + SB.tabelle + '?apikey=' + encodeURIComponent(SB.key);
+      var url = SB.url + '/' + SB.tabelle;
       // Obergrenze für sendBeacon liegt bei 64 kB. Deshalb nur zwanzig Zeilen
       // und ohne die langen Textfelder; die kommen beim nächsten regulären
       // Versand ohnehin mit, die Warteschlange bleibt ja stehen.
@@ -183,7 +209,8 @@
                  richtig: z.richtig, ms: z.ms, wdh: z.wdh, intervall: z.intervall,
                  faktor: z.faktor, faellig: z.faellig };
       });
-      var blob = new Blob([JSON.stringify(schlank)], { type: 'application/json' });
+      // text/plain, weil der Browser sonst erst nachfragt und die Seite dann schon zu ist
+      var blob = new Blob([JSON.stringify(schlank)], { type: 'text/plain' });
       navigator.sendBeacon(url, blob);   // best effort, die Warteschlange bleibt trotzdem stehen
     } catch (e) {}
   });
