@@ -14,6 +14,7 @@ neuesten 20 Prozent der Antworten besser sind, die beim Suchen nicht dabei waren
 Das Skript schreibt nichts. Die Zeile „PROFIL“ trägt der Nachtlauf in pt.profil ein
 (name = 'fsrs'), die App holt sie beim nächsten Öffnen.
 """
+import re
 import json, math, random, sys, urllib.request
 from datetime import datetime, timedelta
 
@@ -54,7 +55,7 @@ def verlaeufe(log):
     for z in log:
         if z.get('quelle') == 'uebernahme' or z.get('note') is None or z.get('richtung') in ('meldung', 'wunsch', 'check'):
             continue
-        t = datetime.fromisoformat(z['client_ts'].replace('Z', '+00:00')).astimezone() - timedelta(hours=4)
+        t = datetime.fromisoformat(re.sub(r'\.\d+', '', z['client_ts']).replace('Z', '+00:00')).astimezone() - timedelta(hours=4)
         je.setdefault((z['aufgabe_id'], z['richtung']), []).append((t, t.date().toordinal(), {0: 1, 1: 2, 2: 3}[z['note']]))
     return [[(t, g) for _, t, g in sorted(v)] for v in je.values() if len(v) > 1]
 
