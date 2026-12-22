@@ -20,8 +20,9 @@
 (function () {
   'use strict';
 
-  var DATEN = 'daten/trainer.json?v=20261222h';
-  var FRAGEN_CHAT = 'https://claude.ai/new?q=Portugiesisch-Frage%3A%20';   // neuer Chat, dort greift die Fähigkeit „portugiesisch“
+  var DATEN = 'daten/trainer.json?v=20261222i';
+  /** Neuer Chat in Claude mit fertigem Text. Dort greift die Fähigkeit „portugiesisch“ und legt Karten direkt an. */
+  function wuensche(t) { window.open('https://claude.ai/new?q=' + encodeURIComponent('Portugiesisch: ' + t), '_blank', 'noopener'); }
   var PAKET = 12;
 
   var THEMEN = { 1: 'Kennenlernen und Smalltalk', 2: 'Essen und Restaurant', 3: 'Einkaufen und Geld', 4: 'Reisen und Wege',
@@ -49,7 +50,7 @@
 
   var el = {}, daten = null, basis = null, liste = [], pos = 0, aktuell = null, gezeigt = false;
   var begonnen = 0, bilanz = { 0: 0, 1: 0, 2: 0 }, wiederholt = {}, beantwortet = 0, falsche = [];
-  var aufgedeckt = 0, verlauf = [];
+  var aufgedeckt = 0, verlauf = [], paketeOffen = '';
   var tonKnopf = null, runde = { art: 'heute' }, nachDeutsch = null, nachPt = null, tippt = false, hoert = false, auswahl = [];
   var ANSICHTEN = ['start', 'themaSeite', 'gram', 'gramSeite', 'check', 'uebung', 'schluss'];
 
@@ -143,9 +144,12 @@
         'privaten Fenster bist. Mach Platz auf dem Handy oder öffne die App normal. Deine Antworten gehen solange direkt in die Datenbank.');
     };
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') verlassen();
+      if (document.visibilityState === 'hidden') { verlassen(); if (uebt()) merkeKurz(); return; }
+      // Zurück aus Claude: neue Karten gleich holen, ohne eine laufende Runde zu stören.
+      if (daten && window.PTVokabelSync) PTVokabelSync.holeKarten().then(function (k) { if (k && k.neu) { vereine(k.daten); if (!uebt()) route(); } });
     });
     window.addEventListener('pagehide', verlassen);
+    window.addEventListener('scroll', checkKnopf, { passive: true });
     window.addEventListener('hashchange', route);
     lade();
   }
@@ -216,7 +220,7 @@
       if (je[c.id] != null) return;
       je[c.id] = auf.length;
       auf.push(mitTreppe({ id: c.id, typ: 'karte', pt: c.pt, de: c.de, notiz: c.notiz || '', bsp: c.bsp, bsp_de: c.bsp_de,
-        thema: c.thema, art: c.art, nutzen: c.nutzen, quelle: c.quelle, klasse: c.klasse || '', neu_am: c.neu_am, paket: 'chat', F: 0.6, fehler: [] }));
+        thema: c.thema, art: c.art === 'grammatik' ? 'wendungen' : c.art, auch: c.auch, nutzen: c.nutzen, quelle: c.quelle, klasse: c.klasse || '', neu_am: c.neu_am, paket: 'chat', F: 0.6, fehler: [] }));
     });
     daten = { aufgaben: auf, formtabellen: basis.formtabellen };
     nachDeutsch = {}; nachPt = {};
@@ -286,7 +290,7 @@
   }
   /** Aus Runde oder Einstufung zurück dorthin, wo er herkam. Eine Tagesrunde führt zur Startseite. */
   function weg() {
-    verlassen();
+    verlassen(); if (beantwortet) merkeKurz();
     if (!el.uebung.classList.contains('versteckt') && beantwortet && window.PTVokabelSync) PTVokabelSync.sende();
     if (verlauf.length > 1) { verlauf.pop(); history.back(); }
     else if (runde.art === 'heute' || check && check.dannLos) location.replace('index.html');
@@ -327,10 +331,6 @@
     if (u.gruppen.fragen) el.eigene.appendChild(zeile(bild('frage'), 'Aus deinen Fragen', stand(u.gruppen.fragen), function () { gehe('fragen'); }));
     var k = Object.keys(u.stunden).sort().reverse();
     if (k.length) el.eigene.appendChild(zeile(bild('stunde'), 'Aus den Stunden mit Paulo', k.length + ' Stunden, zuletzt ' + tagKurz(k[0]), function () { gehe('stunden'); }));
-    if (FRAGEN_CHAT) {
-      var f = zeile(bild(16), 'Claude etwas fragen', 'Öffnet den Chat in Claude. Deine Frage wird hier zur Karte.', function () { window.open(FRAGEN_CHAT, '_blank', 'noopener'); });
-      el.eigene.appendChild(f);
-    }
 
     el.themen.textContent = '';
     THEMEN_FOLGE.forEach(function (t) {
@@ -348,7 +348,7 @@
     } else zeig(el.startHinweis, false);
   }
   function stand(g) {
-    return !g.gesehen ? g.gesamt + ' Wörter und Sätze' : g.sitzt ? g.sitzt + ' von ' + g.gesamt + ' sitzen' : g.gesehen + ' von ' + g.gesamt + ' gesehen';
+    return !g.gesehen ? g.gesamt + ' Wörter und Sätze' : g.sitzt + ' von ' + g.gesamt + ' kannst du';
   }
   function leiste(g) {
     var l = neuEl('div', 'leiste');
@@ -411,17 +411,28 @@
     ansicht('themaSeite', s.titel, true);
     var staende = PTSrs.staende(), st = s.pakete.map(function (p) { return paketStand(p, staende); }), reihe = s.pakete.map(function (p, i) { return i; });
     if (s.neuesteZuerst) reihe.reverse();
-    var naechstes = reihe.filter(function (i) { return st[i].gesehen < st[i].gesamt; })[0], fertig = st.filter(function (x) { return x.gesehen === x.gesamt; }).length;
-    text(el.themaText, s.liste.length + ' Wörter und Sätze in ' + s.pakete.length + ' Päckchen' + (fertig ? ', ' + fertig + ' davon durch.' : s.neuesteZuerst ? '. Das zuletzt Gefragte steht oben.' : '. Das Nützlichste kommt zuerst.'));
-    text(el.themaLos, naechstes == null ? 'Alles auffrischen' : fertig || st[naechstes].gesehen ? 'Weiter mit Päckchen ' + (naechstes + 1) : 'Päckchen ' + (naechstes + 1) + ' starten');
+    var naechstes = reihe.filter(function (i) { return st[i].gesehen < st[i].gesamt; })[0];
+    var ges = st.reduce(function (n, x) { return n + x.gesehen; }, 0), sitzt = st.reduce(function (n, x) { return n + x.sitzt; }, 0);
+    text(el.themaText, !ges ? s.liste.length + ' Wörter und Sätze, immer zwölf auf einmal. ' + (s.neuesteZuerst ? 'Das zuletzt Gefragte kommt zuerst.' : 'Das Nützlichste kommt zuerst.')
+      : sitzt + ' von ' + s.liste.length + ' kannst du, ' + (ges - sitzt) + ' lernst du gerade.');
+    text(el.themaLos, naechstes == null ? 'Alles auffrischen' : ges ? 'Weiter üben' : 'Die ersten ' + s.pakete[naechstes].length + ' üben');
     el.themaLos.onclick = function () { freischalten(); beginne(naechstes == null ? { art: 'paket', ids: ids(s.liste), name: s.titel } : { art: 'paket', ids: ids(s.pakete[naechstes]), name: s.titel }); };
-    zeig(el.themaCheck, false);
+    zeig(el.themaCheck, false); mehrDazu(s);
     el.pakete.textContent = '';
-    kuerze(reihe, 8, function (i) {
+    var auf = neuEl('button', 'leise', 'Alle ' + s.pakete.length + ' Päckchen ansehen'), huelle = neuEl('div', 'fuss'); auf.type = 'button'; huelle.appendChild(auf); el.pakete.appendChild(huelle);
+    auf.addEventListener('click', function () { huelle.remove(); paketeOffen = s.hash; reihe.forEach(paketZeile); });
+    if (paketeOffen === s.hash) auf.click();
+    function paketZeile(i) {
       var p = s.neuesteZuerst ? s.pakete[i].slice().reverse() : s.pakete[i];
       el.pakete.appendChild(zeile(ring(st[i].anteil, st[i].gesehen === st[i].gesamt && !st[i].hakt ? '✓' : String(i + 1)), 'Päckchen ' + (i + 1),
         p.slice(0, 3).map(kurzWort).join(', ') + ' …', function () { gehe(s.hash + '/' + (i + 1)); }, i === naechstes ? 'jetzt' : ''));
-    });
+    }
+  }
+  /** „Mehr Wörter dazu“: öffnet Claude mit fertigem Wunsch, die Karten kommen von selbst zurück. */
+  function mehrDazu(s) {
+    var an = /^thema\//.test(s.hash) && !(s.nr && !s.allein);
+    zeig(el.themaMehr, an);
+    if (an) el.themaMehr.onclick = function () { wuensche('Mehr Wörter zum Thema ' + s.titel); };
   }
   function zeigePaket(s) {
     var p = s.pakete[s.nr - 1], staende = PTSrs.staende(), st = paketStand(p, staende), farbe = { 'sitzt': 'g', 'geht so': 'm', 'nicht gut': 'r' };
@@ -429,7 +440,7 @@
     text(el.themaText, (s.allein ? '' : s.titel + '. ') + (st.gesehen ? st.gesehen + ' von ' + st.gesamt + ' schon geübt. ' : '') + 'Tippe auf ein Wort, um es zu hören.');
     text(el.themaLos, st.gesehen === st.gesamt ? 'Noch einmal üben' : 'Diese ' + p.length + ' üben');
     el.themaLos.onclick = function () { freischalten(); beginne({ art: 'paket', ids: ids(p), name: s.titel }); };
-    zeig(el.themaCheck, st.gesehen < st.gesamt);
+    mehrDazu(s); zeig(el.themaCheck, st.gesehen < st.gesamt);
     el.themaCheck.onclick = function () { starteCheck({ art: 'paket', ids: ids(p) }); };
     el.pakete.textContent = '';
     p.forEach(function (a) {
@@ -444,7 +455,7 @@
     ansicht('themaSeite', 'Stunden mit Paulo', true);
     var st = PTSrs.uebersicht(daten.aufgaben).stunden, k = Object.keys(st).sort().reverse();
     text(el.themaText, 'Alles, was ihr zusammen aufgeschrieben habt. Die neueste Stunde steht oben.');
-    text(el.themaLos, 'Letzte Stunde üben'); zeig(el.themaCheck, false);
+    text(el.themaLos, 'Letzte Stunde üben'); zeig(el.themaCheck, false); zeig(el.themaMehr, false);
     el.themaLos.onclick = function () { freischalten(); beginne({ art: 'stunde', klasse: k[0], name: 'Stunde vom ' + tagKurz(k[0]) }); };
     el.pakete.textContent = '';
     kuerze(k, 6, function (x) {
@@ -507,7 +518,7 @@
   /** wahl: nur ein Päckchen. dannLos: danach gleich die erste Runde starten. */
   function starteCheck(wahl, dannLos) {
     check = { wahl: wahl, nr: 0, kennt: 0, gesamt: 0, dannLos: dannLos };
-    ansicht('check', 'Was kennst du noch nicht?', true);
+    ansicht('check', 'Welche kennst du nicht?', true);
     adresse('#runde/einstufung');
     checkSeite();
   }
@@ -515,7 +526,7 @@
     check.liste = PTSrs.einstufung(daten.aufgaben, check.wahl || {}); check.unbekannt = {};
     if (!check.liste.length) return checkEnde();
     check.nr++;
-    text(el.checkText, 'Tippe alles an, was du nicht sicher weißt. Den Rest frage ich dich erst viel später wieder. ' + (check.wahl ? '' : 'Seite ' + check.nr + ' von ' + CHECK_RUNDEN + '.'));
+    text(el.checkText, 'Tippe sie an.' + (check.wahl ? '' : ' Seite ' + check.nr + ' von ' + CHECK_RUNDEN + '.'));
     el.chips.textContent = '';
     check.liste.forEach(function (a) {
       var b = neuEl('button', 'chip', a.pt), d = neuEl('span', '', ''); b.type = 'button'; b.appendChild(d);
@@ -523,15 +534,22 @@
         var an = !check.unbekannt[a.id];
         if (an) check.unbekannt[a.id] = 1; else delete check.unbekannt[a.id];
         b.classList.toggle('neu', an); text(d, an ? a.de : '');
-        text(el.checkWeiter, Object.keys(check.unbekannt).length === check.liste.length ? 'Weiter' : 'Den Rest kenne ich');
+        checkKnopf();
       });
       el.chips.appendChild(b);
     });
-    text(el.checkWeiter, 'Alle kenne ich');
-    zeig(el.checkEnde, !check.wahl);
-    window.scrollTo(0, 0);
+    zeig(el.checkEnde, !check.wahl); text(el.checkEnde, check.dannLos ? 'Überspringen' : 'Beenden');
+    window.scrollTo(0, 0); check.gesehen = false; checkKnopf();
+  }
+  /** Erst wenn alle Wörter zu sehen waren, darf er den Rest als bekannt abhaken. */
+  function checkKnopf() {
+    if (!check || el.check.classList.contains('versteckt') || !el.chips.lastChild) return;
+    if (el.chips.lastChild.getBoundingClientRect().bottom <= el.checkWeiter.getBoundingClientRect().top + 4) check.gesehen = true;
+    var u = Object.keys(check.unbekannt).length;
+    text(el.checkWeiter, !check.gesehen ? 'Weiter unten geht es weiter' : !u ? 'Alle kenne ich' : u === check.liste.length ? 'Weiter' : 'Den Rest kenne ich');
   }
   function checkWeiter() {
+    if (!check.gesehen) return window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
     PTSrs.eingestuft(check.liste, check.unbekannt);
     var u = Object.keys(check.unbekannt).length;
     check.gesamt += check.liste.length; check.kennt += check.liste.length - u;
@@ -542,7 +560,9 @@
     var c = check;
     if (window.PTVokabelSync) PTVokabelSync.sende();
     if (!c.wahl && c.gesamt) PTSrs.geprueft(true);
-    if (c.dannLos && c.gesamt) return beginne({ art: 'heute' });
+    // Übersprungen: heute und morgen nicht wieder fragen, unter Vokabeln steht sie weiter bereit.
+    if (c.dannLos && !c.gesamt) lokal('pt_check_spaeter', PTSrs.heute());
+    if (c.dannLos) return beginne({ art: 'heute' });
     if (verlauf.length > 1) verlauf.pop();
     try { history.replaceState(null, '', verlauf[verlauf.length - 1] || '#vokabeln'); } catch (e) {}
     route();
@@ -571,7 +591,7 @@
   function rundeSichern() {
     if (!liste.length || !aktuell || !el.uebung || el.uebung.classList.contains('versteckt')) return;
     lokal(RUNDE_KEY, JSON.stringify({ zeit: Date.now(), pos: pos + (aktuell.verbucht ? 1 : 0), beantwortet: beantwortet,
-      bilanz: bilanz, runde: runde, falsche: falsche, aufgaben: liste.map(function (e) { return [e.aufgabe.id, e.richtung, e.nochmal ? 1 : 0]; }) }));
+      bilanz: bilanz, runde: runde, falsche: falsche, aufgaben: liste.map(function (e) { return [e.aufgabe.id, e.richtung, e.nochmal ? 1 : 0].concat(e.nr == null ? [] : e.nr); }) }));
   }
   function rundeVergessen() { try { localStorage.removeItem(RUNDE_KEY); } catch (e) {} }
   function offeneRunde() {
@@ -592,7 +612,7 @@
   function rundeFortsetzen(r) {
     var je = {}, staende = PTSrs.staende();
     daten.aufgaben.forEach(function (a) { je[a.id] = a; });
-    var weiter = r.aufgaben.slice(r.pos).map(function (p) { if (!je[p[0]]) return null; var e = eintrag(je[p[0]], p[1], staende); e.nochmal = !!p[2]; return e; }).filter(Boolean);
+    var weiter = r.aufgaben.slice(r.pos).map(function (p) { if (!je[p[0]]) return null; var e = eintrag(je[p[0]], p[1], staende); e.nochmal = !!p[2]; if (p[3] != null) e.nr = p[3]; return e; }).filter(Boolean);
     if (!weiter.length) { rundeVergessen(); return false; }
     liste = weiter; pos = 0; wiederholt = {}; falsche = r.falsche || [];
     beantwortet = r.beantwortet || 0; bilanz = r.bilanz || { 0: 0, 1: 0, 2: 0 };
@@ -635,11 +655,40 @@
 
   function naechste() {
     if (pos >= liste.length) return schliesse();
-    aktuell = liste[pos];
+    aktuell = liste[pos]; wechsle(aktuell);
     gezeigt = false; begonnen = Date.now();
     zeichne();
     rundeSichern();
   }
+
+  /**
+   * Beim Wiederholen wechselt der Satz, die Kennung bleibt. Sonst lernt er die eine Zeile auswendig
+   * statt des Wortes oder der Form.
+   */
+  function wechsle(e) {
+    var a = e.aufgabe, ri = e.richtung, x, l, n;
+    if (e.gewechselt || (e.nochmal && e.nr == null)) return;
+    e.gewechselt = true;
+    var satz = ri === 'satz' && a.bsp2, form = a.satz && !a.wann && (ri === 'luecke' || ri === 'wahl');
+    if (!satz && !form) return;
+    // Gezählt wird, wie oft die Karte in einer Runde dran war, nicht wie oft er geantwortet hat. Sonst käme nach
+    // einem Fehler mit Wiederholung am nächsten Tag wieder derselbe Satz.
+    if (e.nr == null) {
+      var m = {}; try { m = JSON.parse(lokal('pt_satz') || '{}') || {}; } catch (f) {}
+      e.nr = m[a.id + '|' + ri] || 0; m[a.id + '|' + ri] = e.nr + 1; lokal('pt_satz', JSON.stringify(m));
+    }
+    n = e.nr;
+    if (satz) {
+      // Beim ersten Mal ein Satz, den er noch nicht gelesen hat. Der Satz der Karte kommt erst danach dran.
+      if (n % (a.bsp2.length + 1) === a.bsp2.length) return;
+      l = a.bsp2[n % (a.bsp2.length + 1)]; x = kopie(a); x.bsp = l[0]; x.bsp_de = l[1]; e.aufgabe = x;
+    } else {
+      l = daten.aufgaben.filter(function (b) { return b.g === a.g && b.v === a.v && b.satz && !b.wann && b.pt.toLowerCase() === a.pt.toLowerCase() && (ri === 'luecke' || b.wahl); });
+      if (l.length < 2) return;
+      x = kopie(l[(l.indexOf(a) + n + (ri === 'luecke' ? 1 : 0)) % l.length]); x.id = a.id; e.aufgabe = x;
+    }
+  }
+  function kopie(a) { var n = {}; for (var k in a) n[k] = a[k]; return n; }
 
   function kurzGenug(pt) { return pt.indexOf('+') < 0 && pt.split(' / ')[0].split(/\s+/).length <= 4; }
   /** Satz mit Lücke in die Karte schreiben. wort = null: Lücke leer lassen. */
@@ -656,8 +705,8 @@
     var neu = !st && !aktuell.vorherS;
     // Gezählt werden nur die Aufgaben der Runde. Was nach einem Fehler noch einmal kommt, heißt „Nochmal“.
     var offen = liste.slice(pos).filter(function (e) { return !e.nochmal; }).length, alle = beantwortet + offen;
-    text(el.zaehler, aktuell.nochmal ? 'Nochmal' : (beantwortet + 1) + ' / ' + alle);
-    el.balken.firstElementChild.style.width = Math.round(pos / liste.length * 100) + '%';
+    text(el.zaehler, aktuell.nochmal ? (neu ? 'Dazu' : 'Nochmal') : (beantwortet + 1) + ' / ' + alle);
+    el.balken.firstElementChild.style.width = Math.round(beantwortet / Math.max(1, alle) * 100) + '%';
 
     [el.antwort, el.notiz, el.beispiel, el.noten, el.tippfehlerKnopf, el.andersKnopf, el.quatschKnopf, el.hilf, el.eingabe, el.optionen, el.weissNicht, el.urteil, el.weiterGeht]
       .forEach(function (e) { zeig(e, false); });
@@ -669,15 +718,17 @@
     var vorne = neu ? 'Neu · ' : '';
 
     if (ri === 'wahl') {
-      var w = wahlVon(a); text(el.marke, vorne + 'Was passt?'); luecke(w.satz, null); hilfe(a.de);
-      auswahl = mische([w.pt].concat(w.falsch.slice(0, 3)));
+      var w = wahlVon(a);
+      if (a.wann) { text(el.marke, vorne + 'Wann ist das?'); luecke(a.satz, a.pt); }
+      else { text(el.marke, vorne + 'Was passt?'); luecke(w.satz, null); hilfe(a.de); }
+      auswahl = a.wahl.alle || mische([w.pt].concat(w.falsch.slice(0, 3)));
       el.optionen.textContent = ''; el.optionen.classList.toggle('lang', auswahl.some(function (x) { return x.length > 15; }));
       auswahl.forEach(function (x, i) {
         var b = neuEl('button', 'option', x); b.type = 'button'; b.addEventListener('click', function () { waehle(i); }); el.optionen.appendChild(b);
       });
       zeig(el.optionen, true); zeig(el.weissNicht, true);
     } else if (ri === 'luecke') {
-      text(el.marke, vorne + 'Was fehlt?'); luecke(wahlVon(a).satz, null); hilfe(a.de); tippfeld(a.wahl && a.wahl.platz || a.platzhalter || 'fehlendes Wort');
+      text(el.marke, vorne + 'Was fehlt?'); luecke(wahlVon(a).satz, null); hilfe(a.de); tippfeld(a.v ? 'Form von ' + a.platzhalter : a.wahl && a.wahl.platz || a.platzhalter || 'fehlendes Wort');
     } else if (ri === 'tippen') {
       text(el.marke, vorne + a.zeit_de); text(el.frage, a.person + ' … ' + a.verb); hilfe(a.person_de + ', ' + a.verb_de); tippfeld('Form eintippen');
     } else if (ri === 'reihe') {
@@ -721,6 +772,7 @@
     var a = aktuell.aufgabe, ri = aktuell.richtung;
     if (ri === 'pt_de') return a.pt.indexOf('+') < 0 ? a.pt.replace(/ \/ /g, ', ') : '';
     if (!gezeigt) return '';
+    if (a.wann) return a.satz.replace('___', a.pt);
     if (ri === 'luecke' || ri === 'wahl') { var w = wahlVon(a); return w.satz.replace('___', w.pt); }
     if (ri === 'reihe') return a.formen.join(', ');
     if (ri === 'satz') return ohneKlammern(a.bsp);
@@ -739,9 +791,9 @@
     Array.prototype.forEach.call(el.optionen.children, function (b, n) {
       b.disabled = true; if (auswahl[n] === w.pt) b.classList.add('richtig'); else if (n === i) b.classList.add('daneben');
     });
-    luecke(w.satz, w.pt);
+    if (a.wann) hilfe(a.de); else luecke(w.satz, w.pt);
     aktuell.urteil = { richtig: ok, art: ok ? 'exakt' : wort ? 'falsch' : 'leer' }; aktuell.eingabe = wort;
-    fertigGeprueft(a, '');
+    fertigGeprueft(a, ok || !wort ? '' : welcheForm(wort, a));
   }
 
   function aufdecken() {
@@ -754,7 +806,9 @@
 
     if (ri === 'luecke') {
       var lw = wahlVon(a); u = pruefeLuecke(ein, { pt: lw.pt, auch: a.auch, falsch: lw.falsch });
-      luecke(lw.satz, lw.pt); dazu = meldeFrei(u, ein, lw.pt);
+      var wf = u.richtig || u.art !== 'falsch' ? '' : welcheForm(ein, a);
+      luecke(lw.satz, lw.pt); dazu = wf || meldeFrei(u, ein, lw.pt);
+      if (wf && andereZeit(ein, a)) u.art = 'fast';
     } else if (ri === 'tippen') {
       loesung = a.pt; u = pruefeForm(ein, a);
       if (u.richtig || u.art === 'tippfehler') dazu = meldeFrei(u, ein, a.pt);
@@ -765,7 +819,7 @@
     } else if (ri === 'satz') {
       var wort = (a.bsp.match(/\[([^\]]+)\]/) || [])[1] || a.pt;
       luecke(a.bsp.replace(/\[[^\]]+\]/, '___'), wort);
-      if (tippt) { u = pruefeFrei(ein, [wort].concat(a.auch || []), a); dazu = meldeFrei(u, ein, wort); }
+      if (tippt) { u = pruefeFrei(ein, [wort, ohneKlammern(a.bsp)].concat(a.auch || []), a); dazu = meldeFrei(u, ein, wort); }
     } else if (ri === 'de_pt') {
       loesung = a.pt;
       if (tippt) { u = pruefeFrei(ein, [a.pt], a, a.auch); dazu = meldeFrei(u, ein, a.pt); }
@@ -792,7 +846,7 @@
     text(el.urteil.lastElementChild, [dazu, a.notiz].filter(Boolean).join(' '));
     zeig(el.urteil, true); zeig(el.weiterGeht, true); zeig(el.andersKnopf, aktuell.richtung !== 'wahl');
     PTSrs.vormerken({ aufgabe: a, richtung: aktuell.richtung, note: aktuell.vorschlag, extra: extraFuer(aktuell.vorschlag) });
-    if (!u.richtig && !aktuell.nochmal && falsche.length < 20) falsche.push({ q: (a.satz || a.bsp && aktuell.richtung === 'satz' ? (a.satz || ohneKlammern(a.bsp)) + ' | ' : '') + a.de, user: aktuell.eingabe || '', correct: a.wahl ? wahlVon(a).pt : a.pt });
+    if (!u.richtig && !aktuell.nochmal && falsche.length < 20) falsche.push({ q: (a.satz || a.bsp && aktuell.richtung === 'satz' ? (a.satz || ohneKlammern(a.bsp)) + ' | ' : '') + a.de, user: aktuell.eingabe || '', correct: a.wahl ? wahlVon(a).pt : aktuell.richtung === 'satz' ? (a.bsp.match(/\[([^\]]+)\]/) || [])[1] || a.pt : a.pt });
     vorlesen();
   }
   function vorlesen() {
@@ -829,8 +883,10 @@
   /** Kommt in dieser Runde noch einmal, aber erst nach ein paar anderen Karten. */
   function nochmal(e, abstand) {
     var k = e.aufgabe.id; wiederholt[k] = (wiederholt[k] || 0) + 1;
-    // Höchstens zweimal je Aufgabe und zwölfmal je Runde, sonst nimmt ein schlechter Tag kein Ende.
-    if (wiederholt[k] > 2 || liste.filter(function (x) { return x.nochmal; }).length >= 12) return;
+    // Höchstens zweimal je Aufgabe und achtmal je Runde, sonst nimmt ein schlechter Tag kein Ende.
+    if (wiederholt[k] > 2 || liste.filter(function (x) { return x.nochmal; }).length >= 8) return;
+    // Direkt nach der Lösung wäre es nur Abschreiben. Ohne zwei andere Karten dazwischen kommt sie an einem anderen Tag.
+    if (liste.length - pos - 1 < 2) return;
     e.nochmal = true;
     liste.splice(Math.min(liste.length, pos + abstand), 0, e);
   }
@@ -845,7 +901,7 @@
     var a = aktuell.aufgabe, u = aktuell.urteil, s = PTSrs.antwort(a, aktuell.richtung, note, extraFuer(note));
     aktuell.verbucht = true; PTSrs.vormerken(null);
     if (!aktuell.nochmal) { bilanz[note]++; beantwortet++; }
-    if (s.nochmal) nochmal({ aufgabe: a, richtung: aktuell.richtung, stand: s }, 6);
+    if (s.nochmal) nochmal({ aufgabe: a, richtung: aktuell.richtung, stand: s, nr: aktuell.nr, gewechselt: true }, 6);
     if (u && u.art === 'verwechselt') nochmal(eintrag(u.anderes, null, PTSrs.staende()), 4);
   }
 
@@ -871,7 +927,7 @@
   }
   function tippfehler() {
     PTSrs.vormerken(null); if (!aktuell.nochmal) falsche.pop();
-    liste.splice(Math.min(liste.length, pos + 3), 0, { aufgabe: aktuell.aufgabe, richtung: aktuell.richtung, stand: aktuell.stand, vorherS: aktuell.vorherS, nochmal: aktuell.nochmal });
+    liste.splice(Math.min(liste.length, pos + 3), 0, { aufgabe: aktuell.aufgabe, richtung: aktuell.richtung, stand: aktuell.stand, vorherS: aktuell.vorherS, nochmal: aktuell.nochmal, nr: aktuell.nr, gewechselt: true });
     pos++; naechste();
   }
 
@@ -911,6 +967,7 @@
   function pruefeFrei(eingabe, soll, a, neben) {
     var teile = String(eingabe).split(/\s*\/\s*/).map(frei).filter(Boolean), u = teile.join(' '), alle = [], i;
     if (!u) return { richtig: false, art: 'leer' };
+    if (/^(não sei|nao sei|keine ahnung|weiß nicht|weiss nicht|weiß ich nicht|weiss ich nicht)$/.test(u) && !soll.some(function (s) { return loesungen(s).indexOf(u) >= 0; })) return { richtig: false, art: 'leer' };
     soll.forEach(function (s) { alle = alle.concat(loesungen(s)); });
     if (teile.every(function (t) { return alle.indexOf(t) >= 0; }) || alle.map(locker).indexOf(locker(u)) >= 0) return { richtig: true, art: 'exakt' };
     for (i = 0; i < alle.length; i++) if (entakzent(locker(alle[i])) === entakzent(locker(u))) {
@@ -1005,6 +1062,25 @@
     return { richtig: false, art: 'falsch' };
   }
 
+  /** Alle Formen mit Zeit und Person, gesammelt aus den Formen-Aufgaben. */
+  var formenListe = null, ZEIT_KURZ = { pres: 'Gegenwart', perf: 'die Form für etwas, das passiert und vorbei ist', imp: 'die Form für früher oft oder gerade dabei', cond: 'die Form für würde' };
+  function formenVon(wort, verb) {
+    if (!formenListe) {
+      formenListe = {};
+      daten.aufgaben.forEach(function (b) { if (b.verb && b.person) { var k = b.verb + '|' + norm(b.pt); (formenListe[k] = formenListe[k] || []).push(b); } });
+    }
+    return formenListe[verb + '|' + norm(wort).replace(WER, '')] || [];
+  }
+  /** Dieselbe Person, aber die andere Vergangenheit? */
+  function andereZeit(wort, a) {
+    return formenVon(wort, a.v).some(function (x) { return formenVon(a.pt, a.v).some(function (y) { return x.person === y.person && x.zeit !== y.zeit && x.zeit !== 'pres' && y.zeit !== 'pres'; }); });
+  }
+  /** Nach einem Fehler sagen, was er stattdessen erwischt hat: „vai“ ist Gegenwart. */
+  function welcheForm(wort, a) {
+    var x = formenVon(wort, a.v)[0], ziel = formenVon(a.pt, a.v), y = x && (ziel.filter(function (z) { return z.zeit === x.zeit; })[0] || ziel[0]);
+    if (!x || !y) return '';
+    return '„' + wort + '“ ist ' + (x.zeit !== y.zeit && ZEIT_KURZ[x.zeit] ? ZEIT_KURZ[x.zeit] : 'die Form für ' + x.person.replace('/', ' und ')) + '.';
+  }
   function irgendeineForm(u) {
     var t = daten.formtabellen || {};
     for (var v in t) {
@@ -1048,17 +1124,15 @@
     ansicht('schluss', el.titel.textContent, true);
     text(el.schlussZahl, gesamt ? gut + ' / ' + gesamt : '0');
     text(el.schlussTitel, !gesamt ? 'Nichts geübt' : runde.art === 'heute' ? 'Heute geschafft' : 'Runde geschafft');
-    var wdh = liste.filter(function (e) { return e.nochmal; }).length;
     if (!gesamt) satz = 'Hier kanntest du schon alles. Nimm das nächste Päckchen.';
     else if (r) {
       var b = PTSrs.bloecke(daten.aufgaben)[r.id];
-      satz = bilanz[0] >= gesamt * 0.4 ? 'Das hakt noch, und genau deshalb kommen diese Sätze bald wieder. Schau dir vor der nächsten Runde kurz die Regel an.'
-        : b.anteil >= 0.75 ? 'Dieses Thema sitzt. Die App frischt es ab jetzt nur noch ab und zu auf.' : 'Gut. Morgen eine weitere Runde bringt mehr als heute drei.';
+      satz = bilanz[0] >= gesamt * 0.4 ? 'Das hakt noch. Schau dir kurz die Regel an, die Sätze kommen bald wieder.'
+        : b.anteil >= 0.75 ? 'Dieses Thema sitzt. Die App frischt es ab jetzt nur noch ab und zu auf.' : 'Gut gemacht. Übe morgen weiter, dann bleibt es besser hängen.';
     }
-    else if (bilanz[2] >= gesamt * 0.7) satz = 'Das meiste saß. Was du sicher konntest, siehst du jetzt länger nicht wieder.';
-    else if (bilanz[0] >= gesamt * 0.5) satz = 'Vieles hakte noch. Das ist normal bei neuen Wörtern, und genau die kommen bald wieder.';
-    else satz = 'Solide Runde. Was wackelte, legt die App in ein paar Tagen noch einmal vor.';
-    if (gesamt) satz = (gut === gesamt ? 'Alles auf Anhieb gewusst. ' : gut + ' von ' + gesamt + ' auf Anhieb gewusst' + (wdh ? ', die anderen hast du gleich noch einmal geübt. ' : '. ')) + satz;
+    else if (bilanz[2] >= gesamt * 0.7) satz = 'Das meiste saß.' + (gut < gesamt ? ' Was gehakt hat, kommt bald wieder.' : '');
+    else if (bilanz[0] >= gesamt * 0.5) satz = 'Vieles war neu. Genau diese Wörter kommen bald wieder.';
+    else satz = 'Was gehakt hat, kommt bald wieder.';
     text(el.schlussText, satz);
     if (r && gut < gesamt * 0.6) { el.weiterKnopf.dataset.regel = '1'; text(el.weiterKnopf, 'Regel noch einmal ansehen'); }
     else { delete el.weiterKnopf.dataset.regel; text(el.weiterKnopf, 'Noch eine Runde'); }

@@ -50,7 +50,10 @@
 
   var IV_MAX = 365, ZIEL = 20, TAGESBEGINN = 4;
   var NEU_NORMAL = 15;
-  var AUFSTIEG = { pt_de: 7, de_pt: 10, wahl: 2 };              // ab dieser Stabilität kommt die nächste Stufe
+  // Ab dieser Stabilität kommt die nächste Stufe, und zwar nach WARTE Tagen. Bis 22.12.2026 wartete sie, bis die
+  // leichtere Stufe wieder fällig war: Im Schnitt sagte er ein Wort erst nach einem Monat selbst. Wer sprechen
+  // will, muss früh selbst abrufen, denn geübt wird genau das, was man tut (Webb 2005, Suzuki & Sunada 2019).
+  var AUFSTIEG = { pt_de: 2, de_pt: 2, wahl: 2 }, WARTE = { pt_de: 2, de_pt: 3, wahl: 2 };
   var TREPPE = { pt_de: 0, de_pt: 1, satz: 2, wahl: 0, luecke: 1 };
   var BEHALTEN = { 2: 0.92, 1: 0.90, 0: 0.85 };        // Zielwert je Nutzen
 
@@ -199,9 +202,13 @@
     if (oben < 0) return { richtung: rs[0], stand: null, neu: true, faellig: null };
     var st = staende[schluessel(a.id, rs[oben])];
     if (oben + 1 < rs.length && AUFSTIEG[rs[oben]] && st.S >= AUFSTIEG[rs[oben]] && st.note !== 0)
-      return { richtung: rs[oben + 1], stand: null, neu: false, faellig: st.faellig, vorherS: st.S, basis: st };
+      return { richtung: rs[oben + 1], stand: null, neu: false, vorherS: st.S, basis: st,
+               // In der Einstufung Angegebenes bleibt über Wochen verteilt, sonst kämen hundert Wörter auf einmal.
+               faellig: st.wdh === 1 && st.S >= 30 ? st.faellig : frueher(st.faellig, plusTage(st.zuletzt, WARTE[rs[oben]])) };
     return { richtung: rs[oben], stand: st, neu: false, faellig: st.faellig, basis: st };
   }
+
+  function frueher(a, b) { return a < b ? a : b; }
 
   /** Die Fächer. Seine eigene Bewertung entscheidet zuerst, "sitzt" braucht drei Wochen Halt. */
   function fach(stand) {
@@ -215,10 +222,13 @@
     var t = stufe(a, staende);
     return t.neu ? 'neu' : fach(t.basis);
   }
-  function hartnaeckig(a, staende) {
+  function patzerVon(a, staende) {
     var n = 0; (a.richtungen || []).forEach(function (r) { var s = staende[schluessel(a.id, r)]; if (s) n += s.patzer || 0; });
-    return n >= 4;
+    return n;
   }
+  function hartnaeckig(a, staende) { return patzerVon(a, staende) >= 4; }
+  // Rückstand in Runden, ab dem Neues langsamer kommt oder ganz wartet. Und der feste Anteil für den nächsten Schritt.
+  var STAU_HALB = 1.5, STAU_VOLL = 3, SCHRITT = 0.3;
 
   // ---------------------------------------------------------------- Was heute lohnt
 
@@ -228,7 +238,7 @@
     (liste || []).forEach(function (v) { if (v && v.id) vorrang[v.id] = heute(Date.parse(v.seit)); });
   }
   /** Offen, solange er das Wort seit der Frage nicht geübt hat. */
-  function hatVorrang(id, basis) { return !!vorrang[id] && !(basis && basis.zuletzt > vorrang[id]); }
+  function hatVorrang(id, basis) { return !!vorrang[id] && !(basis && basis.zuletzt >= vorrang[id]); }
 
   /** So viele neue Aufgaben verträgt er gerade, gemessen an den letzten 60 Wiederholungen. */
   function neuGrenze() {
@@ -314,9 +324,22 @@
   function folge() {
     return Object.keys(LAGE).sort(function (x, y) { return lageVon(x) - lageVon(y) || LAGE[x] - LAGE[y]; });
   }
+  // Ab hier rückt der nächste Block nach. Bei 0,6 kamen in 60 Tagen nur vier von zwölf Blöcken dran.
+  var GENUG = 0.25;
   function fokus(aufgaben, b) {
     b = b || bloecke(aufgaben); var f = folge().filter(function (g) { return b[g]; });
-    return f.filter(function (g) { return b[g].anteil < 0.6; })[0] || f.sort(function (x, y) { return b[x].anteil - b[y].anteil; })[0] || null;
+    return f.filter(function (g) { return b[g].anteil < GENUG; })[0] || f.sort(function (x, y) { return b[x].anteil - b[y].anteil; })[0] || null;
+  }
+
+  // Was man leicht verwechselt, wird gemischt geübt, sobald der Block einmal eingeführt ist. Wer nur eine
+  // Zeit am Stück übt, muss nie entscheiden, welche passt (Pan u. a. 2019 und 2024: gemischt deutlich besser).
+  var ZEITEN = ['perf-unreg', 'perf-reg', 'pres-unreg', 'imperfeito', 'zeit'], KLEINE = ['kontra', 'artikel', 'porpara', 'verbprap'], EINGEFUEHRT = 12;
+  function verwandt(g) { return ZEITEN.indexOf(g) >= 0 ? ZEITEN : KLEINE.indexOf(g) >= 0 ? KLEINE : []; }
+  /** Der zweite Schwerpunkt der Tagesrunde: bei Zeiten zuerst die Wahl zwischen den Zeiten. */
+  function partner(aufgaben, b, g) {
+    if (!g || !b[g] || b[g].gesehen < EINGEFUEHRT) return null;
+    if (ZEITEN.indexOf(g) >= 0 && g !== 'zeit' && b.zeit && b.zeit.anteil < 0.6) return 'zeit';
+    return folge().filter(function (x) { return x !== g && b[x] && b[x].anteil < 0.6; })[0] || null;
   }
 
   function neuWert(a, tag) {
@@ -328,7 +351,7 @@
     return 0.45 * nutzen / 2 + 0.25 * (a.F || 0) + 0.25 * frisch + (gram ? 0.15 * schwaeche(a) : 0) -
            (gram ? 0 : Math.max(0, kenntWohl(a) - 0.4)) +
            // Frisch gefragt: gehört in die nächste Runde, solange die Situation noch im Kopf ist.
-           (a.quelle === 'frage' && a.neu_am && tageZwischen(a.neu_am, tag) <= 14 ? 1.5 : 0) +
+           (a.quelle === 'frage' && a.neu_am && tageZwischen(a.neu_am, tag) <= 30 ? 1.5 : 0) +
            (lies(WUNSCH_KEY, {})[a.id] ? 1 : 0) + (hatVorrang(a.id, null) ? 2 : 0);
   }
 
@@ -404,13 +427,24 @@
     var staende = alleStaende(), raus = lies(RAUS_KEY, {}), mix = opt.art === 'heute' || opt.art === 'woerter', eng = !!(opt.g || opt.ids);
     var faellig = [], neu = [], spaeter = [];
     rangiere(aufgaben);
-    var schwerpunkt = opt.art === 'heute' ? fokus(aufgaben, bloecke(aufgaben, staende)) : null;
+    var bl = opt.art === 'heute' || opt.g ? bloecke(aufgaben, staende) : null;
+    var schwerpunkt = opt.art === 'heute' ? fokus(aufgaben, bl) : null, zweiter = schwerpunkt ? partner(aufgaben, bl, schwerpunkt) : null;
+    // Eine Blockrunde mischt Verwandtes unter, sobald der Block eingeführt ist.
+    var dazu = opt.g && bl[opt.g] && bl[opt.g].gesehen >= EINGEFUEHRT ? verwandt(opt.g) : [], misch = [];
 
     aufgaben.forEach(function (a) {
-      if (raus[a.id] || !passt(a, opt)) return;
+      if (raus[a.id]) return;
+      if (!passt(a, opt)) {
+        if (a.g && a.g !== opt.g && dazu.indexOf(a.g) >= 0) {
+          var m = stufe(a, staende); if (m.neu && a.g !== 'zeit') return;
+          misch.push({ aufgabe: a, richtung: m.neu || m.stand ? m.richtung : a.richtungen[TREPPE[m.richtung] - 1] || m.richtung, stand: m.stand || m.basis || null, neu: m.neu,
+                       wert: m.neu ? 0.5 - (a.gi || 0) / 1000 : 1 - behalten(Math.max(0, tageZwischen(m.basis.zuletzt, tag)), m.basis.S) + (m.faellig <= tag ? 1 : 0) });
+        }
+        return;
+      }
       var t = stufe(a, staende);
       // Neue Grammatik kommt in der Tagesrunde nur aus dem Schwerpunkt, Regelkarten gar nicht.
-      if (mix && t.neu && istGrammatik({ aufgabe: a }) && (!a.g || a.g !== schwerpunkt)) return;
+      if (mix && t.neu && istGrammatik({ aufgabe: a }) && (!a.g || (a.g !== schwerpunkt && a.g !== zweiter))) return;
       var e = { aufgabe: a, richtung: t.richtung, stand: t.stand, vorherS: t.vorherS };
       if (t.neu) { e.wert = neuWert(a, tag); neu.push(e); return; }
       var v = hatVorrang(a.id, t.basis);
@@ -418,30 +452,53 @@
         if (eng) spaeter.push({ aufgabe: a, richtung: t.stand ? t.richtung : a.richtungen[TREPPE[t.richtung] - 1] || t.richtung, stand: t.basis, R: behalten(Math.max(0, tageZwischen(t.basis.zuletzt, tag)), t.basis.S) });
         return;
       }
+      // Was sechsmal danebenging und immer noch nicht hält, bekommt vier Tage Pause statt eines Platzes in jeder Runde,
+      // nach zwölf Fehlern acht Tage, höchstens zwei Wochen.
+      var daneben = patzerVon(a, staende); e.hart = !v && t.basis.S < 4 && daneben >= 6;
+      if (mix && e.hart && tageZwischen(t.basis.zuletzt, tag) < Math.min(14, 4 * Math.floor(daneben / 6))) return;
+      e.wartet = tageZwischen(t.faellig, tag); e.aufstieg = !t.stand && !a.g;
       var R = behalten(Math.max(0, tageZwischen(t.basis.zuletzt, tag)), t.basis.S);
       var nutzen = a.nutzen != null ? a.nutzen : 1;
       e.R = R;
-      e.wert = (1 - R) * (0.6 + 0.2 * nutzen) * (1 + schwaeche(a) * 0.3) + (v ? 2 : 0);
+      // Der Schritt zur nächsten Stufe zählt wie etwas halb Vergessenes, sonst schiebt ihn der Rest vor sich her.
+      e.wert = Math.max(1 - R, t.stand ? 0 : 0.25) * (0.6 + 0.2 * nutzen) * (1 + schwaeche(a) * 0.3) + (v ? 2 : 0);
       faellig.push(e);
     });
 
     var nachWert = function (x, y) { return y.wert - x.wert; };
     faellig.sort(nachWert);
-    var grammatikMax = mix ? Math.max(2, Math.round(ziel / 4)) : Infinity, grammatik = 0;
+    // Je Verb höchstens eine Formaufgabe in der Runde, sonst steht die Lösung schon in der Erklärung davor.
+    var verben = {};
+    function verbVon(e) { return e.aufgabe.g || e.aufgabe.art === 'formen' ? e.aufgabe.v || e.aufgabe.verb || '' : ''; }
+    function frisch(e) { var v = verbVon(e); if (!v) return true; if (verben[v]) return false; verben[v] = 1; return true; }
+    var hart = 0, HART_MAX = mix ? 3 : Infinity, stau = faellig.length / ziel;
+    var grammatikMax = mix ? Math.max(2, Math.round(ziel / 3)) : Infinity, grammatik = 0;
     function istGrammatik(e) { return !!e.aufgabe.g || e.aufgabe.art === 'formen' || e.aufgabe.art === 'grammatik'; }
     function nimm(liste, max) {
       var g = [];
       for (var i = 0; i < liste.length && g.length < max; i++) {
-        if (istGrammatik(liste[i])) { if (grammatik >= grammatikMax) continue; grammatik++; }
+        if (istGrammatik(liste[i]) && grammatik >= grammatikMax) continue;
+        if (g.indexOf(liste[i]) >= 0 || liste[i].drin) continue;
+        if (liste[i].hart && hart >= HART_MAX) continue;
+        if (!frisch(liste[i])) continue;
+        if (liste[i].hart) hart++;
+        liste[i].drin = true;
+        if (istGrammatik(liste[i])) grammatik++;
         g.push(liste[i]);
       }
       return g;
     }
-    var g0 = neuGrenze(), offenNeu = Math.max(0, g0.n - (lies(TAG_KEY, {})[tag] || 0));
-    // Staut sich viel an, geht Festigen vor.
-    var anteil = faellig.length > 3 * ziel ? Math.min(g0.platz, 0.15) : g0.platz;
+    // Selbst Gewünschtes kommt auch dann, wenn für heute schon genug Neues dran war: bis zu drei je Runde.
+    var gefragt = mix ? neu.filter(function (e) { return e.wert >= 1.5; }).length : 0;
+    var g0 = neuGrenze(), offenNeu = Math.max(Math.min(3, gefragt), g0.n - (lies(TAG_KEY, {})[tag] || 0));
+    // Staut sich viel an, geht Festigen vor. Ab drei Runden Rückstand kommt nur noch selbst Gewünschtes neu dazu.
+    if (mix && !opt.nurNeu && stau > STAU_VOLL) offenNeu = Math.min(3, gefragt);
+    var anteil = stau > STAU_HALB ? Math.min(g0.platz, 0.15) : g0.platz;
     var frei = mix ? Math.min(Math.round(ziel * anteil), offenNeu, neu.length) : 0;
-    var liste = opt.nurNeu ? [] : nimm(faellig, ziel - frei);
+    // Ein Teil der Runde gehört dem nächsten Schritt: zum ersten Mal selbst sagen, zum ersten Mal im Satz.
+    // Ohne festen Platz bleiben neue Wörter beim Erkennen stecken, sobald sich Aufgaben anstauen.
+    var schritt = mix && !opt.nurNeu ? nimm(faellig.filter(function (e) { return e.aufstieg; }).sort(function (x, y) { return y.wartet - x.wartet; }), Math.round(ziel * SCHRITT)) : [];
+    var liste = opt.nurNeu ? [] : schritt.concat(nimm(faellig, ziel - frei - schritt.length));
 
     // Neues füllt auf. Bei einem ausdrücklich gewählten Thema darf er mehr neue Wörter
     // sehen als im Tagesmix, er hat sie ja selbst verlangt.
@@ -450,7 +507,10 @@
     if (darf > 0) {
       // Frisch Gefragtes zuerst, vor allem anderen Neuen.
       neu.sort(nachWert);
-      if (mix) neu.filter(function (e) { return e.wert >= 1.5; }).slice(0, Math.min(darf, 5)).forEach(function (e) {
+      // Wörter und Sätze im Wechsel, sonst kämen bei einem Wunsch zuerst lauter ganze Sätze.
+      var oben = neu.filter(function (e) { return e.wert >= 1.5; }), kurz = oben.filter(function (e) { return e.aufgabe.art !== 'saetze'; }), lang = oben.filter(function (e) { return e.aufgabe.art === 'saetze'; });
+      oben = []; while (kurz.length || lang.length) { if (kurz.length) oben.push(kurz.shift()); if (kurz.length) oben.push(kurz.shift()); if (lang.length) oben.push(lang.shift()); }
+      if (mix) oben.slice(0, Math.min(darf, 5)).forEach(function (e) {
         liste.push(e); darf--; neu.splice(neu.indexOf(e), 1);
       });
       // Themen abwechseln: Jedes schon gewählte Thema macht das nächste Wort daraus etwas billiger.
@@ -462,7 +522,10 @@
       var jeThema = {}, kand = neu.sort(nachWert).slice(0, mix ? 900 : 400);
       // Neues aus dem Schwerpunkt gehört in jede Tagesrunde, aber höchstens ein Drittel des Neuen: Wörter sollen auch dazukommen.
       if (opt.art === 'heute' && grammatik < grammatikMax) {
-        neu.filter(istGrammatik).sort(nachWert)
+        var ng = neu.filter(istGrammatik).sort(nachWert), eins = ng.filter(function (e) { return e.aufgabe.g === schwerpunkt; }), zwei = ng.filter(function (e) { return e.aufgabe.g === zweiter; });
+        var unbenutzt = function (l) { var da = {}; return l.filter(function (e) { var v = verbVon(e); if (!v) return true; if (verben[v] || da[v]) return false; da[v] = 1; return true; }); };
+        eins = unbenutzt(eins); zwei = unbenutzt(zwei);
+        [zwei[0], eins[0], eins[1], zwei[1], eins[2]].filter(Boolean).filter(frisch)
           .slice(0, Math.min(Math.ceil(darf / 3), 3, grammatikMax - grammatik)).forEach(function (e) {
             liste.push(e); grammatik++; darf--; var k = kand.indexOf(e); if (k >= 0) kand.splice(k, 1);
           });
@@ -475,11 +538,11 @@
           if (e.aufgabe.art === 'saetze' && saetze >= saetzeMax && e.wert < 2) continue;
           if (!eng && drin[e.aufgabe.pt]) continue;          // „foi“ gibt es von ser und von ir
           var x = e.wert - (mix ? 0.12 * (jeThema[e.aufgabe.thema || e.aufgabe.art] || 0) : 0) +
-                  (e.aufgabe.klasse && ausStunden < stundenZiel ? 0.3 : 0);
+                  (e.aufgabe.klasse && ausStunden < stundenZiel ? 0.3 : 0) - (verben[verbVon(e)] ? 0.45 : 0);
           if (x > wert) { wert = x; best = i; }
         }
         if (best < 0) break;
-        var g = kand.splice(best, 1)[0];
+        var g = kand.splice(best, 1)[0]; frisch(g);
         if (istGrammatik(g)) grammatik++;
         if (g.aufgabe.art === 'saetze') saetze++;
         if (g.aufgabe.klasse) ausStunden++;
@@ -493,6 +556,10 @@
     if (eng && !opt.nurNeu && liste.length < Math.min(ziel, 8)) {
       spaeter.sort(function (x, y) { return x.R - y.R; });
       liste = liste.concat(spaeter.slice(0, Math.min(ziel, 12) - liste.length));
+    }
+    if (misch.length) {
+      misch = misch.sort(nachWert).filter(frisch);
+      liste = liste.slice(0, Math.max(ziel - Math.round(ziel / 3), ziel - misch.length)).concat(misch.slice(0, Math.round(ziel / 3)));
     }
     mische(liste);
     // Zum Ankommen zuerst etwas, das er wahrscheinlich weiß.
@@ -634,13 +701,14 @@
       if (z.richtung === 'wunsch') { offen.push(z); continue; }
       if (z.richtung === 'check') { if (!geprueft()) { schreib(CHECK_KEY, heute(Date.parse(z.client_ts))); weg++; } continue; }
       if (!z.aufgabe_id || z.intervall == null || !z.faellig) continue;
+      var eingestuft = (z.wdh || 1) === 1 && +z.stabil >= 30;      // nur angetippt, nicht geübt
       var k = schluessel(z.aufgabe_id, z.richtung || 'pt_de');
       var fern = ergaenze({ stufe: 0, ease: z.stabil ? 0 : (+z.faktor || 0), iv: z.intervall,
                    faellig: String(z.faellig).slice(0, 10), wdh: z.wdh || 1, patzer: 0,
                    note: z.note != null ? z.note : null, S: +z.stabil || 0, D: +z.schwer || 0 });
       var hier = roh[k] ? entpacke(roh[k]) : null;
       if (hier) fern.patzer = hier.patzer;
-      tage[fern.zuletzt] = (tage[fern.zuletzt] || 0) + 1;
+      if (!eingestuft) tage[fern.zuletzt] = (tage[fern.zuletzt] || 0) + 1;
       // Der neuere Stand gewinnt, am selben Tag der mit mehr Antworten.
       if (!hier || fern.zuletzt > hier.zuletzt || (fern.zuletzt === hier.zuletzt && fern.wdh > hier.wdh)) { roh[k] = packe(fern); geaendert++; }
     }

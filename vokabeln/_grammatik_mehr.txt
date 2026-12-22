@@ -1,0 +1,178 @@
+# Zweite Lieferung vom 22.12.2026: mehr verschiedene Sätze je Form, oft ohne ontem oder antigamente,
+# damit die Verbform selbst die Zeit verrät. Aufbau wie _grammatik.txt.
+## perf-unreg
+[Fui] a pé para o trabalho. | Ich bin zu Fuß zur Arbeit gegangen. | Vou;Foi;Fomos | ir |
+Com quem é que [foste] ao cinema? | Mit wem warst du im Kino? | vais;foi;fui | ir |
+As férias [foram] curtas. | Der Urlaub war kurz. | são;foi;fomos | ser | férias ist auf Portugiesisch Mehrzahl, deshalb foram.
+Eu não [fui] ao ginásio. | Ich war nicht im Fitnessstudio. | vou;foi;foste | ir |
+Nós [fomos] de comboio. | Wir sind mit dem Zug gefahren. | vamos;foram;fui | ir |
+[Fiz] tudo sozinho. | Ich habe alles allein gemacht. | Faço;Fez;Fizeste | fazer |
+Quem é que [fez] este bolo? | Wer hat diesen Kuchen gemacht? | faz;fiz;fizeram | fazer |
+Nós [fizemos] uma pausa. | Wir haben eine Pause gemacht. | fazemos;fizeram;fiz | fazer |
+Eu não [tive] tempo. | Ich hatte keine Zeit. | tenho;teve;tiveste | ter |  | tinha
+[Tiveste] algum problema? | Hattest du irgendein Problem? | Tens;Teve;Tive | ter |
+Eles [tiveram] um problema com o carro. | Sie hatten ein Problem mit dem Auto. | têm;teve;tivemos | ter |
+Eu [estive] em casa o dia todo. | Ich war den ganzen Tag zu Hause. | estou;esteve;estiveste | estar |
+A Ana [esteve] aqui há pouco. | Ana war gerade eben hier. | está;estive;estiveram | estar |
+Eu não [disse] isso. | Das habe ich nicht gesagt. | digo;disseste;disseram | dizer |
+O que é que lhe [disseste]? | Was hast du ihm gesagt? | dizes;disse;disseram | dizer | lhe kann ihm oder ihr heißen.
+[Vi] o João no supermercado. | Ich habe João im Supermarkt gesehen. | Vejo;Viu;Vim | ver |
+Ela [viu] o acidente. | Sie hat den Unfall gesehen. | vê;vi;veio | ver |
+Vocês [viram] o jogo? | Habt ihr das Spiel gesehen? | veem;vieram;viu | ver |
+A que horas [vieste]? | Um wie viel Uhr bist du gekommen? | vens;viste;veio | vir | vieste kommt von vir (kommen), viste von ver (sehen).
+Eles não [puderam] vir. | Sie konnten nicht kommen. | podem;pôde;pudemos | poder |  | podiam
+Quem é que te [deu] isso? | Wer hat dir das gegeben? | dá;dei;deste | dar |
+Os meus pais [deram]-me um relógio. | Meine Eltern haben mir eine Uhr geschenkt. | dão;deu;demos | dar |
+[Trouxeste] o carregador? | Hast du das Ladegerät mitgebracht? | Trazes;Trouxe;Trouxeram | trazer |
+Ela [trouxe] o cão. | Sie hat den Hund mitgebracht. | traz;trouxeste;trouxeram | trazer |
+Eu não [quis] incomodar. | Ich wollte nicht stören. | quero;quiseste;quiseram | querer | Sehr oft hörst du auch não queria incomodar. | queria
+Ele [pôs] a mesa. | Er hat den Tisch gedeckt. | põe;pus;puseram | pôr |
+Quando é que [soubeste] disso? | Wann hast du davon erfahren? | sabes;soube;souberam | saber | In dieser Zeit heißt saber meist erfahren.
+Só [soube] hoje. | Ich habe es erst heute erfahren. | sei;soubeste;souberam | saber |
+[Houve] um acidente na autoestrada. | Auf der Autobahn gab es einen Unfall. | Há;Houveram;Ouve | haver | houve steht immer in der Einzahl, auch bei mehreren: houve dois acidentes.
+## perf-reg
+[Falei] com o médico. | Ich habe mit dem Arzt gesprochen. | Falo;Falou;Falámos | falar |
+Com quem é que [falaste]? | Mit wem hast du gesprochen? | falas;falou;falei | falar |
+Ela [falou] tão depressa! | Sie hat so schnell gesprochen! | fala;falei;falaram | falar |
+Nós já [falámos] sobre isso. | Wir haben schon darüber gesprochen. | falamos;falaram;falei | falar | Mit Akzent ist es vorbei: falámos. Ohne Akzent ist es jetzt: falamos.
+[Comi] demais. | Ich habe zu viel gegessen. | Como;Comeu;Comemos | comer |
+Já [comeste]? | Hast du schon gegessen? | comes;comeu;comi | comer |
+Ele não [comeu] nada. | Er hat nichts gegessen. | come;comi;comeram | comer |
+Vocês [comeram] bem? | Habt ihr gut gegessen? | comem;comeu;comemos | comer |
+[Comprei] pão e queijo. | Ich habe Brot und Käse gekauft. | Compro;Comprou;Comprámos | comprar |
+Onde é que [compraste] isso? | Wo hast du das gekauft? | compras;comprou;comprei | comprar |
+Eles [compraram] uma casa. | Sie haben ein Haus gekauft. | compram;comprou;comprámos | comprar |
+Eu [fiquei] contente. | Ich habe mich gefreut. | fico;ficou;ficámos | ficar | ficar contente heißt froh werden, sich freuen.
+Ela [ficou] em casa. | Sie ist zu Hause geblieben. | fica;fiquei;ficaram | ficar |
+[Cheguei] atrasado. | Ich bin zu spät gekommen. | Chego;Chegou;Chegámos | chegar |
+A que horas [chegaste]? | Um wie viel Uhr bist du angekommen? | chegas;chegou;cheguei | chegar |
+A encomenda já [chegou]. | Das Paket ist schon angekommen. | chega;cheguei;chegaram | chegar |
+[Paguei] a conta. | Ich habe die Rechnung bezahlt. | Pago;Pagou;Pagámos | pagar |
+Quem é que [pagou]? | Wer hat bezahlt? | paga;paguei;pagaram | pagar |
+[Perdi] as chaves. | Ich habe die Schlüssel verloren. | Perco;Perdeu;Perdemos | perder |
+Eles [perderam] o voo. | Sie haben den Flug verpasst. | perdem;perdeu;perdemos | perder |
+[Saí] mais cedo. | Ich bin früher gegangen. | Saio;Saiu;Saímos | sair | saí mit Akzent heißt ich ging, sai ohne Akzent heißt er geht.
+Ela já [saiu]. | Sie ist schon gegangen. | sai;saí;saíram | sair |
+Não [percebi] a pergunta. | Ich habe die Frage nicht verstanden. | percebo;percebeu;percebemos | perceber |
+[Percebeste] tudo? | Hast du alles verstanden? | Percebes;Percebeu;Percebi | perceber |
+[Esqueci-me] do nome dele. | Ich habe seinen Namen vergessen. | Esqueço-me;Esqueceu-se;Esqueci | esquecer-se | Folgt de, do oder da, braucht es me: esqueci-me do nome. Ohne do sagt man esqueci o nome.
+[Acordei] às cinco. | Ich bin um fünf aufgewacht. | Acordo;Acordou;Acordámos | acordar |
+[Dormiste] bem? | Hast du gut geschlafen? | Dormes;Dormiu;Dormi | dormir |
+Eu [dormi] mal. | Ich habe schlecht geschlafen. | durmo;dormiu;dormimos | dormir |
+[Trabalhei] até tarde. | Ich habe bis spät gearbeitet. | Trabalho;Trabalhou;Trabalhámos | trabalhar |
+Vocês [gostaram] da comida? | Hat euch das Essen geschmeckt? | gostam;gostou;gostámos | gostar |
+[Mandei]-te uma mensagem. | Ich habe dir eine Nachricht geschickt. | Mando;Mandou;Mandaste | mandar |
+[Recebeste] o meu e-mail? | Hast du meine E-Mail bekommen? | Recebes;Recebeu;Recebi | receber |
+O filme já [começou]. | Der Film hat schon angefangen. | começa;comecei;começaram | começar |
+[Aprendi] muito contigo. | Ich habe viel von dir gelernt. | Aprendo;Aprendeu;Aprendemos | aprender |
+Ele [vendeu] o carro. | Er hat das Auto verkauft. | vende;vendi;venderam | vender |
+[Encontrei] um restaurante ótimo. | Ich habe ein super Restaurant gefunden. | Encontro;Encontrou;Encontrámos | encontrar |
+Eles [mudaram] de casa. | Sie sind umgezogen. | mudam;mudou;mudámos | mudar |
+Nós [decidimos] ficar mais um dia. | Wir haben beschlossen, noch einen Tag zu bleiben. | decidiram;decidi;decidiu | decidir | Bei regelmäßigen Verben auf -er und -ir ist die Form für nós heute und gestern gleich: decidimos.
+[Abriste] a janela? | Hast du das Fenster aufgemacht? | Abres;Abriu;Abri | abrir | abrir: eu abri, tu abriste, ele abriu, nós abrimos, eles abriram
+Já [li] esse livro. | Das Buch habe ich schon gelesen. | leio;leu;lemos | ler |
+## pres-unreg
+Eu [sei] cozinhar. | Ich kann kochen, das habe ich gelernt. | posso;sabe;sabes | saber | Etwas gelernt haben und können heißt saber.
+Eu não [posso] agora. | Ich kann gerade nicht. | pode;podes;pude | poder |
+O que é que [queres] beber? | Was möchtest du trinken? | quer;quero;quiseste | querer |
+Não [faço] ideia. | Ich habe keine Ahnung. | faz;fazes;fiz | fazer |
+A que horas [sais] de casa? | Um wie viel Uhr gehst du aus dem Haus? | sai;saio;saíste | sair |
+De onde é que [vens]? | Wo kommst du gerade her? | vem;venho;vais | vir |
+Eu [trago]-te um café. | Ich bringe dir einen Kaffee. | trazes;traz;trouxe | trazer |
+Onde é que eu [ponho] isto? | Wo soll ich das hinstellen? | põe;ponha;pus | pôr |
+Eu [digo]-te amanhã. | Ich sage es dir morgen. | dizes;diz;disse | dizer |
+Não te [ouço] bem. | Ich höre dich nicht gut. | ouves;ouve;ouvi | ouvir | Du hörst auch oiço. Beides ist richtig. | oiço
+Eu não [consigo] dormir. | Ich kann nicht schlafen. | consegues;consegue;consegui | conseguir | Wenn etwas nicht klappt, sagt man não consigo.
+[Sinto-me] melhor. | Ich fühle mich besser. | Sento-me;Sente-se;Senti-me | sentir-se | sinto-me heißt ich fühle mich, sento-me heißt ich setze mich.
+Eles [têm] dois filhos. | Sie haben zwei Kinder. | tem;temos;tinham | ter |
+[Há] mesa para dois? | Gibt es einen Tisch für zwei? | Houve;Hão;Havia | haver | Es gibt heißt há, auch bei mehreren. Du kannst auch fragen: Tem mesa para dois? | Tem;Têm
+[Visto-me] num instante. | Ich ziehe mich ganz schnell an. | Vestes-te;Veste-se;Vesti-me | vestir-se | Bei vestir wird in der Ich-Form aus dem e ein i: visto-me, aber tu vestes-te.
+## imperfeito
+Eu [morava] perto da praia. | Ich habe früher in Strandnähe gewohnt. | moro;moravas;moravam | morar |
+A minha avó [fazia] bolos aos domingos. | Meine Oma hat sonntags immer Kuchen gebacken. | faz;fazias;faziam | fazer |
+Nós [jantávamos] sempre juntos. | Wir haben immer zusammen zu Abend gegessen. | jantamos;jantavam;jantava | jantar |
+Eles não [falavam] português. | Sie sprachen damals kein Portugiesisch. | falam;falava;falavas | falar |
+O que é que [estavas] a fazer? | Was warst du gerade am Machen? | estás;estava;estavam | estar | estavas a fazer heißt du warst mittendrin.
+Eu [estava] cansado. | Ich war müde. | estou;estavas;estavam | estar |
+A rua [estava] vazia. | Die Straße war leer. | está;estavas;estavam | estar |
+[Tinhas] medo do escuro? | Hattest du früher Angst im Dunkeln? | Tens;Tinha;Tinham | ter |
+Eu não [tinha] carro. | Ich hatte damals kein Auto. | tenho;tinhas;tinham | ter |
+Eu [ia] a pé para a escola. | Ich bin früher zu Fuß zur Schule gegangen. | vou;ias;iam | ir |
+Ela [sabia] a resposta. | Sie wusste die Antwort. | sabe;sabias;sabiam | saber |
+Em pequeno, eu [queria] ser piloto. | Als Kind wollte ich Pilot werden. | quero;querias;queriam | querer |
+Nós [éramos] vizinhos. | Wir waren damals Nachbarn. | somos;eram;era | ser |  | fomos
+Eles [eram] muito simpáticos. | Sie waren sehr nett. | são;era;éramos | ser | eram beschreibt, wie sie waren. foram passt, wenn du eine einzelne Begegnung meinst. | foram
+A loja [abria] às nove. | Der Laden hat früher um neun aufgemacht. | abre;abrias;abriam | abrir | abrir: eu abria, tu abrias, ele abria, nós abríamos, eles abriam
+Eu [bebia] muito café. | Ich habe früher viel Kaffee getrunken. | bebo;bebias;bebiam | beber |
+[Havia] muita gente na praia. | Es waren viele Leute am Strand. | Há;Haviam;Haver | haver | Es gab als Hintergrund heißt havia, immer in der Einzahl.
+Eu [pensava] que era mais caro. | Ich dachte, es wäre teurer. | penso;pensavas;pensavam | pensar |  | pensei
+## zeit
+Já não [fumo]. | Ich rauche nicht mehr. | fumei;fumava | fumar | Es geht um jetzt: Du rauchst heute nicht mehr.
+Esta semana [trabalhei] muito. | Diese Woche habe ich viel gearbeitet. | trabalho;trabalhava | trabalhar | Du blickst auf etwas Erledigtes zurück, also trabalhei.
+Em 2020 [comprei] esta casa. | 2020 habe ich dieses Haus gekauft. | compro;comprava | comprar | Ein Kauf passiert einmal und ist vorbei.
+Enquanto eu [cozinhava], o telefone tocou. | Während ich gekocht habe, hat das Telefon geklingelt. | cozinhei;cozinho | cozinhar | Das Kochen läuft im Hintergrund, also cozinhava.
+Quando cheguei, eles já [estavam] a comer. | Als ich ankam, waren sie schon am Essen. | estão;estiveram | estar | Sie waren mittendrin, also estavam.
+Aos sábados [faço] compras. | Samstags gehe ich einkaufen. | fiz;fazia | fazer | aos sábados heißt jeden Samstag. Du machst es heute noch, also faço.
+No sábado [fiz] compras. | Am Samstag war ich einkaufen. | faço;fazia | fazer | no sábado meint einen bestimmten Samstag. Hier ist er schon vorbei, also fiz.
+Antigamente os telemóveis não [tinham] internet. | Früher hatten Handys kein Internet. | têm;tiveram | ter | So war es früher über lange Zeit, also tinham.
+Estou cansado porque [dormi] mal. | Ich bin müde, weil ich schlecht geschlafen habe. | durmo;dormia | dormir | Es geht um die eine Nacht, die vorbei ist.
+[Trabalho] aqui há três anos. | Ich arbeite seit drei Jahren hier. | Trabalhei;Trabalhava | trabalhar | Es dauert noch an, deshalb Gegenwart mit há.
+[Comecei] a trabalhar aqui há três anos. | Ich habe vor drei Jahren hier angefangen. | Começo;Começava | começar | Der Anfang war einmal, vor drei Jahren.
+Uma vez [fomos] a Marrocos. | Einmal waren wir in Marokko. | vamos;íamos | ir | uma vez heißt einmal, also fomos.
+Ela [estava] a ler quando entrei. | Sie war am Lesen, als ich reinkam. | está;esteve | estar | Das Lesen lief gerade, das Reinkommen kam dazwischen.
+Hoje ainda não [comi] nada. | Heute habe ich noch nichts gegessen. | como;comia | comer | Bis jetzt ist nichts passiert, also comi.
+Às vezes [vamos] jantar fora. | Manchmal gehen wir abends essen. | fomos;íamos | ir | Das macht ihr immer noch ab und zu.
+Não [sabia] que falavas alemão! | Ich wusste gar nicht, dass du Deutsch sprichst! | sei;soube | saber | Das Nichtwissen war ein Zustand, also sabia.
+Na semana passada [choveu] três dias seguidos. | Letzte Woche hat es drei Tage hintereinander geregnet. | chove;chovia | chover | Drei Tage sind eine genaue, abgeschlossene Dauer, deshalb choveu.
+Normalmente [almoço] em casa. | Normalerweise esse ich zu Hause zu Mittag. | almocei;almoçava | almoçar | Die Gewohnheit gilt heute noch, also almoço.
+## wann
+# Satz mit [Form] | Deutsch | j jetzt, g einmal und vorbei, f früher immer oder mittendrin | die drei Formen
+[Falo] com a Ana. | Ich spreche mit Ana. | j | falo, falei, falava
+[Falei] com a Ana. | Ich habe mit Ana gesprochen. | g | falo, falei, falava
+[Falava] muito com a Ana. | Ich habe früher viel mit Ana gesprochen. | f | falo, falei, falava
+[Faço] o jantar. | Ich mache das Abendessen. | j | faço, fiz, fazia
+[Fiz] o jantar. | Ich habe das Abendessen gemacht. | g | faço, fiz, fazia
+[Fazia] o jantar. | Ich habe früher immer das Abendessen gemacht. | f | faço, fiz, fazia
+[Vou] a pé. | Ich gehe zu Fuß. | j | vou, fui, ia
+[Fui] a pé. | Ich bin zu Fuß gegangen. | g | vou, fui, ia
+[Ia] a pé. | Ich bin früher immer zu Fuß gegangen. | f | vou, fui, ia
+[Tenho] sorte. | Ich habe Glück. | j | tenho, tive, tinha
+[Tive] sorte. | Ich habe Glück gehabt. | g | tenho, tive, tinha
+[Tinha] um cão. | Ich hatte früher einen Hund. | f | tenho, tive, tinha
+Ele [vem] de carro. | Er kommt mit dem Auto. | j | vem, veio, vinha
+Ele [veio] de carro. | Er ist mit dem Auto gekommen. | g | vem, veio, vinha
+Ele [vinha] de carro. | Er kam früher immer mit dem Auto. | f | vem, veio, vinha
+Ela [diz] que sim. | Sie sagt ja. | j | diz, disse, dizia
+Ela [disse] que sim. | Sie hat ja gesagt. | g | diz, disse, dizia
+[Vejo] o jogo em casa. | Ich schaue das Spiel zu Hause. | j | vejo, vi, via
+[Vi] o jogo. | Ich habe das Spiel gesehen. | g | vejo, vi, via
+[Via] muitos jogos. | Ich habe früher viele Spiele geschaut. | f | vejo, vi, via
+Ela [trabalha] aqui. | Sie arbeitet hier. | j | trabalha, trabalhou, trabalhava
+Ela [trabalhou] aqui. | Sie hat mal hier gearbeitet. | g | trabalha, trabalhou, trabalhava
+Ela [trabalhava] aqui. | Sie hat früher hier gearbeitet. | f | trabalha, trabalhou, trabalhava
+[Compro] pão aqui. | Ich kaufe hier Brot. | j | compro, comprei, comprava
+[Comprei] pão aqui. | Ich habe hier Brot gekauft. | g | compro, comprei, comprava
+[Comprava] pão aqui. | Ich habe hier früher immer Brot gekauft. | f | compro, comprei, comprava
+Ele [sai] às seis. | Er geht um sechs. | j | sai, saiu, saía
+Ele [saiu] às seis. | Er ist um sechs gegangen. | g | sai, saiu, saía
+Ele [saía] às seis. | Er ging früher immer um sechs. | f | sai, saiu, saía
+Ela [lê] o jornal. | Sie liest die Zeitung. | j | lê, leu, lia
+Ela [leu] o jornal. | Sie hat die Zeitung gelesen. | g | lê, leu, lia
+Ela [lia] o jornal. | Sie las gerade die Zeitung oder las sie früher immer. | f | lê, leu, lia | lê ist jetzt, leu ist vorbei. lia heißt: Sie war gerade dabei oder tat es früher oft.
+[Dou] aulas. | Ich gebe Unterricht. | j | dou, dei, dava
+[Dei] uma aula. | Ich habe eine Stunde gegeben. | g | dou, dei, dava
+[Dava] aulas. | Ich habe früher unterrichtet. | f | dou, dei, dava
+[É] fácil. | Es ist leicht. | j | é, foi, era
+[Foi] fácil. | Es war leicht. | g | é, foi, era
+[Gostas] do filme? | Gefällt dir der Film? | j | gostas, gostaste, gostavas
+[Gostaste] do filme? | Hat dir der Film gefallen? | g | gostas, gostaste, gostavas
+Eles [moram] em Faro. | Sie wohnen in Faro. | j | moram, moraram, moravam
+Eles [moravam] em Faro. | Sie haben früher in Faro gewohnt. | f | moram, moraram, moravam
+[Perco] sempre as chaves. | Ich verliere ständig die Schlüssel. | j | perco, perdi, perdia
+[Perdi] as chaves. | Ich habe die Schlüssel verloren. | g | perco, perdi, perdia
+[Estou] a trabalhar. | Ich arbeite gerade. | j | estou, estive, estava | estou ist jetzt. estava a trabalhar heißt: Du warst damals mittendrin.
+[Estava] a trabalhar. | Ich war gerade am Arbeiten. | f | estou, estive, estava | estou ist jetzt. estava a trabalhar heißt: Du warst damals mittendrin.
+[Trago] o vinho. | Ich bringe den Wein mit. | j | trago, trouxe, trazia
+[Trouxe] o vinho. | Ich habe den Wein mitgebracht. | g | trago, trouxe, trazia
+[Pago] a conta. | Ich bezahle die Rechnung. | j | pago, paguei, pagava
+[Paguei] a conta. | Ich habe die Rechnung bezahlt. | g | pago, paguei, pagava

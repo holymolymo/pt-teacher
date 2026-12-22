@@ -270,7 +270,8 @@ def feinschliff(aufgaben):
                 a['satz'] += '.'
                 if a.get('wahl', {}).get('satz'):
                     a['wahl']['satz'] += '.'
-    assert not [a['id'] for a in aufgaben if a.get('wahl') and not a['notiz']], 'Grammatikaufgabe ohne Erklärung'
+    ohne = [(a['g'], a.get('platzhalter'), a['pt']) for a in aufgaben if a.get('wahl') and not a['notiz']]
+    assert not ohne, f'Grammatikaufgabe ohne Erklärung: {ohne}'
 
 
 def lade(name):
@@ -523,19 +524,39 @@ def baue_luecken(karten, h):
 
 # Jede Übung gehört zu einem Block (Feld g). Zuerst wird angetippt (wahl), später
 # getippt (luecke). Handgeschriebene Sätze stehen in _grammatik.txt.
+WANN = {'j': 'jetzt, bald oder regelmäßig', 'g': 'passiert und vorbei', 'f': 'früher oft oder gerade dabei'}
+
+
+VERBBLOECKE = ('perf-unreg', 'perf-reg', 'pres-unreg', 'imperfeito', 'zeit', 'hoeflich')
+
+
 def lies_grammatik(h):
-    raus, g, n = [], None, 0
-    for zeile in open(os.path.join(HIER, '_grammatik.txt'), encoding='utf-8'):
+    GRUNDFORM = {f.lower(): inf for inf, v in alle_verben()[1].items() for f in v.get('pres', [])}
+    raus, g, n, zaehler = [], None, 0, {}
+    zeilen = [z for d in ('_grammatik.txt', '_grammatik_mehr.txt') for z in open(os.path.join(HIER, d), encoding='utf-8')]
+    for zeile in zeilen:
         zeile = zeile.strip()
         if zeile.startswith('## '):
-            g, n = zeile[3:].strip(), 0
+            zaehler[g] = n
+            g = zeile[3:].strip()
+            n = zaehler.get(g, 0)
             continue
         if not zeile or zeile.startswith('#'):
             continue
+        if g == 'wann':
+            # Nur die Verbform verrät die Zeit. Kein Zeitwort und vor der Antwort kein Deutsch.
+            satz, de, art, reihe, eigene = ([x.strip() for x in zeile.split('|')] + [''])[:5]
+            m = re.search(r'\[([^\]]+)\]', satz)
+            jetzt, einmal, frueher = [x.strip() for x in reihe.split(',')]
+            raus.append({
+                'typ': 'luecke', 'thema': 'wann', 'g': 'zeit', 'gi': n * 3 // 2, 'wann': 1, 'satz': satz[:m.start()] + '___' + satz[m.end():],
+                'pt': m.group(1), 'de': de, 'notiz': eigene or f'{jetzt} ist jetzt, {einmal} ist vorbei, {frueher} war früher oft so.',
+                'wahl': {'pt': WANN[art], 'falsch': [WANN[k] for k in 'jgf' if k != art], 'alle': list(WANN.values())}, 'v': GRUNDFORM.get(jetzt.lower(), jetzt.lower()),
+                'paket': 'grammatik', 'F': 0.9, 'G': 1.0, 'A': 0.0, 'fehler': ['zeitenwahl'], 'richtungen': ['wahl'],
+            })
+            n += 1
+            continue
         satz, de, falsch, platz, notiz, auch = ([x.strip() for x in zeile.split('|')] + ['', ''])[:6]
-        # Das deutsche „war“ oder „hatte“ verrät die Zeit nicht, deshalb nennt sie der Hinweis.
-        if g in ('perf-unreg', 'perf-reg', 'imperfeito'):
-            platz += ', Imperfeito' if g == 'imperfeito' else ', Perfeito'
         m = re.search(r'\[([^\]]+)\]', satz)
         falsch = [x.strip() for x in falsch.split(';') if x.strip()]
         assert m and len(falsch) >= 2 and m.group(1) not in falsch, zeile
@@ -545,6 +566,9 @@ def lies_grammatik(h):
             'paket': 'grammatik', 'F': 0.9, 'G': 1.0, 'A': 0.0,
             'fehler': [], 'richtungen': ['wahl', 'luecke'],
         })
+        # Welche Zeit gemeint ist, verrät das Eingabefeld nicht. Genau das soll er selbst entscheiden.
+        if g in VERBBLOECKE:
+            raus[-1]['v'] = re.sub(r'-se$', '', platz)
         if auch:
             raus[-1]['auch'] = [x.strip() for x in auch.split(';')]
             assert not set(raus[-1]['auch']) & set(falsch), zeile
@@ -636,6 +660,76 @@ def ordne_bloecke(aufgaben):
         a['gi'] = 400 + round((1 - a['F']) * 100)
 
 
+def weitere_saetze(aufgaben):
+    """Bis zu zwei weitere Beispielsätze je Wort aus dem geprüften Bestand. Wechselnde Sätze übertragen
+    sich besser auf neue Situationen als immer derselbe (Butler u. a. 2017)."""
+    klar = lambda t: re.sub(r'[\[\]]', '', t)
+    pool, wo = [], {}
+    for a in aufgaben:
+        if a.get('richtungen', [''])[0] != 'pt_de':
+            continue
+        if a.get('bsp') and a.get('bsp_de'):
+            pool.append((klar(a['bsp']), a['bsp_de']))
+        if a.get('art') == 'saetze' and not re.search(r'[/(+…]|\.\.', a['pt']) and 3 <= len(a['pt'].split()) <= 9:
+            pool.append((a['pt'], a['de']))
+    for i, (s, _) in enumerate(pool):
+        for w in set(re.findall(r'[\wÀ-ÿ-]+', s.lower())):
+            wo.setdefault(w, set()).add(i)
+    n = 0
+    for a in aufgaben:
+        m = re.search(r'\[([^\]]+)\]', a.get('bsp') or '')
+        if not m or a.get('art') == 'saetze':
+            continue
+        f = m.group(1).lower()
+        ws = re.findall(r'[\wÀ-ÿ-]+', f)
+        # Kurze Allerweltswörter (a, de, que) bedeuten in jedem Satz etwas anderes.
+        if not ws or len(f) < 4:
+            continue
+        muster, gesehen, neu = re.compile(r'(?<![\wÀ-ÿ-])' + re.escape(f) + r'(?![\wÀ-ÿ-])', re.I), {klar(a['bsp']).lower()}, []
+        for i in sorted(set.intersection(*[wo.get(w, set()) for w in ws])):
+            s, d = pool[i]
+            t = muster.search(s)
+            if t and s.lower() not in gesehen and len(muster.findall(s)) == 1 and gleiche_bedeutung(a, d):
+                gesehen.add(s.lower())
+                neu.append([s[:t.start()] + '[' + s[t.start():t.end()] + ']' + s[t.end():], d])
+        if neu:
+            neu.sort(key=lambda x: abs(len(x[0]) - 30))
+            a['bsp2'] = neu[:2]
+            n += 1
+    # Von einer Lehrerin gelesen: 101 Sätze ersetzt oder gestrichen, dazu neue für die häufigsten Wörter ohne zweiten Satz.
+    ersatz = {(x['id'], x['satz']): x.get('neu') for x in lade('_saetze_korrektur.json')}
+    mehr = lade('_saetze_mehr.json')
+    benutzt = set()
+    for a in aufgaben:
+        if a.get('bsp2'):
+            alt, a['bsp2'] = a['bsp2'], []
+            for s, d in alt:
+                k = (a['id'], s)
+                if k in ersatz:
+                    benutzt.add(k)
+                    if ersatz[k]:
+                        a['bsp2'].append(ersatz[k])
+                else:
+                    a['bsp2'].append([s, d])
+            if not a['bsp2']:
+                del a['bsp2']
+        elif a.get('bsp') and a['id'] in mehr:
+            a['bsp2'] = [mehr[a['id']]]
+            n += 1
+    if set(ersatz) - benutzt:
+        print('Korrekturen ohne Satz:', sorted(set(ersatz) - benutzt)[:9])
+    print(f'{n} Wörter mit wechselnden Sätzen')
+
+
+def gleiche_bedeutung(a, d):
+    """Nur Sätze, in deren Übersetzung die deutsche Bedeutung der Karte wiederzufinden ist (Wortstamm)."""
+    satz = d.lower()
+    for w in re.findall(r'[a-zäöüß]{4,}', re.sub(r'\([^)]*\)', '', a['de'].lower())):
+        if w[:max(4, len(w) - 2)] in satz:
+            return True
+    return False
+
+
 # ------------------------------------------------------------------ Übungsart
 
 ARTIKELWOERTER = {'o', 'a', 'os', 'as', 'um', 'uma'}
@@ -697,7 +791,8 @@ def dauerhafte_kennung(a):
     if a['typ'] == 'luecke':
         # Der Satz MIT der Lücke identifiziert die Übung, nicht das Lückenwort.
         # Sonst heißen alle Artikel-Übungen gleich, weil dort immer nur "o" steht.
-        return f"luecke|{a['thema']}|{a['satz']}"
+        # Bei „Wann ist das?“ gibt es denselben Satz mit mehreren Formen (falo, falei).
+        return f"luecke|{a['thema']}|{a['satz']}" + (f"|{a['pt']}" if a.get('wann') else '')
     return f"karte|{a['paket']}|{a['pt']}"
 
 
@@ -774,6 +869,7 @@ def main():
     alle = gewichte(alle)
     ergaenze(alle, h)
     feinschliff(alle)
+    weitere_saetze(alle)
     schlank = ('typ', 'G', 'A', 'W', 'fquelle', 'zipf', 'gruppe', 'geschwister', 'platz', 'stufe')
     # Felder, die nur beim Bauen gebraucht werden, bleiben draußen: kleinere Datei auf dem Handy.
     alle_app = [{k: v for k, v in a.items() if k not in schlank or (k == 'geschwister' and a['typ'] == 'form')} for a in alle]

@@ -1,0 +1,1000 @@
+[
+{
+"id": "a4661",
+"satz": "De qualquer maneira, [já está] feito.",
+"tun": "ersetzen",
+"neu": [
+"[Já está]! Podemos ir.",
+"Fertig! Wir können gehen."
+],
+"grund": "falsch: Die Karte ist der Ausruf „fertig“, hier heißt es nur „ist schon“, und „Pronto“ würde angenommen."
+},
+{
+"id": "a4661",
+"satz": "[Já está] tudo pronto.",
+"tun": "ersetzen",
+"neu": [
+"Carregas aqui e [já está].",
+"Du drückst hier und fertig."
+],
+"grund": "falsch: Auch hier heißt es „ist schon“ und nicht „fertig!“."
+},
+{
+"id": "a0430",
+"satz": "Não consigo entrar [em casa].",
+"tun": "ersetzen",
+"neu": [
+"Deixei o telemóvel [em casa].",
+"Ich habe das Handy zu Hause gelassen."
+],
+"grund": "falsch: Hier heißt es „ins Haus“, die Karte sagt „zu Hause“."
+},
+{
+"id": "a2618",
+"satz": "[Uma vez] por semana",
+"tun": "ersetzen",
+"neu": [
+"Só a vi [uma vez].",
+"Ich habe sie nur ein einziges Mal gesehen."
+],
+"grund": "falsch: Hier geht es um die Häufigkeit, die Karte meint „ein einziges Mal“. Außerdem kein ganzer Satz."
+},
+{
+"id": "a2697",
+"satz": "[Trabalho] das nove às cinco.",
+"tun": "ersetzen",
+"neu": [
+"Gosto muito do meu [trabalho].",
+"Ich mag meine Arbeit sehr."
+],
+"grund": "falsch: Hier heißt es „ich arbeite“, die Karte ist „die Arbeit“."
+},
+{
+"id": "a0624",
+"satz": "Hoje [treino] peito e costas.",
+"tun": "ersetzen",
+"neu": [
+"Amanhã não tenho [treino].",
+"Morgen habe ich kein Training."
+],
+"grund": "falsch: Hier heißt es „ich trainiere“, die Karte ist „das Training“."
+},
+{
+"id": "a2720",
+"satz": "Não sou [grande] fã de futebol.",
+"tun": "ersetzen",
+"neu": [
+"Preciso de uma mesa [grande].",
+"Ich brauche einen großen Tisch."
+],
+"grund": "falsch: Die Karte sagt „groß (Dinge und Räume)“, hier ist es übertragen gemeint."
+},
+{
+"id": "a2720",
+"satz": "Não sou [grande] fã disso.",
+"tun": "ersetzen",
+"neu": [
+"A cozinha é muito [grande].",
+"Die Küche ist sehr groß."
+],
+"grund": "falsch: Die Karte sagt „groß (Dinge und Räume)“, hier ist es übertragen gemeint."
+},
+{
+"id": "a2899",
+"satz": "Vou medir a parede [primeiro].",
+"tun": "ersetzen",
+"neu": [
+"Este é o meu [primeiro] carro.",
+"Das ist mein erstes Auto."
+],
+"grund": "falsch: Hier heißt es „zuerst“, die Karte sagt „erster“."
+},
+{
+"id": "a5004",
+"satz": "Ele [não dá] valor a nada.",
+"tun": "ersetzen",
+"neu": [
+"Agora [não dá], estou a trabalhar.",
+"Jetzt geht es nicht, ich arbeite gerade."
+],
+"grund": "falsch: dar valor heißt „schätzen“, die Karte sagt „das geht nicht“. „não pode ser“ würde angenommen und ist hier falsch."
+},
+{
+"id": "a0787",
+"satz": "bom → melhor, mau → [pior]",
+"tun": "ersetzen",
+"neu": [
+"O meu português é [pior] do que o teu.",
+"Mein Portugiesisch ist schlechter als deins."
+],
+"grund": "falsch: Das ist ein Schema mit Pfeilen und kein Satz."
+},
+{
+"id": "a3455",
+"satz": "O [seguro] do carro está caro.",
+"tun": "ersetzen",
+"neu": [
+"Aqui estás [seguro].",
+"Hier bist du sicher."
+],
+"grund": "falsch: Hier heißt es „die Versicherung“, die Karte sagt „sicher“."
+},
+{
+"id": "a3629",
+"satz": "Estou com um [nervoso] miudinho.",
+"tun": "ersetzen",
+"neu": [
+"Fico sempre [nervoso] antes de um exame.",
+"Vor einer Prüfung werde ich immer nervös."
+],
+"grund": "falsch: Feste Redewendung mit Hauptwort, die Karte ist das Eigenschaftswort."
+},
+{
+"id": "a3609",
+"satz": "[Calma], estou a brincar!",
+"tun": "ersetzen",
+"neu": [
+"A minha avó é muito [calma].",
+"Meine Oma ist sehr gelassen."
+],
+"grund": "falsch: Ausruf statt Eigenschaft, und „tranquila“ würde angenommen und ist hier falsch."
+},
+{
+"id": "a1095",
+"satz": "Depois do almoço fico com [sono].",
+"tun": "ersetzen",
+"neu": [
+"Preciso de mais horas de [sono].",
+"Ich brauche mehr Stunden Schlaf."
+],
+"grund": "falsch: ficar com sono heißt „müde werden“, die Karte sagt „der Schlaf“."
+},
+{
+"id": "a4751",
+"satz": "Prefiro treinar ao ar [livre].",
+"tun": "ersetzen",
+"neu": [
+"Este lugar está [livre]?",
+"Ist dieser Platz frei?"
+],
+"grund": "falsch: Feste Wendung „im Freien“, und „disponível“ würde angenommen und ist hier falsch."
+},
+{
+"id": "a4842",
+"satz": "Vou [passear] o cão.",
+"tun": "ersetzen",
+"neu": [
+"Ontem fomos [passear] ao parque.",
+"Gestern sind wir im Park spazieren gegangen."
+],
+"grund": "falsch: Hier heißt es „ausführen“, und „caminhar o cão“ würde angenommen und ist falsch."
+},
+{
+"id": "a0327",
+"satz": "É [por isso] que gosto de Lisboa.",
+"tun": "ersetzen",
+"neu": [
+"Estou cansado, [por isso] vou dormir.",
+"Ich bin müde, deshalb gehe ich schlafen."
+],
+"grund": "falsch: „portanto“ würde angenommen und ist in „é ... que“ falsch."
+},
+{
+"id": "a3917",
+"satz": "O que achas do meu [português]?",
+"tun": "ersetzen",
+"neu": [
+"O meu vizinho é [português].",
+"Mein Nachbar ist Portugiese."
+],
+"grund": "falsch: Hier ist die Sprache gemeint, die Karte ist die Herkunft."
+},
+{
+"id": "a3917",
+"satz": "Ouço [português] todos os dias.",
+"tun": "ersetzen",
+"neu": [
+"Gosto muito de cinema [português].",
+"Ich mag portugiesisches Kino sehr."
+],
+"grund": "falsch: Hier ist die Sprache gemeint, die Karte ist die Herkunft."
+},
+{
+"id": "a0464",
+"satz": "Há um ditado português [sobre isso].",
+"tun": "ersetzen",
+"neu": [
+"Queres falar [sobre isso]?",
+"Willst du darüber reden?"
+],
+"grund": "falsch: „disso“ würde angenommen und ist hier falsch."
+},
+{
+"id": "a3694",
+"satz": "O jantar foi [ótimo].",
+"tun": "ersetzen",
+"neu": [
+"[Ótimo], então falamos amanhã.",
+"Super, dann reden wir morgen."
+],
+"grund": "falsch: „Boa“ würde angenommen, „o jantar foi boa“ ist falsch."
+},
+{
+"id": "a3694",
+"satz": "O serviço foi [ótimo] e a comida também.",
+"tun": "ersetzen",
+"neu": [
+"[Ótimo]! Então até sábado.",
+"Super! Dann bis Samstag."
+],
+"grund": "falsch: „Boa“ würde angenommen, „o serviço foi boa“ ist falsch."
+},
+{
+"id": "a3347",
+"satz": "Vou [finalmente] começar a vender.",
+"tun": "ersetzen",
+"neu": [
+"[Finalmente] é sexta-feira!",
+"Endlich ist Freitag!"
+],
+"grund": "falsch: „Até que enfim“ würde angenommen und kann hier nicht stehen."
+},
+{
+"id": "a4725",
+"satz": "De que marca são os teus [ténis]?",
+"tun": "ersetzen",
+"neu": [
+"Hoje vou de [ténis].",
+"Heute ziehe ich Turnschuhe an."
+],
+"grund": "falsch: „sapatilhas“ würde angenommen, „os teus sapatilhas“ ist falsch."
+},
+{
+"id": "a0680",
+"satz": "[Alguns] dos meus amigos vivem cá.",
+"tun": "ersetzen",
+"neu": [
+"[Alguns] amigos meus vivem cá.",
+"Einige Freunde von mir wohnen hier."
+],
+"grund": "falsch: „uns“ würde angenommen, „uns dos meus amigos“ ist falsch."
+},
+{
+"id": "a2745",
+"satz": "Mudei-me [para cá] em 2015.",
+"tun": "ersetzen",
+"neu": [
+"Quando é que vens [para cá]?",
+"Wann kommst du hierher?"
+],
+"grund": "falsch: „cá“ und „aqui“ würden angenommen, nach mudar-se braucht es aber „para“."
+},
+{
+"id": "a2116",
+"satz": "[talvez] no próximo ano",
+"tun": "ersetzen",
+"neu": [
+"[Talvez] venha mais tarde.",
+"Vielleicht komme ich später."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a0163",
+"satz": "melhor do que [na semana passada]",
+"tun": "ersetzen",
+"neu": [
+"O que fizeste [na semana passada]?",
+"Was hast du letzte Woche gemacht?"
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a0457",
+"satz": "Estou com ela [há muito tempo]",
+"tun": "ersetzen",
+"neu": [
+"Estou com ela [há muito tempo].",
+"Ich bin schon lange mit ihr zusammen."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a2753",
+"satz": "por um lado, por [outro] lado",
+"tun": "ersetzen",
+"neu": [
+"Prefiro ir [outro] dia.",
+"Ich gehe lieber an einem anderen Tag."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a0601",
+"satz": "por um lado, [por outro lado]",
+"tun": "ersetzen",
+"neu": [
+"Tenho saudades de casa, mas [por outro lado] gosto de viver aqui.",
+"Ich habe Heimweh, aber andererseits lebe ich gern hier."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a2822",
+"satz": "[duas vezes] por dia",
+"tun": "ersetzen",
+"neu": [
+"Treino [duas vezes] por semana.",
+"Ich trainiere zweimal pro Woche."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a2834",
+"satz": "[entre] as cinco e as sete",
+"tun": "streichen",
+"grund": "unschön: Bruchstück, der ganze Satz steht schon daneben."
+},
+{
+"id": "a2882",
+"satz": "uma [história] muito fixe",
+"tun": "ersetzen",
+"neu": [
+"É uma [história] muito fixe.",
+"Das ist eine richtig coole Geschichte."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3222",
+"satz": "Duas a três vezes por [semana]",
+"tun": "ersetzen",
+"neu": [
+"Corro duas a três vezes por [semana].",
+"Ich laufe zwei- bis dreimal pro Woche."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a0766",
+"satz": "a [sala] de reuniões",
+"tun": "ersetzen",
+"neu": [
+"A reunião é na [sala] dois.",
+"Die Besprechung ist in Raum zwei."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3314",
+"satz": "para o [resto] da vida",
+"tun": "ersetzen",
+"neu": [
+"Já fiz metade, o [resto] faço amanhã.",
+"Die Hälfte habe ich schon, den Rest mache ich morgen."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a0814",
+"satz": "na [última] semana de setembro",
+"tun": "ersetzen",
+"neu": [
+"É a minha [última] semana aqui.",
+"Das ist meine letzte Woche hier."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a1901",
+"satz": "talvez [no próximo ano]",
+"tun": "ersetzen",
+"neu": [
+"Vou mudar de casa [no próximo ano].",
+"Im nächsten Jahr ziehe ich um."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a0856",
+"satz": "uma história muito [fixe]",
+"tun": "ersetzen",
+"neu": [
+"Que [fixe]!",
+"Wie cool!"
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3423",
+"satz": "o presente de [aniversário]",
+"tun": "ersetzen",
+"neu": [
+"Ainda não comprei o presente de [aniversário].",
+"Ich habe das Geburtstagsgeschenk noch nicht gekauft."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a0938",
+"satz": "o [nível] de stress",
+"tun": "ersetzen",
+"neu": [
+"O meu [nível] de stress está muito alto.",
+"Mein Stresspegel ist sehr hoch."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3458",
+"satz": "os utensílios de [cozinha]",
+"tun": "ersetzen",
+"neu": [
+"A [cozinha] é muito pequena.",
+"Die Küche ist sehr klein."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3483",
+"satz": "a [estação] de comboios",
+"tun": "streichen",
+"grund": "unschön: Bruchstück, der ganze Satz steht schon daneben."
+},
+{
+"id": "a1054",
+"satz": "fazer uma caminhada na [montanha]",
+"tun": "ersetzen",
+"neu": [
+"Passámos o fim de semana na [montanha].",
+"Wir haben das Wochenende in den Bergen verbracht."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3580",
+"satz": "no [princípio] de dezembro",
+"tun": "ersetzen",
+"neu": [
+"Vou a Berlim no [princípio] de dezembro.",
+"Anfang Dezember fliege ich nach Berlin."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3634",
+"satz": "em comparação com a [Alemanha]",
+"tun": "ersetzen",
+"neu": [
+"Aqui a vida é mais barata do que na [Alemanha].",
+"Hier ist das Leben billiger als in Deutschland."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3636",
+"satz": "o sistema de [pagamento]",
+"tun": "ersetzen",
+"neu": [
+"Já recebi o [pagamento].",
+"Ich habe die Zahlung schon bekommen."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3636",
+"satz": "o método de [pagamento]",
+"tun": "ersetzen",
+"neu": [
+"Há outro método de [pagamento]?",
+"Gibt es eine andere Zahlungsmethode?"
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3640",
+"satz": "o [prato] do dia",
+"tun": "ersetzen",
+"neu": [
+"Este [prato] é muito picante.",
+"Dieses Gericht ist sehr scharf."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a1110",
+"satz": "o [molho] de alho",
+"tun": "ersetzen",
+"neu": [
+"Este [molho] é picante?",
+"Ist diese Sauce scharf?"
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a3719",
+"satz": "no dia 3 de [outubro]",
+"tun": "ersetzen",
+"neu": [
+"Faço anos no dia 3 de [outubro].",
+"Ich habe am 3. Oktober Geburtstag."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a1210",
+"satz": "o [forno] a lenha",
+"tun": "ersetzen",
+"neu": [
+"A pizza está no [forno].",
+"Die Pizza ist im Ofen."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a1211",
+"satz": "na [quarta-feira] da semana passada",
+"tun": "ersetzen",
+"neu": [
+"A consulta é na [quarta-feira].",
+"Der Arzttermin ist am Mittwoch."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a1280",
+"satz": "fazer uma [caminhada] na montanha",
+"tun": "ersetzen",
+"neu": [
+"A [caminhada] demorou três horas.",
+"Die Wanderung hat drei Stunden gedauert."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a1311",
+"satz": "os [calções] de banho",
+"tun": "ersetzen",
+"neu": [
+"Esqueci-me dos [calções] de banho.",
+"Ich habe die Badehose vergessen."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a1323",
+"satz": "o molho de [alho]",
+"tun": "ersetzen",
+"neu": [
+"Adoro camarão com [alho].",
+"Ich liebe Garnelen mit Knoblauch."
+],
+"grund": "unschön: Bruchstück statt Satz."
+},
+{
+"id": "a2647",
+"satz": "Quando [fazes anos]?",
+"tun": "ersetzen",
+"neu": [
+"Em que mês [fazes anos]?",
+"In welchem Monat hast du Geburtstag?"
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a2678",
+"satz": "Prefiro [ficar em casa].",
+"tun": "ersetzen",
+"neu": [
+"No domingo vou [ficar em casa].",
+"Am Sonntag bleibe ich zu Hause."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a2863",
+"satz": "Vai [sempre em frente] até à rotunda.",
+"tun": "ersetzen",
+"neu": [
+"Siga [sempre em frente] até ao semáforo.",
+"Fahren Sie immer geradeaus bis zur Ampel."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a4407",
+"satz": "É sempre [em frente] até à rotunda.",
+"tun": "ersetzen",
+"neu": [
+"Siga [em frente] e depois vire à esquerda.",
+"Fahren Sie geradeaus und biegen Sie dann links ab."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a4831",
+"satz": "Vai sempre em frente até à [rotunda].",
+"tun": "ersetzen",
+"neu": [
+"Há muito trânsito na [rotunda].",
+"Am Kreisverkehr ist viel Verkehr."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a0670",
+"satz": "Não te consigo [ouvir] muito bem.",
+"tun": "ersetzen",
+"neu": [
+"Consegues [ouvir] a música?",
+"Kannst du die Musik hören?"
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a0723",
+"satz": "Costumas [comer fora]?",
+"tun": "ersetzen",
+"neu": [
+"Ontem fomos [comer fora].",
+"Gestern sind wir auswärts essen gegangen."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3245",
+"satz": "Os miúdos estão na [escola].",
+"tun": "ersetzen",
+"neu": [
+"A [escola] começa às nove.",
+"Die Schule beginnt um neun."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3263",
+"satz": "Não dormi [o suficiente].",
+"tun": "ersetzen",
+"neu": [
+"Já comi [o suficiente].",
+"Ich habe genug gegessen."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3264",
+"satz": "Não durmo o [suficiente].",
+"tun": "ersetzen",
+"neu": [
+"Temos tempo [suficiente].",
+"Wir haben genug Zeit."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3264",
+"satz": "Não dormi o [suficiente].",
+"tun": "streichen",
+"grund": "unschön: Gehört zur Karte „o suficiente“ (a3263)."
+},
+{
+"id": "a0750",
+"satz": "Para onde estás a [olhar]?",
+"tun": "ersetzen",
+"neu": [
+"Ela está a [olhar] para o telemóvel.",
+"Sie schaut auf ihr Handy."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a0762",
+"satz": "Queres [tomar] um café comigo?",
+"tun": "ersetzen",
+"neu": [
+"Já posso [tomar] banho?",
+"Kann ich jetzt duschen?"
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3300",
+"satz": "Gastei [demasiado] dinheiro este mês.",
+"tun": "ersetzen",
+"neu": [
+"Falas [demasiado].",
+"Du redest zu viel."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3392",
+"satz": "Gastei demasiado dinheiro [este mês].",
+"tun": "ersetzen",
+"neu": [
+"Viajo duas vezes [este mês].",
+"Ich verreise diesen Monat zweimal."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3320",
+"satz": "Queres [tomar um café]?",
+"tun": "ersetzen",
+"neu": [
+"Vamos [tomar um café] depois do almoço?",
+"Gehen wir nach dem Mittagessen einen Kaffee trinken?"
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3354",
+"satz": "Tivemos uma boa [conversa].",
+"tun": "ersetzen",
+"neu": [
+"A [conversa] foi muito curta.",
+"Das Gespräch war sehr kurz."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a0910",
+"satz": "Ainda estou a [aprender].",
+"tun": "ersetzen",
+"neu": [
+"Quero [aprender] a cozinhar.",
+"Ich will kochen lernen."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a0949",
+"satz": "Tenho a [pele] seca.",
+"tun": "ersetzen",
+"neu": [
+"O sol faz mal à [pele].",
+"Die Sonne schadet der Haut."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3721",
+"satz": "Tenho a pele [seca].",
+"tun": "ersetzen",
+"neu": [
+"A terra está muito [seca].",
+"Die Erde ist sehr trocken."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a0963",
+"satz": "Tenho o sono [leve].",
+"tun": "ersetzen",
+"neu": [
+"O meu computador é muito [leve].",
+"Mein Computer ist sehr leicht."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a1014",
+"satz": "[Estou cansado], quero ir para casa.",
+"tun": "ersetzen",
+"neu": [
+"Não vou sair, [estou cansado].",
+"Ich gehe nicht aus, ich bin müde."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3528",
+"satz": "Estou a [morrer de calor].",
+"tun": "ersetzen",
+"neu": [
+"No verão vais [morrer de calor] aqui.",
+"Im Sommer wirst du hier vor Hitze umkommen."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3547",
+"satz": "Está a melhorar [aos poucos].",
+"tun": "ersetzen",
+"neu": [
+"Estou a habituar-me [aos poucos].",
+"Ich gewöhne mich nach und nach daran."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a1043",
+"satz": "Está a [melhorar] aos poucos.",
+"tun": "ersetzen",
+"neu": [
+"Quero [melhorar] o meu português.",
+"Ich will mein Portugiesisch verbessern."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3587",
+"satz": "É mais [rápido] apanhar o metro.",
+"tun": "ersetzen",
+"neu": [
+"O teu carro é muito [rápido].",
+"Dein Auto ist sehr schnell."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a1088",
+"satz": "Desculpa o [atraso].",
+"tun": "ersetzen",
+"neu": [
+"O voo tem um [atraso] de uma hora.",
+"Der Flug hat eine Stunde Verspätung."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a0759",
+"satz": "[Aproveita] o fim de semana.",
+"tun": "ersetzen",
+"neu": [
+"[Aproveita] as férias!",
+"Genieß den Urlaub!"
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3707",
+"satz": "Vais de férias amanhã? Que [inveja]!",
+"tun": "ersetzen",
+"neu": [
+"Tenho [inveja] de ti.",
+"Ich beneide dich."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a4760",
+"satz": "Só tem de [preencher] este formulário.",
+"tun": "ersetzen",
+"neu": [
+"Ajudas-me a [preencher] isto?",
+"Hilfst du mir, das auszufüllen?"
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3806",
+"satz": "Tem de preencher este [formulário].",
+"tun": "ersetzen",
+"neu": [
+"Onde posso entregar o [formulário]?",
+"Wo kann ich das Formular abgeben?"
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a3761",
+"satz": "Obrigado pela [dica].",
+"tun": "ersetzen",
+"neu": [
+"Tens alguma [dica] para mim?",
+"Hast du einen Tipp für mich?"
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a1361",
+"satz": "Hoje o céu está [cinzento].",
+"tun": "ersetzen",
+"neu": [
+"Queria um casaco [cinzento].",
+"Ich hätte gern eine graue Jacke."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a1396",
+"satz": "A [consistência] é tudo.",
+"tun": "ersetzen",
+"neu": [
+"Falta-me [consistência].",
+"Mir fehlt die Beständigkeit."
+],
+"grund": "unschön: Fast derselbe Satz wie der andere auf der Karte, der Wechsel bringt nichts."
+},
+{
+"id": "a0306",
+"satz": "Assim que [chegar], ligo-te.",
+"tun": "ersetzen",
+"neu": [
+"A que horas vais [chegar]?",
+"Um wie viel Uhr kommst du an?"
+],
+"grund": "unschön: Besondere Zukunftsform: Wer „chego“ tippt, bekommt ohne Erklärung falsch."
+},
+{
+"id": "a0672",
+"satz": "Se [acontecer] alguma coisa, liga-me.",
+"tun": "ersetzen",
+"neu": [
+"Isso não volta a [acontecer].",
+"Das passiert nicht noch einmal."
+],
+"grund": "unschön: Besondere Zukunftsform: Wer „acontece“ tippt, bekommt ohne Erklärung falsch."
+},
+{
+"id": "a2474",
+"satz": "[Já não] te via há séculos!",
+"tun": "ersetzen",
+"neu": [
+"[Já não] tenho fome.",
+"Ich habe keinen Hunger mehr."
+],
+"grund": "unschön: Im Deutschen steht kein „nicht mehr“, „não“ passt ebenso."
+},
+{
+"id": "a1748",
+"satz": "É esse o [espírito]!",
+"tun": "ersetzen",
+"neu": [
+"É esse o [espírito]!",
+"Das ist die richtige Einstellung!"
+],
+"grund": "unschön: Nur die Übersetzung ist kein gutes Deutsch, der Satz bleibt."
+},
+{
+"id": "a0571",
+"satz": "[Olha] só para ti!",
+"tun": "ersetzen",
+"neu": [
+"[Olha], já são oito horas.",
+"Schau mal, es ist schon acht Uhr."
+],
+"grund": "unschön: Die Karte meint den Gesprächseinstieg, hier ist es wörtlich „schau“."
+},
+{
+"id": "a3254",
+"satz": "Qual é o teu [maior] desejo?",
+"tun": "ersetzen",
+"neu": [
+"Preciso de uma mala [maior].",
+"Ich brauche einen größeren Koffer."
+],
+"grund": "unschön: Hier heißt es „größter“, die Karte sagt „größer“."
+},
+{
+"id": "a0787",
+"satz": "Este é o [pior] cenário possível.",
+"tun": "ersetzen",
+"neu": [
+"Está [pior] do que ontem.",
+"Es ist schlimmer als gestern."
+],
+"grund": "unschön: Hier heißt es „schlimmster“, die Karte sagt „schlimmer“."
+},
+{
+"id": "a5001",
+"satz": "Queria [marcar] uma mesa para dois.",
+"tun": "ersetzen",
+"neu": [
+"Vamos [marcar] para sexta?",
+"Sollen wir etwas für Freitag ausmachen?"
+],
+"grund": "unschön: Übersetzt mit „reservieren“, dafür gibt es die Karte reservar mit demselben Satz. Wer „reservar“ tippt, bekommt „Fast“."
+},
+{
+"id": "a1081",
+"satz": "Podes [aumentar] a distância aos poucos.",
+"tun": "ersetzen",
+"neu": [
+"O patrão vai [aumentar] o meu salário.",
+"Der Chef erhöht mein Gehalt."
+],
+"grund": "unschön: „subir“ würde angenommen und klingt bei distância falsch."
+}
+]

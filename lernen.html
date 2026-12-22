@@ -60,28 +60,23 @@
   .toggle svg { width: 16px; height: 16px; transition: transform 0.15s; }
   .collapsed .toggle svg { transform: rotate(180deg); }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222h">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222i">
 </head>
 <body>
 <div class="app">
 
   <div class="head">
     <h1>Lektionen und Tests</h1>
-    <p>Die ausführlichen Lektionen, Vertiefungen und Tests zum Nachschlagen. Für jeden Tag reicht die Runde auf der Seite Heute.</p>
+    <p>Zum Nachlesen. Für jeden Tag reicht die Runde auf der Seite Heute.</p>
   </div>
 
-  <a class="today" id="today" href="#">
+  <a class="today" href="grammatik-bibliothek.html">
     <div>
-      <div class="k" id="todayK">Als Nächstes</div>
-      <div class="t" id="todayT"></div>
-      <div class="m" id="todayM"></div>
+      <div class="t">Alle Regeln nachlesen</div>
+      <div class="m">29 Themen ausführlich erklärt</div>
     </div>
     <div class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
   </a>
-
-  <div class="sec-h"><h2>Empfohlene Reihenfolge</h2><span>aus dem Einstufungstest</span></div>
-  <p style="font-size: 12.5px; color: #8c988f; line-height: 1.5; margin: -4px 4px 10px;">Ein Schritt gilt als sicher, wenn du die Übung zweimal mit mindestens 80 % schaffst. Dann wird der nächste frei.</p>
-  <div class="list" id="pathList"></div>
 
   <div class="sec-h"><h2>Vertiefungen</h2><span>kurze Aufgaben mit Hilfe-Buttons</span></div>
   <div class="list" id="tiefenList"></div>
@@ -96,8 +91,8 @@
   <div class="list" id="refList"></div>
 </div>
 
-<script src="js/progress.js?v=20261222h"></script>
-<script src="js/app-shell.js?v=20261222h"></script>
+<script src="js/progress.js?v=20261222i"></script>
+<script src="js/app-shell.js?v=20261222i"></script>
 <script>
 (function () {
   const A = window.PTApp;
@@ -124,28 +119,6 @@
     if (mastered) return { cls: 'done', html: CHECK };
     return { cls: '', html: entry.label };
   }
-
-  // Heute
-  const pick = A.pickToday();
-  $('today').href = pick.entry.file;
-  $('todayT').textContent = pick.entry.title;
-  if (pick.pathComplete) {
-    $('todayK').textContent = 'Alle Schritte geschafft';
-    $('todayM').textContent = 'Mach den Test und schick das Ergebnis über „Fortschritt“ an Claude.';
-  } else {
-    $('todayK').textContent = 'Als Nächstes · Schritt ' + pick.step + ' von ' + pick.total;
-    $('todayM').textContent = pick.entry.meta;
-  }
-
-  // Deine nächsten Schritte
-  A.pathStatus().forEach(function (st) {
-    const en = st.entry;
-    let meta;
-    if (st.state === 'done') meta = '<span class="ok">Sitzt</span> · bester Durchgang ' + st.best + ' %';
-    else if (st.runs) meta = 'Bester Durchgang ' + st.best + ' %' + (st.goodRuns >= 1 ? ' · einmal über ' + A.MASTER_PCT + ' % geschafft' : '');
-    else meta = en.meta;
-    $('pathList').insertAdjacentHTML('beforeend', row(en.file, st.state + ' round', st.state === 'done' ? CHECK : String(st.step), en.title, meta));
-  });
 
   // Tiefenübungen
   A.TIEFEN.forEach(function (en) {

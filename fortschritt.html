@@ -26,7 +26,7 @@
   .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
   .kpi { background: #16221a; border-radius: 8px; padding: 14px 10px; text-align: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35); }
   .kpi b { display: block; font-size: 22px; font-weight: 800; color: #5fa86b; letter-spacing: -0.3px; }
-  .kpi span { font-size: 11px; color: #8c988f; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+  .kpi span { font-size: 12.5px; color: #9da89f; }
 
   .sync { background: linear-gradient(145deg, #23402a, #16221a); color: #ecefea; border-radius: 10px; padding: 18px 18px 16px; margin-bottom: 20px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4); }
   .sync .k { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #ffb273; margin-bottom: 6px; }
@@ -75,55 +75,50 @@
   .stand .gross { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #26382b; margin: 4px 0 10px; } .stand .gross i { height: 100%; }
   .stand p { font-size: 13.5px; color: #b4bfb7; line-height: 1.6; }
   .sync-btn.secondary { color: #ecefea !important; }
+  .mehr { display: block; margin: -8px auto 14px; min-height: 44px; padding: 0 14px; background: none; border: 0; font: inherit; font-size: 13.5px; color: #9da89f; }
+  .mehr[hidden] { display: none; }
+  .sicher { color: #9da89f; font-size: 13px; line-height: 1.55; } .sicher summary { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; cursor: pointer; list-style: none; } .sicher summary::-webkit-details-marker { display: none; } .sicher summary::after { content: '›'; transform: rotate(90deg); }
+  .sicher p { margin: 4px 4px 14px; }
+  .day, .hist, .topic-row { border-color: #26382b !important; } .pct.ok { color: #d9a648; }
+  .clear-btn { min-height: 44px; margin-top: 14px; }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222h">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222i">
 </head>
 <body>
 <div class="app">
 
   <div class="head">
     <h1>Fortschritt</h1>
-    <p>Was du kannst, was du gerade lernst und was noch hakt.</p>
+    
   </div>
 
   <div class="kpis">
-    <div class="kpi"><b id="kpiStreak">0</b><span>Tage in Folge geübt</span></div>
-    <div class="kpi"><b id="kpiRuns">0</b><span>Übungen gemacht</span></div>
-    <div class="kpi"><b id="kpiAvg">–</b><span>im Schnitt richtig</span></div>
+    <div class="kpi"><b id="kpiStreak">0</b><span>Tage in Folge</span></div>
+    <div class="kpi"><b id="kpiRuns">0</b><span>Übungen</span></div>
+    <div class="kpi"><b id="kpiAvg">–</b><span>richtig</span></div>
   </div>
 
   <div class="sec-h"><h2>Wörter</h2><span id="wortZahl"></span></div>
   <div class="card stand" id="wortStand"></div>
-  <div class="sec-h"><h2>Grammatik</h2><span>so weit bist du je Thema</span></div>
-  <div class="card stand" id="gramStand"></div>
-
-  <div class="sec-h"><h2>Ergebnisse nach Thema</h2><span>schwächste zuerst</span></div>
-  <div class="card" id="topicSummary"></div>
-
-  <div class="sec-h"><h2>Verlauf</h2><span>neueste zuerst</span></div>
+  <div class="sec-h"><h2>Letzte Übungen</h2></div>
   <div class="card" id="historyList"></div>
+  <button class="mehr" id="mehrKnopf" hidden>Alle Übungen ansehen</button>
 
-  <div class="sync">
-    <div class="k">Sicherung</div>
-    <div class="t" id="syncTitle">Alles wird automatisch gespeichert</div>
-    <p id="syncText">Jede Antwort liegt sofort auf deinem Handy und kurz danach in deiner Datenbank. Ohne Netz wird sie später nachgeschickt.</p>
-    <div id="syncStatus" style="font-size: 12.5px; color: rgba(255,255,255,0.7); margin: -6px 0 12px;"></div>
+  <details class="sicher">
+    <summary id="syncStatus">Alles wird automatisch gespeichert.</summary>
+    <p>Jede Antwort liegt sofort auf deinem Handy und kurz danach in deiner Datenbank. Ohne Netz wird sie später nachgeschickt.</p>
     <button class="sync-btn" id="syncBtn">Jetzt abgleichen</button>
-    <details style="margin-top: 12px;">
-      <summary style="font-size: 12.5px; color: rgba(255,255,255,0.7); cursor: pointer;">Falls etwas fehlt</summary>
-      <button class="sync-btn secondary" id="copyBtn">In Zwischenablage kopieren</button>
-      <button class="sync-btn secondary" id="downloadBtn">Als Datei speichern</button>
-    </details>
-  </div>
-
-  <button class="clear-btn" onclick="if (PTProgress.clear()) location.reload();">Historie löschen</button>
+    <button class="sync-btn secondary" id="copyBtn">In Zwischenablage kopieren</button>
+    <button class="sync-btn secondary" id="downloadBtn">Als Datei speichern</button>
+    <button class="clear-btn" onclick="if (PTProgress.clear()) location.reload();">Verlauf löschen</button>
+  </details>
 </div>
 
-<script src="js/progress.js?v=20261222h"></script>
-<script src="js/grammatik-regeln.js?v=20261222h"></script>
-<script src="js/srs.js?v=20261222h"></script>
-<script src="js/vokabel-sync.js?v=20261222h"></script>
-<script src="js/app-shell.js?v=20261222h"></script>
+<script src="js/progress.js?v=20261222i"></script>
+<script src="js/grammatik-regeln.js?v=20261222i"></script>
+<script src="js/srs.js?v=20261222i"></script>
+<script src="js/vokabel-sync.js?v=20261222i"></script>
+<script src="js/app-shell.js?v=20261222i"></script>
 <script>
 const topicLabels = {
   'perfeito':         'Vergangenheit (Pretérito Perfeito)',
@@ -153,9 +148,9 @@ const topicLabels = {
 function labelFor(topic) { return topicLabels[topic] || topic; }
 function cls(pct) { return pct >= 80 ? 'good' : pct >= 60 ? 'ok' : 'bad'; }
 
+let alleZeigen = false;
 function render() {
   const history = PTProgress.getAll();
-  const topicSum = PTProgress.summaryByTopic();
 
   document.getElementById('kpiStreak').textContent = PTApp.streak();
   document.getElementById('kpiRuns').textContent = history.length;
@@ -164,33 +159,19 @@ function render() {
     document.getElementById('kpiAvg').textContent = (t ? Math.round(s / t * 100) : 0) + ' %';
   }
 
-  const ts = document.getElementById('topicSummary');
-  if (!Object.keys(topicSum).length) {
-    ts.innerHTML = '<div class="empty">Noch keine Übung gemacht.<br><a href="index.html">Zur Aufgabe von heute ›</a></div>';
-  } else {
-    ts.innerHTML = '';
-    Object.entries(topicSum).sort((a, b) => a[1].avgPct - b[1].avgPct).forEach(([topic, data]) => {
-      ts.innerHTML += `
-        <div class="topic-row">
-          <div class="topic-name">${labelFor(topic)}
-            <div class="topic-meta">${data.exercises} Übung${data.exercises === 1 ? '' : 'en'} · zuletzt ${new Date(data.latestDate).toLocaleDateString('de-DE')}</div>
-          </div>
-          <div class="topic-bar"><div class="topic-fill ${cls(data.avgPct)}" style="width:${data.avgPct}%"></div></div>
-          <div class="topic-score">${data.avgPct} %</div>
-        </div>`;
-    });
-  }
-
   const hl = document.getElementById('historyList');
   if (!history.length) {
-    hl.innerHTML = '<div class="empty">Hier erscheint jede Übung mit Datum und Ergebnis.</div>';
+    hl.innerHTML = '<div class="empty">Noch keine Übung zu Ende gemacht.<br><a href="index.html">Zur Runde von heute ›</a></div>';
   } else {
     hl.innerHTML = '';
     let lastDay = '';
     const today = PTApp.localDay(new Date());
     const yest = new Date(); yest.setDate(yest.getDate() - 1);
     const yesterday = PTApp.localDay(yest);
-    [...history].reverse().forEach(h => {
+    const mehr = document.getElementById('mehrKnopf'), alle = [...history].reverse();
+    mehr.hidden = alleZeigen || alle.length <= 5;
+    mehr.onclick = function () { alleZeigen = true; render(); };
+    alle.slice(0, alleZeigen ? alle.length : 5).forEach(h => {
       const d = new Date(h.timestamp);
       const day = PTApp.localDay(d);
       if (day !== lastDay) {
@@ -214,17 +195,11 @@ function render() {
 function renderStand() {
   let k = {};
   try { k = JSON.parse(localStorage.getItem('pt_kurz') || '{}') || {}; } catch (e) {}
-  const w = document.getElementById('wortStand'), g = document.getElementById('gramStand');
+  const w = document.getElementById('wortStand');
   const s = k.sitzt || 0, h = k.hakt || 0, m = Math.max(0, (k.gesehen || 0) - s - h), n = s + h + m;
-  document.getElementById('wortZahl').textContent = n ? n + ' gesehen' : '';
+  document.getElementById('wortZahl').textContent = n ? n + ' geübt' : '';
   w.innerHTML = n ? '<div class="gross"><i style="width:' + s / n * 100 + '%;background:#5fa86b"></i><i style="width:' + m / n * 100 + '%;background:#d9a648"></i><i style="width:' + h / n * 100 + '%;background:#e2695f"></i></div>' +
     '<p>' + s + ' kannst du, ' + m + ' lernst du gerade, ' + h + (h === 1 ? ' hakt' : ' haken') + ' noch.</p>' : '<p>Noch keine Wörter geübt. Starte auf der Seite Heute.</p>';
-  g.innerHTML = '';
-  (k.bloecke || PTGrammatik.map(function (b) { return [b.titel, 0, b.id]; })).forEach(function (b) {
-    const a = document.createElement('a'); a.className = 'z'; a.href = 'vokabeltrainer.html#block/' + b[2];
-    a.innerHTML = '<span></span><div class="b"><i style="width:' + (+b[1]) + '%"></i></div><b>' + (+b[1]) + ' %</b>';
-    a.firstChild.textContent = b[0]; g.appendChild(a);
-  });
 }
 renderStand();
 
@@ -239,10 +214,10 @@ function renderSync() {
   if (window.PTVokabelSync) s.pending += PTVokabelSync.status().offen;
   const el = document.getElementById('syncStatus');
   let txt;
-  if (!s.online) txt = 'Gerade offline. ' + (s.pending ? s.pending + ' Eintr' + (s.pending === 1 ? 'ag' : 'äge') + ' warte' + (s.pending === 1 ? 't' : 'n') + ' auf Netz.' : 'Alles Bisherige ist in der Cloud.');
-  else if (s.pending) txt = s.pending + ' Eintr' + (s.pending === 1 ? 'ag' : 'äge') + ' noch nicht hochgeladen.' + (s.lastError ? ' Letzter Fehler: ' + s.lastError : '');
-  else if (s.lastPush || s.lastPull) txt = 'Alles in der Cloud. Zuletzt abgeglichen ' + fmtTime(s.lastPush || s.lastPull) + '.';
-  else txt = 'Noch nichts zu synchronisieren.';
+  if (!s.online) txt = 'Gerade offline. ' + (s.pending ? s.pending + ' Eintr' + (s.pending === 1 ? 'ag' : 'äge') + ' warte' + (s.pending === 1 ? 't' : 'n') + ' auf Netz.' : 'Alles Bisherige ist gesichert.');
+  else if (s.pending) txt = s.pending + ' Eintr' + (s.pending === 1 ? 'ag' : 'äge') + ' warten noch auf die Datenbank.' + (s.lastError ? ' Letzter Fehler: ' + s.lastError : '');
+  else if (s.lastPush || s.lastPull) txt = 'Alles gesichert, zuletzt ' + fmtTime(s.lastPush || s.lastPull) + ' Uhr.';
+  else txt = 'Alles wird automatisch gespeichert.';
   el.textContent = txt;
 }
 document.getElementById('syncBtn').onclick = async function () {
@@ -252,7 +227,7 @@ document.getElementById('syncBtn').onclick = async function () {
   const r = await PTProgress.syncNow() || { pending: 0 };
   const added = await PTProgress.pullFromCloud({ force: true });
   renderSync(); render();
-  btn.textContent = r.pending ? 'Nicht alles geschafft – nochmal versuchen' : (added ? added + ' neue aus der Cloud geholt' : 'Alles aktuell');
+  btn.textContent = r.pending ? 'Nicht alles geschafft – nochmal versuchen' : (added ? added + ' neue geholt' : 'Alles aktuell');
   btn.classList.toggle('ok', !r.pending);
   setTimeout(() => { btn.textContent = 'Jetzt abgleichen'; btn.classList.remove('ok'); }, 3000);
 };

@@ -56,7 +56,7 @@
   .zeile b { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
   .zeile small { display: block; font-size: 12.5px; color: #9da89f; line-height: 1.4; margin-top: 2px; }
   .zeile small.eng { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .zeile::after { content: '›'; font-size: 20px; color: #5d6b61; flex: none; }
+  .zeile::after { content: '›'; font-size: 20px; color: #8c988f; flex: none; }
   .zeile.jetzt { background: #1c3022; }
   .ring { flex: none; width: 40px; height: 40px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #b4bfb7; }
   .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
@@ -83,9 +83,10 @@
   .wort div { flex: 1; min-width: 0; } .wort b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; } .wort span { display: block; font-size: 13px; color: #9da89f; line-height: 1.4; }
   .wort svg { flex: none; width: 18px; height: 18px; color: #5d6b61; }
 
-  .chips { display: grid; gap: 7px; margin-bottom: 14px; }
-  .chip { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: #16221a; border: 1px solid #26382b; border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 15.5px; font-weight: 600; color: #ecefea; text-align: left; cursor: pointer; }
-  .chip span { font-size: 13px; font-weight: 400; color: #d9a648; text-align: right; }
+  .checkkopf { display: flex; align-items: center; justify-content: space-between; margin: -8px 0 8px; } .checkkopf .lead { margin: 0; } .checkkopf .leise { min-height: 44px; padding-right: 2px; text-decoration: underline; text-underline-offset: 3px; }
+  .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; }
+  .chip { display: block; min-height: 54px; overflow-wrap: anywhere; line-height: 1.3; background: #16221a; border: 1px solid #26382b; border-radius: 10px; padding: 8px 11px; font: inherit; font-size: 14.5px; font-weight: 600; color: #ecefea; text-align: left; cursor: pointer; }
+  .chip span { display: block; font-size: 12.5px; font-weight: 400; color: #e5b85f; }
   .chip.neu { border-color: #d9a648; background: #2a2113; }
 
   /* ---------- Regel ---------- */
@@ -143,7 +144,7 @@
   .beispiel small { display: block; color: #9da89f; font-size: 13px; margin-top: 2px; }
   .noten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
   .note { border: 0; border-radius: 12px; padding: 14px 6px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; color: #0d1410; line-height: 1.25; }
-  .note small { display: block; font-size: 11.5px; font-weight: 500; opacity: .75; margin-top: 2px; }
+  .note small { display: block; font-size: 11.5px; font-weight: 600; margin-top: 2px; }
   .note.n0 { background: #e2695f; } .note.n1 { background: #d9a648; } .note.n2 { background: #5fa86b; }
   .zeigen { margin-top: 14px; }
   .leise { display: inline-block; background: none; border: 0; font: inherit; font-size: 13.5px; color: #9da89f; padding: 12px 8px; cursor: pointer; }
@@ -154,13 +155,13 @@
   .schluss h2 { font-size: 20px; font-weight: 800; margin: 6px 0; }
   .schluss p { font-size: 14px; color: #b4bfb7; line-height: 1.6; margin-bottom: 18px; }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222h">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222i">
 <script>
   /* Die Aufgabendatei braucht keines der Skripte, also wird sie sofort
      angefordert statt erst nach ihnen. Gemessen auf der echten Seite sparte
      das rund 450 Millisekunden beim kalten Start.
      KEIN link rel=preload: das lädt die Datei in Chrome zweimal. */
-  window.__ptDaten = fetch('daten/trainer.json?v=20261222h').then(function (r) {
+  window.__ptDaten = fetch('daten/trainer.json?v=20261222i').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   });
@@ -209,6 +210,7 @@
     <p class="lead" id="themaText"></p>
     <button class="knopf haupt" id="themaLos">Üben</button>
     <button class="knopf neben versteckt" id="themaCheck">Was davon kenne ich schon?</button>
+    <div class="fuss"><button class="leise versteckt" id="themaMehr" type="button">Mehr Wörter dazu wünschen</button></div>
     <div id="pakete" style="margin-top:18px"></div>
   </section>
 
@@ -222,8 +224,7 @@
     <h3 class="zwischen">Alle Themen, Wichtigstes zuerst</h3>
     <div id="gramListe"></div>
     <h3 class="zwischen">Nachschlagen</h3>
-    <a class="zeile" href="grammatik-bibliothek.html"><span class="mitte"><b>Grammatik-Bibliothek</b><small>29 Themen ausführlich erklärt</small></span></a>
-    <a class="zeile" href="lernen.html"><span class="mitte"><b>Alle Lektionen und Tests</b><small>Lektionen, Vertiefungen, Einstufungstest, Druckblätter</small></span></a>
+    <a class="zeile" href="lernen.html"><span class="mitte"><b>Alle Regeln, Lektionen und Tests</b><small>Zum Nachlesen, für jeden Tag reicht deine Runde</small></span></a>
   </section>
   <section class="versteckt" id="gramSeite">
     <p class="lead" id="blockText"></p>
@@ -233,10 +234,9 @@
 
   <!-- ============ Einstufung ============ -->
   <section class="versteckt" id="check">
-    <p class="lead" id="checkText"></p>
+    <div class="checkkopf"><p class="lead" id="checkText"></p><button class="leise" id="checkEnde" type="button">Überspringen</button></div>
     <div class="chips" id="chips"></div>
     <button class="knopf haupt unten" id="checkWeiter">Den Rest kenne ich</button>
-    <div class="fuss"><button class="leise" id="checkEnde">Einstufung beenden</button></div>
   </section>
 
   <!-- ============ Übung ============ -->
@@ -274,18 +274,18 @@
     <div class="gross" id="schlussZahl">0</div>
     <h2 id="schlussTitel">Fertig</h2>
     <p id="schlussText"></p>
-    <button class="knopf haupt" id="weiterKnopf">Noch eine Runde</button>
-    <button class="knopf neben" id="fertigKnopf">Fertig</button>
+    <button class="knopf haupt" id="fertigKnopf">Fertig</button>
+    <button class="knopf neben" id="weiterKnopf">Noch eine Runde</button>
   </section>
 </div>
 <div class="blatt versteckt" id="blatt" role="dialog" aria-modal="true"><div><h2 id="blattTitel"></h2><div class="regel" id="blattRegel"></div><button class="knopf haupt" id="blattZu" style="margin-top:16px">Weiter üben</button></div></div>
 
-<script src="js/progress.js?v=20261222h"></script>
-<script src="js/vorlesen.js?v=20261222h"></script>
-<script src="js/grammatik-regeln.js?v=20261222h"></script>
-<script src="js/srs.js?v=20261222h"></script>
-<script src="js/vokabel-sync.js?v=20261222h"></script>
-<script src="js/vokabeltrainer.js?v=20261222h"></script>
-<script src="js/app-shell.js?v=20261222h"></script>
+<script src="js/progress.js?v=20261222i"></script>
+<script src="js/vorlesen.js?v=20261222i"></script>
+<script src="js/grammatik-regeln.js?v=20261222i"></script>
+<script src="js/srs.js?v=20261222i"></script>
+<script src="js/vokabel-sync.js?v=20261222i"></script>
+<script src="js/vokabeltrainer.js?v=20261222i"></script>
+<script src="js/app-shell.js?v=20261222i"></script>
 </body>
 </html>

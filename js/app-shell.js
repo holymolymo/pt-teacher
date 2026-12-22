@@ -134,6 +134,8 @@
   function streak() {
     const days = {};
     history().forEach(function (h) { days[localDay(h.timestamp)] = true; });
+    // Auch angefangene Runden zählen, genau wie auf der Startseite.
+    if (window.PTSrs) Object.keys(PTSrs.tage()).forEach(function (t) { days[t] = true; });
     let n = 0;
     const d = new Date();
     if (!days[localDay(d)]) d.setDate(d.getDate() - 1); // heute noch nichts gemacht ist ok

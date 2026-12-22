@@ -48,9 +48,17 @@
   .pt-install.show { display: block; }
   .pt-install b { display: block; font-size: 14px; margin-bottom: 3px; }
   .pt-install p { font-size: 13px; color: #9da89f; line-height: 1.5; }
-  .pt-install button { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; border: 0; background: transparent; color: #8c988f; font: inherit; font-size: 20px; cursor: pointer; }
+  .pt-install button { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border: 0; background: transparent; color: #8c988f; font: inherit; font-size: 20px; cursor: pointer; }
+  .wunsch { margin-top: 22px; }
+  .wunsch label { display: block; font-size: 15px; font-weight: 700; margin: 0 2px 10px; }
+  .wunsch div { display: flex; gap: 8px; }
+  .wunsch input { flex: 1; min-width: 0; height: 50px; padding: 0 14px; font: inherit; font-size: 16px; color: #ecefea; background: #16211b; border: 1px solid #26382b; border-radius: 12px; }
+  .wunsch input::placeholder { color: #7f8c83; } .wunsch input:focus { outline: none; border-color: #5fa86b; }
+  .wunsch button { flex: none; width: 50px; height: 50px; border: 0; border-radius: 12px; background: #5fa86b; color: #0d1410; display: grid; place-items: center; }
+  .wunsch button svg { width: 22px; height: 22px; }
+  .wunsch small { display: block; font-size: 12.5px; line-height: 1.5; color: #9da89f; margin: 8px 2px 0; }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222h">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222i">
 </head>
 <body>
 <div class="app">
@@ -67,19 +75,12 @@
     <a class="los" id="los" href="vokabeltrainer.html#heute">Starten</a>
   </section>
 
-  <h2>Oder gezielt</h2>
-  <a class="weg" href="vokabeltrainer.html#vokabeln">
-    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2.5"/><path d="M7 4h11.5A2.5 2.5 0 0 1 21 6.5V16M7 12h6M7 15.500h4"/></svg></span>
-    <div><b>Vokabeln</b><small id="vokText">Themen, deine Fragen und die Stunden mit Paulo</small></div>
-  </a>
-  <a class="weg" id="gramWeg" href="vokabeltrainer.html#grammatik">
-    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.500h5.500A2.500 2.500 0 0 1 12 7v13a2 2 0 0 0-2-2H4z"/><path d="M20 4.500h-5.500A2.500 2.500 0 0 0 12 7v13a2 2 0 0 1 2-2h6z"/></svg></span>
-    <div><b>Grammatik</b><small id="gramText">Kurze Regel, dann echte Sätze</small></div>
-  </a>
-  <a class="weg" href="https://claude.ai/new?q=Portugiesisch-Frage%3A%20" target="_blank" rel="noopener">
-    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12h5"/></svg></span>
-    <div><b>Claude etwas fragen</b><small>Öffnet den Chat in Claude. Deine Frage wird hier zur Karte.</small></div>
-  </a>
+  <form class="wunsch" id="wunsch">
+    <label for="wunschText">Frag Claude oder wünsch dir Wörter</label>
+    <div><input id="wunschText" type="text" autocomplete="off" maxlength="300" enterkeyhint="go" placeholder="z. B. Wörter fürs Training">
+    <button type="submit" aria-label="An Claude schicken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    <small>Claude antwortet dir. Neue Wörter landen von selbst in deiner App.</small>
+  </form>
 
   <div class="pt-install" id="installHint">
     <button type="button" aria-label="Hinweis schließen" onclick="dismissInstall()">×</button>
@@ -88,11 +89,11 @@
   </div>
 </div>
 
-<script src="js/progress.js?v=20261222h"></script>
-<script src="js/grammatik-regeln.js?v=20261222h"></script>
-<script src="js/srs.js?v=20261222h"></script>
-<script src="js/vokabel-sync.js?v=20261222h"></script>
-<script src="js/app-shell.js?v=20261222h"></script>
+<script src="js/progress.js?v=20261222i"></script>
+<script src="js/grammatik-regeln.js?v=20261222i"></script>
+<script src="js/srs.js?v=20261222i"></script>
+<script src="js/vokabel-sync.js?v=20261222i"></script>
+<script src="js/app-shell.js?v=20261222i"></script>
 <script>
 (function () {
   const $ = function (id) { return document.getElementById(id); };
@@ -116,15 +117,17 @@
   try { k = JSON.parse(localStorage.getItem('pt_kurz') || '{}') || {}; } catch (e) {}
   const erster = PTGrammatikLage(), block = k.block || erster.titel;
   // Frisch Gefragtes schon jetzt holen, dann ist es in der nächsten Runde dabei.
+  if (window.PTVokabelSync) document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') PTVokabelSync.holeKarten(); });
   if (window.PTVokabelSync) setTimeout(function () {
     PTVokabelSync.holeKarten();
     // Neues oder geleertes Handy: Stand holen und die Seite damit neu zeichnen.
     if (!Object.keys(PTSrs.staende()).length) PTVokabelSync.hole().then(function (r) { if (r && r.uebernommen) location.reload(); });
   }, 300);
   const n = tage[heute] || 0, ziel = PTSrs.optionen().ziel || 20;
-  if (!n && !PTSrs.geprueft()) {
+  let spaeter = false; try { spaeter = !!localStorage.getItem('pt_check_spaeter'); } catch (e) {}
+  if (!n && !PTSrs.geprueft() && !spaeter) {
     $('titel').textContent = 'Zuerst eine Minute einstufen';
-    $('text').textContent = 'Du fängst nicht bei null an. Tippe an, welche Wörter du nicht kennst, dann startet direkt deine erste Runde.';
+    $('text').textContent = 'Du fängst nicht bei null an. Tippe an, was du nicht kennst, dann geht es los.';
     $('los').textContent = 'Los geht’s'; $('los').href = 'vokabeltrainer.html#einstufung';
   } else if (n >= Math.min(ziel, 15)) {
     $('titel').textContent = 'Heute geschafft';
@@ -137,15 +140,20 @@
   } else {
     $('text').textContent = 'Etwa fünf Minuten: Wörter, die du sonst bald vergisst, ein paar neue und dazu etwas Grammatik' + ' („' + block + '“).';
   }
-  if (k.gesehen) $('vokText').textContent = k.sitzt ? k.sitzt + ' Wörter kannst du, ' + (k.gesehen - k.sitzt) + ' lernst du gerade' : k.gesehen + ' Wörter lernst du gerade';
-  $('gramText').textContent = 'Gerade dran: ' + block;
+  $('wunsch').addEventListener('submit', function (e) {
+    e.preventDefault(); const t = $('wunschText').value.trim();
+    if (!t) return $('wunschText').focus();
+    window.open('https://claude.ai/new?q=' + encodeURIComponent('Portugiesisch: ' + t), '_blank', 'noopener');
+    // Erst leeren, wenn Claude wirklich aufgegangen ist.
+    document.addEventListener('visibilitychange', function () { $('wunschText').value = ''; }, { once: true });
+  });
 
   // iOS-Install-Hinweis nur in Safari, wenn noch nicht installiert
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   let dismissed = false;
   try { dismissed = !!localStorage.getItem('installHintDismissed'); } catch (err) {}
-  if (isIOS && !standalone && !dismissed) $('installHint').classList.add('show');
+  if (isIOS && !standalone && !dismissed && Object.keys(tage).length) $('installHint').classList.add('show');
 })();
 function dismissInstall() {
   try { localStorage.setItem('installHintDismissed', '1'); } catch (e) {}
