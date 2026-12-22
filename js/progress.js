@@ -33,6 +33,9 @@
   const SB_HEADERS = { 'Content-Type': 'application/json' };
   const UMZUG_KEY = 'pt_teacher_umzug_2026_12';   // einmalig: alles Lokale in die neue Datenbank nachreichen
 
+  // Im Testbetrieb am Mac (localhost) geht nichts in die echte Datenbank.
+  const TEST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !window.PT_TEST_CLOUD;
+
   // ---- lokale Historie ----
   function loadHistory() {
     try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }
@@ -103,6 +106,7 @@
   let pushing = false;
   // Alles aus der Warteschlange an Supabase schicken. Gibt {sent, pending} zurück.
   async function syncNow() {
+    if (TEST) return null;
     if (pushing) return { sent: 0, pending: pendingCount(), busy: true };
     pushing = true;
     let sent = 0;
@@ -130,6 +134,7 @@
 
   // Aus Supabase holen, was lokal fehlt (z. B. neues Gerät). Gibt Anzahl neuer Einträge zurück.
   async function pullFromCloud(opts) {
+    if (TEST) return null;
     opts = opts || {};
     const m = meta();
     if (!opts.force && m.lastPull && (Date.now() - new Date(m.lastPull).getTime()) < 30 * 60 * 1000) return 0; // max. alle 30 Min

@@ -61,6 +61,15 @@ def main():
         print('noch auf dem Gerät und kommen beim nächsten Öffnen der App.')
         return
 
+    # Karten, die er in der App als unpassend weggedrückt hat (keine Antworten)
+    gemeldet = [z for z in log if z.get('richtung') == 'meldung']
+    log = [z for z in log if z.get('richtung') != 'meldung']
+    if gemeldet:
+        print(f'Von ihm als unpassend gemeldet ({len(gemeldet)}):')
+        for z in gemeldet[:30]:
+            print(f'   {z["aufgabe_id"]:7} {(z.get("pt") or "")[:50]:52} {(z.get("de") or "")[:40]}')
+        print()
+
     # Aktueller Stand je Aufgabe = neueste Zeile (die Liste kommt absteigend sortiert)
     stand = {}
     for z in log:

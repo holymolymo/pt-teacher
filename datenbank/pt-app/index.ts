@@ -1,19 +1,24 @@
 // Supabase Edge Function „pt-app“ (PT Teacher, seit 22.12.2026 im Brain-Projekt).
 // Die einzige Tür zwischen der öffentlichen PT-App und der Schublade „pt“.
 // Läuft ohne Login (verify_jwt = false), damit kein Schlüssel des Brain-Projekts in der App steht.
-// Kann nur: Ergebnisse anhängen und Ergebnisse lesen. Nie ändern, nie löschen, nie etwas außerhalb von „pt“.
+// Kann nur: Ergebnisse anhängen, Ergebnisse lesen, Karten lesen. Nie etwas außerhalb von „pt“.
+// Die gestellten FRAGEN gibt sie nicht heraus, die können Privates enthalten.
 //
 //   POST /pt-app/results        eine Zeile oder eine Liste
 //   POST /pt-app/vokabel_log    eine Zeile oder eine Liste
 //   GET  /pt-app/results?seit=ISO&limit=n
 //   GET  /pt-app/vokabel_log?seit=ISO&limit=n
 //   GET  /pt-app/vokabel_stand
+//   GET  /pt-app/karten          Karten aus Fragen und Stunden, Vorrang, persönliches Profil
+//   POST /pt-app/bestand         holt die festen Karten von der App-Seite in die Abgleich-Tabelle (Quelle fest verdrahtet)
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const LESEN = new Set(['results', 'vokabel_log', 'vokabel_stand']);
 const SCHREIBEN = new Set(['results', 'vokabel_log']);
 const ORIGINS = [/^https:\/\/holymolymo\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/];
 const MAX_BODY = 300_000, MAX_ZEILEN = 200, LIMIT = 600, FENSTER = 10 * 60 * 1000;
+const APP_DATEN = 'https://holymolymo.github.io/pt-teacher/daten/trainer.json';
+let bestandZuletzt = 0;
 const zaehler = new Map<string, { n: number; start: number }>();
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -71,6 +76,7 @@ function vokabel(z: Z) {
     richtung: typeof z.richtung === 'string' && /^[a-z_]{2,20}$/.test(z.richtung) ? z.richtung : 'pt_de',
     note: ganz(z.note, 0, 2), antwort: txt(z.antwort, 400), richtig: typeof z.richtig === 'boolean' ? z.richtig : null,
     ms: ganz(z.ms, 0, 3_600_000), wdh: ganz(z.wdh, 0, 100000), intervall: ganz(z.intervall, 0, 3650),
+    stabil: zahl(z.stabil, 0, 36500), schwer: zahl(z.schwer, 0, 10),
     faktor: zahl(z.faktor, 0, 10), faellig: tag(z.faellig), quelle: z.quelle === 'uebernahme' ? 'uebernahme' : 'uebung',
   };
 }
@@ -86,6 +92,11 @@ Deno.serve(async (req: Request) => {
   const url = new URL(req.url);
   const was = url.pathname.split('/').filter(Boolean).pop() || '';
 
+  if (req.method === 'GET' && was === 'karten') {
+    const { data, error } = await db.rpc('pt_app_karten');
+    if (error) { console.error('karten', error.message); return antwort(500, { fehler: 'Lesen ging nicht' }); }
+    return antwort(200, data);
+  }
   if (req.method === 'GET') {
     if (!LESEN.has(was)) return antwort(404, { fehler: 'unbekannt' });
     const s = url.searchParams.get('seit'), t = s ? Date.parse(s) : NaN;
@@ -96,6 +107,18 @@ Deno.serve(async (req: Request) => {
     return antwort(200, data);
   }
   if (req.method !== 'POST') return antwort(405, { fehler: 'nur GET und POST' });
+  if (was === 'bestand') {
+    if (Date.now() - bestandZuletzt < 5 * 60 * 1000) return antwort(200, { stand: 'gerade erst aufgefrischt' });
+    bestandZuletzt = Date.now();
+    const q = await fetch(APP_DATEN + '?t=' + Date.now());
+    if (!q.ok) return antwort(502, { fehler: 'App-Daten nicht erreichbar' });
+    const d = await q.json();
+    const karten = (d.aufgaben || []).filter((a: Z) => typeof a.schluessel === 'string' && (a.schluessel as string).startsWith('karte|'))
+      .map((a: Z) => ({ id: a.id, pt: a.pt, de: a.de }));
+    const { data, error } = await db.rpc('pt_app_bestand', { p: karten });
+    if (error) { console.error('bestand', error.message); return antwort(500, { fehler: 'Auffrischen ging nicht' }); }
+    return antwort(200, { karten: data });
+  }
   if (!SCHREIBEN.has(was)) return antwort(404, { fehler: 'unbekannt' });
 
   const roh = await req.text();

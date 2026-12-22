@@ -37,8 +37,8 @@ Der Endwert einer Aufgabe ist nicht die Häufigkeit allein:
     A  Aktualität: war das Thema gerade im Unterricht
 
 W steuert NUR, in welcher Reihenfolge neue Aufgaben eingeführt werden.
-Die Wiederholungsabstände kommen allein aus seinen Antworten (js/srs.js),
-dort greift die Häufigkeit nie ein.
+Seit 22.12.2026 wählt js/srs.js neue Wörter nach Nutzen, Häufigkeit (F), Frische und
+seinen Schwächen aus. Die Wiederholungsabstände kommen allein aus seinen Antworten.
 
 Aufruf:  python3 _trainer_daten.py
 """
@@ -211,6 +211,50 @@ try:
     HERKUNFT = json.load(open(os.path.join(HIER, '_herkunft.json'), encoding='utf-8'))
 except FileNotFoundError:
     HERKUNFT = {}
+
+
+# Thema (1 bis 17), Alltagsnutzen (0 bis 2), Beispielsatz mit [Lücke] und weitere
+# richtige Antworten je Kennung. Aus der Kartenprüfung vom 22.12.2026.
+try:
+    ZUSATZ = json.load(open(os.path.join(HIER, '_karten_zusatz.json'), encoding='utf-8'))
+except FileNotFoundError:
+    ZUSATZ = {}
+
+
+def satz_mit_luecke(pt, h):
+    """Ganze Sätze ohne eigenes Beispiel: das seltenste echte Wort wird zur Lücke."""
+    if '+' in pt or '/' in pt or len(pt.split()) < 4:
+        return None
+    kand = []
+    for m in WORT.finditer(pt):
+        w = m.group(0)
+        if w.lower() in FUNKTIONSWOERTER or len(w) < 3 or (w[0].isupper() and m.start() > 0) or pt.lower().count(w.lower()) > 1:
+            continue
+        z = h.zipf(w)
+        if z > ZIPF_UNBEKANNT:
+            kand.append((z, m))
+    if not kand:
+        return None
+    m = min(kand, key=lambda k: k[0])[1]
+    return pt[:m.start()] + '[' + m.group(0) + ']' + pt[m.end():]
+
+
+def ergaenze(aufgaben, h):
+    for a in aufgaben:
+        if not a['schluessel'].startswith('karte|'):
+            continue
+        z = ZUSATZ.get(a['id'], {})
+        a['thema'], a['nutzen'] = z.get('thema', 16), z.get('nutzen', 1)
+        if z.get('bsp'):
+            a['bsp'], a['bsp_de'] = z['bsp'], z['bsp_de']
+        else:
+            b = satz_mit_luecke(a['pt'], h)
+            if b:
+                a['bsp'], a['bsp_de'] = b, a['de']
+        if z.get('auch'):
+            a['auch'] = z['auch']
+        if a.get('bsp'):
+            a['richtungen'] = ['pt_de', 'de_pt', 'satz']
 
 
 def lies_pakete(h):
@@ -454,7 +498,7 @@ def uebungsart(a):
     if a['typ'] in ('regel', 'luecke'):
         return 'grammatik'
 
-    w = a['pt'].split()
+    w = a['pt'].split(' / ')[0].split()      # „o amigo / a amiga“ ist ein Wort, kein Satz
     kurz = len(w) == 1 or (len(w) == 2 and w[0].lower().strip('„“"') in ARTIKELWOERTER)
 
     if a['paket'] in ('nomen', 'verben', 'adjektive'):
@@ -558,6 +602,10 @@ def main():
 
     karten = lies_pakete(h)
     alle = gewichte(karten + baue_konjugation(h) + baue_luecken(karten, h))
+    ergaenze(alle, h)
+    schlank = ('typ', 'G', 'A', 'W', 'fquelle', 'zipf', 'gruppe', 'geschwister', 'platz', 'stufe')
+    # Felder, die nur beim Bauen gebraucht werden, bleiben draußen: kleinere Datei auf dem Handy.
+    alle_app = [{k: v for k, v in a.items() if k not in schlank or (k == 'geschwister' and a['typ'] == 'form')} for a in alle]
     formtabellen = sammle_formtabellen()
 
     os.makedirs(os.path.dirname(ZIEL), exist_ok=True)
@@ -570,7 +618,7 @@ def main():
             'pakete': PAKETE,
             'arten': ['vokabeln', 'wendungen', 'saetze', 'grammatik', 'formen'],
             'formtabellen': formtabellen,
-            'aufgaben': alle,
+            'aufgaben': alle_app,
         }, fh, ensure_ascii=False, separators=(',', ':'))
 
     import collections

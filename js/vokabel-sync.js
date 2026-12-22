@@ -26,6 +26,13 @@
 (function () {
   'use strict';
 
+  // Im Testbetrieb am Mac (localhost) geht nichts in die echte Datenbank und nichts
+  // kommt aus ihr, außer window.PT_TEST_CLOUD ist gesetzt.
+  function sendbar() {
+    var test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    return navigator.onLine && (!test || !!window.PT_TEST_CLOUD);
+  }
+
   var SB = {
     url: 'https://hbidncsgqxucqmubjdjq.supabase.co/functions/v1/pt-app',
     tabelle: 'vokabel_log',
@@ -82,7 +89,7 @@
 
   /** Warteschlange abarbeiten. Fehler sind harmlos, es wird später erneut versucht. */
   async function sende() {
-    if (laeuft || !navigator.onLine) return { gesendet: 0, offen: offen() };
+    if (laeuft || !sendbar()) return { gesendet: 0, offen: offen() };
     var q = lies(Q_KEY, []);
     if (!q.length) return { gesendet: 0, offen: 0 };
     laeuft = true;
@@ -131,7 +138,7 @@
   async function hole(erzwingen) {
     var m = meta();
     if (!erzwingen && m.letzterAbruf && (Date.now() - new Date(m.letzterAbruf)) < 2 * 3600 * 1000) return null;
-    if (!navigator.onLine) return null;
+    if (!sendbar()) return null;
     try {
       var res = await fetch(SB.url + '/' + SB.sicht + '?limit=10000');
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -152,7 +159,7 @@
    * Die Kennung hängt nur am Inhalt, ein zweiter Versuch legt nichts doppelt an.
    */
   async function reicheStandNach(aufgaben) {
-    if (meta().standNachgereicht || !navigator.onLine || !window.PTSrs) return 0;
+    if (meta().standNachgereicht || !sendbar() || !window.PTSrs) return 0;
     var staende = PTSrs.staende(), je = {}, zeilen = [], jetzt = new Date().toISOString();
     (aufgaben || []).forEach(function (a) { je[a.id] = a; });
     for (var k in staende) {
@@ -160,7 +167,7 @@
       if (!s.wdh) continue;
       zeilen.push({ client_id: 'umzug-' + teil[0] + '-' + teil[1] + '-' + s.wdh + '-' + s.faellig, client_ts: jetzt,
                     device: geraet(), aufgabe_id: teil[0], richtung: teil[1], pt: a.pt, de: a.de, paket: a.paket,
-                    note: s.note, wdh: s.wdh, intervall: s.iv, faktor: s.ease, faellig: s.faellig, quelle: 'uebernahme' });
+                    note: s.note, wdh: s.wdh, intervall: s.iv, faellig: s.faellig, stabil: s.S, schwer: s.D, quelle: 'uebernahme' });
     }
     try {
       for (var i = 0; i < zeilen.length; i += BUENDEL) {
@@ -170,6 +177,26 @@
       meta({ standNachgereicht: jetzt });
       return zeilen.length;
     } catch (e) { return 0; }      // beim nächsten Öffnen noch einmal
+  }
+
+  /**
+   * Karten aus dem Fragen-Chat und aus neuen Stunden, dazu Vorrang und die
+   * persönlichen Gedächtniswerte. Die letzte Fassung bleibt auf dem Gerät, damit
+   * auch ohne Netz alles da ist.
+   */
+  var KARTEN_KEY = 'pt_karten_cloud';
+  function kartenGemerkt() { return lies(KARTEN_KEY, null); }
+  async function holeKarten() {
+    if (!sendbar()) return null;
+    try {
+      var res = await fetch(SB.url + '/karten');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var k = await res.json();
+      if (!k || !Array.isArray(k.karten)) return null;
+      var neu = JSON.stringify(k) !== localStorage.getItem(KARTEN_KEY);
+      schreib(KARTEN_KEY, k);
+      return { daten: k, neu: neu };
+    } catch (e) { return null; }
   }
 
   /** Notausgang ohne Cloud: alles als Datei speichern. */
@@ -189,7 +216,7 @@
   }
 
   window.PTVokabelSync = {
-    merke: merke, sende: sende, hole: hole, reicheStandNach: reicheStandNach, status: status, alsDatei: alsDatei,
+    merke: merke, sende: sende, hole: hole, reicheStandNach: reicheStandNach, holeKarten: holeKarten, kartenGemerkt: kartenGemerkt, status: status, alsDatei: alsDatei,
     SUPABASE: { url: SB.url, tabelle: SB.tabelle }
   };
 
@@ -197,7 +224,7 @@
   // Beim Verlassen der Seite noch einmal versuchen, damit nichts liegen bleibt.
   window.addEventListener('pagehide', function () {
     var q = lies(Q_KEY, []);
-    if (!q.length || !navigator.sendBeacon) return;
+    if (!q.length || !navigator.sendBeacon || !sendbar()) return;
     try {
       var url = SB.url + '/' + SB.tabelle;
       // Obergrenze für sendBeacon liegt bei 64 kB. Deshalb nur zwanzig Zeilen
@@ -207,7 +234,7 @@
         return { client_id: z.client_id, client_ts: z.client_ts, device: z.device,
                  aufgabe_id: z.aufgabe_id, paket: z.paket, richtung: z.richtung, note: z.note,
                  richtig: z.richtig, ms: z.ms, wdh: z.wdh, intervall: z.intervall,
-                 faktor: z.faktor, faellig: z.faellig };
+                 stabil: z.stabil, schwer: z.schwer, faellig: z.faellig };
       });
       // text/plain, weil der Browser sonst erst nachfragt und die Seite dann schon zu ist
       var blob = new Blob([JSON.stringify(schlank)], { type: 'text/plain' });
