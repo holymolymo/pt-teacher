@@ -138,13 +138,13 @@
   .wort i.g { background: #5fa86b; } .wort i.m { background: #d9a648; } .wort i.r { background: #e2695f; }
   .wort b { font-size: 14.5px; font-weight: 600; } .wort span { font-size: 13px; color: #9da89f; margin-left: auto; text-align: right; }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222f">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222g">
 <script>
   /* Die Aufgabendatei braucht keines der Skripte, also wird sie sofort
      angefordert statt erst nach ihnen. Gemessen auf der echten Seite sparte
      das rund 450 Millisekunden beim kalten Start.
      KEIN link rel=preload: das lädt die Datei in Chrome zweimal. */
-  window.__ptDaten = fetch('daten/trainer.json?v=20261222f').then(function (r) {
+  window.__ptDaten = fetch('daten/trainer.json?v=20261222g').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   });
@@ -262,12 +262,12 @@
 
 </div>
 
-<script src="js/progress.js?v=20261222f"></script>
-<script src="js/vorlesen.js?v=20261222f"></script>
-<script src="js/srs.js?v=20261222f"></script>
-<script src="js/leistungstest.js?v=20261222f"></script>
-<script src="js/vokabel-sync.js?v=20261222f"></script>
-<script src="js/vokabeltrainer.js?v=20261222f"></script>
-<script src="js/app-shell.js?v=20261222f"></script>
+<script src="js/progress.js?v=20261222g"></script>
+<script src="js/vorlesen.js?v=20261222g"></script>
+<script src="js/srs.js?v=20261222g"></script>
+<script src="js/leistungstest.js?v=20261222g"></script>
+<script src="js/vokabel-sync.js?v=20261222g"></script>
+<script src="js/vokabeltrainer.js?v=20261222g"></script>
+<script src="js/app-shell.js?v=20261222g"></script>
 </body>
 </html>

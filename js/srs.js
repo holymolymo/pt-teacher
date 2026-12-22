@@ -280,6 +280,8 @@
     var gram = a.art === 'formen' || a.art === 'grammatik';
     return 0.45 * nutzen / 2 + 0.25 * (a.F || 0) + 0.25 * frisch + (gram ? 0.15 * schwaeche(a) : 0) -
            (gram ? 0 : Math.max(0, kenntWohl(a) - 0.4)) +
+           // Frisch gefragt: gehört in die nächste Runde, solange die Situation noch im Kopf ist.
+           (a.quelle === 'frage' && a.neu_am && tageZwischen(a.neu_am, tag) <= 14 ? 1.5 : 0) +
            (lies(WUNSCH_KEY, {})[a.id] ? 1 : 0) + (hatVorrang(a.id, null) ? 2 : 0);
   }
 

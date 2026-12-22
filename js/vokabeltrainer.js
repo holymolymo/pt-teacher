@@ -13,8 +13,8 @@
 (function () {
   'use strict';
 
-  var DATEN = 'daten/trainer.json?v=20261222f';
-  var FRAGEN_CHAT = '';       // Adresse des Fragen-Chats in Claude
+  var DATEN = 'daten/trainer.json?v=20261222g';
+  var FRAGEN_CHAT = 'https://claude.ai/new?q=Portugiesisch-Frage%3A%20';   // neuer Chat, dort greift die Fähigkeit „portugiesisch“
 
   var THEMEN = { 1: 'Kennenlernen und Smalltalk', 2: 'Essen und Restaurant', 3: 'Einkaufen und Geld', 4: 'Reisen und Wege',
     5: 'Wohnen und Haushalt', 6: 'Körper und Gesundheit', 7: 'Sport', 8: 'Arbeit und Geschäft', 9: 'Familie und Menschen',
@@ -165,7 +165,7 @@
       if (je[c.id] != null) return;
       je[c.id] = auf.length;
       auf.push(mitTreppe({ id: c.id, typ: 'karte', pt: c.pt, de: c.de, notiz: c.notiz || '', bsp: c.bsp, bsp_de: c.bsp_de,
-        thema: c.thema, art: c.art, nutzen: c.nutzen, quelle: c.quelle, klasse: c.klasse || '', paket: 'chat', F: 0.6, fehler: [] }));
+        thema: c.thema, art: c.art, nutzen: c.nutzen, quelle: c.quelle, klasse: c.klasse || '', neu_am: c.neu_am, paket: 'chat', F: 0.6, fehler: [] }));
     });
     daten = { aufgaben: auf, formtabellen: basis.formtabellen };
     nachDeutsch = {}; nachPt = {};
