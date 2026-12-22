@@ -1,5 +1,7 @@
 ﻿Portugiesisch;Deutsch;Notiz
 A que horas?;Um wie viel Uhr?;Antwort: às oito
+A que horas vai ser o almoço?;Um wie viel Uhr gibt es Mittagessen?;Dasselbe Muster mit a que horas. Vai ser ist die nahe Zukunft von ser.
+A que horas vais chegar?;Um wie viel Uhr kommst du an?;In Portugal steht vor der Frage nach der Uhrzeit ein a: a que horas. Ohne a fragt man nur, wie spät es ist: Que horas são?
 A tua irmã já voltou?;Ist deine Schwester schon zurück?;Diese Karte trainiert genau den Fehler, den Moritz am häufigsten macht. Er hat Tua irmã já voltou gesagt, aber vor dem Possessiv muss im europäischen Portugiesisch der Artikel stehen, also a tua irmã. Das já heißt hier schon und passt immer dann, wenn du etwas erwartest, zum Beispiel eine Rückkehr oder eine Lieferung.
 Achas que é perigoso?;Glaubst du, dass es gefährlich ist?;Mit achas que fragst du jemanden nach seiner Einschätzung. Paulo hat dich so nach Mosambik gefragt.
 Achas que é uma boa ideia?;Findest du, dass das eine gute Idee ist?;Mit Achas que fragst du jemanden nach seiner Meinung. Das tu kannst du weglassen, die Endung zeigt schon, wer gemeint ist.
@@ -14,6 +16,7 @@ Como é ela?;Wie ist sie so? (Aussehen und Art);Mit ser fragst du nach dem, was 
 Como é o cabelo dela?;Wie sind ihre Haare?;O cabelo steht in der Einzahl, obwohl im Deutschen meist die Haare gemeint sind. Antworten kannst du mit comprido, curto oder louro.
 Como é o teu amigo?;Wie ist dein Freund so? (Aussehen und Charakter);Mit ser fragst du nach dauerhaften Eigenschaften einer Person. Mit Como está würdest du fragen, wie es ihm gerade geht.
 Como é que ela se chama?;Wie heißt sie?;Nach einem Fragewort rutscht das se vor das Verb. Im normalen Aussagesatz heißt es dagegen ela chama-se.
+Como é que recebeste as chaves?;Wie hast du die Schlüssel bekommen?;In der Mitschrift stand „Como você teve as chaves?“. In Portugal fragt man mit tu und oft mit „é que“ nach dem Fragewort.
 Como estão a correr os negócios?;Wie laufen die Geschäfte gerade? (mit correr);In der Stunde stand como estão indo, das ist brasilianisch. In Portugal fragst du mit estar a correr.
 Como fizeste quando estavas fora?;Wie hast du das gemacht, als du weg warst?;Fizeste ist die einmalige Handlung, estavas beschreibt den Zeitraum im Hintergrund. So fragst du nach der Lösung während einer Abwesenheit.
 Como foi?;Wie war es?;Vollständig: Como foi a tua semana? Die Antwort steht im Perfeito: Foi muito boa.
@@ -35,13 +38,16 @@ Como vão as coisas com o teu projeto?;Wie läuft es mit deinem Projekt?;So frag
 Concordas comigo?;Stimmst du mir zu?;Damit prüfst du im Gespräch, ob der andere deine Meinung teilt. Comigo bedeutet mit mir und ersetzt com eu.
 Conheces?;Kennst du das?;Das ist die kurze Rückfrage, wenn du von einem Ort, einem Restaurant oder einer Serie erzählst. Das Portugiesische lässt das Objekt einfach weg, wo das Deutsche es braucht. Tu conheces geht auch, ohne tu klingt es portugiesischer.
 Conheces aquela série?;Kennst du diese eine Serie?;So bringst du eine Serie oder einen Film ins Gespräch. Das Wort tu kannst du weglassen, die Verbform zeigt es schon.
+Conheces este ditado?;Kennst du dieses Sprichwort?;O ditado ist das Sprichwort. Conhecer benutzt du für Dinge und Menschen, die man kennt, saber dagegen für Wissen und Können.
 Conseguiste resolver o problema?;Hast du es geschafft, das Problem zu lösen?;Nach conseguir folgt direkt die Grundform des zweiten Verbs. Paulo hat dich so nach dem Problem mit Wasser und Tür gefragt.
 De onde és?;Woher kommst du?;Du fragst damit nach der Herkunft, die Antwort beginnt mit Sou de oder Sou da. In der Stunde stand die Frage über eine dritte Person.
 De que cor é?;Welche Farbe hat es?;Die kurze Frage passt auf jeden Gegenstand, auf den du zeigst. Die Antwort beginnt einfach mit É und der Farbe.
 De que cor são os olhos dela?;Welche Farbe haben ihre Augen?;Nach Farben fragst du immer mit de que cor. Ihre Augen heißt os olhos dela, wörtlich die Augen von ihr.
+Desde que chegaste, o que fizeste?;Was hast du gemacht, seit du angekommen bist?;Desde que heißt seit, als Bindewort vor einem Satz. Beide Verben stehen im Perfeito: chegaste, fizeste.
 Ela ainda vai trabalhar para ti?;Wird sie noch für dich arbeiten?;Trabalhar para heißt für jemanden arbeiten. Ainda steht direkt hinter der Person.
 Em que classe viajaram?;In welcher Klasse seid ihr gereist?;In der Stunde stand viajaram em qual classe. In Portugal steht das Fragewort mit em am Satzanfang.
 Em que episódio estás?;In welcher Folge bist du?;Moritz hat Em qual episódio estás gesagt. Vor einem Hauptwort nimmst du im europäischen Portugiesisch que, also em que episódio. Das qual steht allein, wenn kein Hauptwort folgt, zum Beispiel Qual preferes für welches magst du lieber.
+Estás a gostar do Brasil?;Gefällt dir Brasilien?;Estar a gostar fragt, wie es gerade gefällt. Vor Brasil steht der Artikel: do Brasil.
 Falaste com ela?;Hast du mit ihr gesprochen?;Das ist die du-Form der Vergangenheit von falar. In der Stunde stand „Você falou com ela?“, was in Portugal distanziert klingt.
 Fizeste uma festa?;Hast du eine Party gemacht?;Das fragst du jemanden nach seinem Geburtstag oder einem Erfolg. In der Stunde stand die Frage mit você, in Portugal nimmst du unter Freunden die tu-Form.
 Gostas de ananás?;Magst du Ananas?;Nach gostar folgt immer de. Ananás ist das Wort in Portugal, in Brasilien heißt die Frucht abacaxi.
@@ -84,12 +90,14 @@ Onde estavas?;Wo warst du gerade? (in dem Moment, als ich dich gesucht habe);Pau
 Onde foi o encontro?;Wo war das Treffen?;Mit „Onde foi“ fragst du nach dem Ort von etwas, das schon vorbei ist. Du antwortest mit „Foi num“ oder „Foi numa“ und dem Ort.
 Onde moras?;Wo wohnst du?;Das ist eine der ersten Fragen beim Kennenlernen. Du antwortest mit Moro em und dem Ort.
 Onde posso encontrar a casa de banho mais próxima?;Wo finde ich die nächste Toilette?;Mit Onde posso encontrar fragst du höflich nach jedem Ort. Du kannst das Ende austauschen, zum Beispiel gegen o multibanco mais próximo.
+Onde posso pôr as minhas coisas?;Wo kann ich meine Sachen hinlegen?;Pôr heißt legen, stellen oder setzen. Vor dem Possessiv steht der Artikel: as minhas coisas.
 Onde tomas o pequeno-almoço?;Wo frühstückst du?;Eine einfache Alltagsfrage in der tu-Form. Du antwortest zum Beispiel mit Em casa.
 Onde vais comprar?;Wo wirst du kaufen?;Zukunft mit ir + Infinitiv, im Alltag üblicher als das echte Futur.
 Para onde vais depois de Espanha?;Wohin gehst du nach Spanien?;So fragt man nach dem nächsten Reiseziel. In der Stunde stand „você vai“, unter Freunden sagst du in Portugal vais.
 Para quando planeias abrir a loja?;Für wann planst du, den Laden zu eröffnen?;Mit para quando fragst du nach einem geplanten Termin. In Portugal heißt es planeias, in der Stunde stand das brasilianische „planejas“.
 Para quê?;Wozu?;So fragst du allein stehend nach dem Zweck. Steht que am Ende der Frage, bekommt es einen Akzent.
 Para que precisas de um forno?;Wozu brauchst du einen Ofen?;Mit para que am Satzanfang fragst du, wofür jemand etwas braucht. Nach precisar steht immer de.
+Pode falar mais devagar?;Können Sie langsamer sprechen?;Die höfliche Bitte an Fremde in der dritten Person. Mais devagar heißt langsamer.
 Porquê?;Warum?;Frage am Satzende
 Porque é que gostas de Portugal?;Warum magst du Portugal?;In der Stunde begann die Frage mit „Porquê tu gostas“. Die Form mit Akzent steht nur allein oder am Satzende, am Anfang einer Frage sagst du porque é que.
 Porque é que não viajas?;Warum reist du nicht?;In Portugal fragt man im Gespräch mit porque é que und lässt das tu weg. In der Stunde stand „Porquê tu não viajas“.
@@ -105,6 +113,7 @@ Qual é a tua fruta favorita?;Was ist dein Lieblingsobst?;Mit qual é fragst du 
 Qual é a tua profissão?;Was ist dein Beruf?;Nach dem Beruf fragt man mit qual. Du antwortest mit Sou und dem Beruf ohne Artikel.
 Qual é o gel que usas?;Welches Gel benutzt du?;Mit Qual é o ... que fragst du nach einer Auswahl aus mehreren Möglichkeiten. Das Muster kannst du mit jedem Hauptwort wiederverwenden.
 Qual é o preço?;Wie ist der Preis?;
+Qual é o problema?;Wo ist das Problem?;Mit qual, nicht o que, weil nach einem bestimmten Problem gefragt wird. Problema ist männlich, obwohl es auf a endet.
 Qual é o seu nome?;Wie heißen Sie? (formell);
 Qual é o tamanho do congelador?;Wie groß ist der Gefrierschrank?;Die natürlichste Art, nach Größe zu fragen. Quão grande é gibt es zwar, klingt aber gestelzt.
 Qual é o teu estado civil?;Wie ist dein Familienstand?;Die Frage klingt etwas förmlich, ist aber eindeutig. Im Dokument stand seu, in Portugal sagst du unter Freunden teu.
@@ -127,6 +136,7 @@ Quanto vai custar um hambúrguer?;Wie viel wird ein Burger kosten?;Mit vai custa
 Quanto vais gastar em publicidade?;Wie viel wirst du für Werbung ausgeben?;Eine Frage, die du jedem stellen kannst, der ein Geschäft startet. Paulo schrieb „com publicidade“, in Portugal ist em üblicher.
 Quantos anos tens?;Wie alt bist du?;alternative: Que idade tem?
 Quão grande?;Wie groß?;
+Quão rápido consigo correr cinco quilómetros?;Wie schnell schaffe ich fünf Kilometer?;In der Mitschrift stand „o quão rápido“, beides geht. Quão steht vor Adjektiven und fragt nach dem Grad.
 Que coisas te irritam na tecnologia?;Welche Dinge nerven dich an der Technik?;Eine kürzere Fassung von Paulos langer Frage aus der Stunde. Das te steht nach dem Fragewort vor dem Verb.
 Que dia é hoje?;Welcher Tag ist heute?;Du hattest „Qual dia é hoje“ geschrieben und Paulo hat es korrigiert. Direkt vor einem Hauptwort fragt man mit que.
 Que fruta?;Welches Obst?;Direkt vor einem Hauptwort fragt man in Portugal mit que. In der Stunde stand „qual fruta“, das hört man eher in Brasilien.
@@ -142,7 +152,9 @@ Quem;Wer;nur für Personen
 Quem é que responde?;Wer antwortet?;In Portugal schiebt man bei Fragen gern „é que“ nach dem Fragewort ein. Die Bedeutung bleibt gleich, die Frage klingt nur natürlicher.
 Quem é que vai cozinhar isso tudo?;Wer wird das alles kochen?;Mit é que nach dem Fragewort klingt eine Frage in Portugal natürlicher. Isso tudo heißt das alles.
 Sabes o que aconteceu?;Weißt du, was passiert ist?;Das ist der typische Einstieg, wenn du eine Geschichte erzählen willst. Du kannst das Eu vor sabes weglassen, weil die Verbform schon zeigt, wer gemeint ist, und im Gespräch klingt es ohne Pronomen natürlicher. Nach o que folgt direkt das Verb in der Vergangenheit.
+Sujaste o chão?;Hast du den Boden dreckig gemacht?;In der Mitschrift stand „Sujou o seu chão?“, das ist die você-Form. Mit tu: sujaste. O chão ist der Fußboden.
 Tem algum quarto disponível?;Haben Sie ein freies Zimmer?;So fragst du im Hotel höflich nach, die Form tem spricht die Person mit Sie an. Du kannst quarto gegen carro oder mesa tauschen.
+Tens medo de falar em público?;Hast du Angst, vor Leuten zu sprechen?;Paulo schrieb die Frage in der você-Form „Você tem medo“. Unter Bekannten fragt man in Portugal mit tu. Ter medo de plus Grundform.
 Tens namorada?;Hast du eine Freundin?;Bei dieser Frage lässt man den Artikel uma meist weg. Für einen festen Freund fragst du tens namorado.
 Tiveste uma lesão?;Hast du dich verletzt?;Wörtlich fragst du, ob jemand eine Verletzung hatte. Das tu lässt du in Portugal meistens weg.
 Usas sempre o mesmo anúncio?;Benutzt du immer dieselbe Anzeige?;In der Stunde stand a mesma publicidade. Für eine einzelne Anzeige sagt man in Portugal o anúncio.

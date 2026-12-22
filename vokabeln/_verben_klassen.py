@@ -42,6 +42,20 @@ VERBEN_KLASSEN = {
         'imp': ['achava', 'achavas', 'achava', 'achávamos', 'achavam'],
         'cond': ['acharia', 'acharias', 'acharia', 'acharíamos', 'achariam'],
     },
+    'acrescentar': {
+        'de': 'hinzufügen', 'gruppe': 'muster',
+        'pres': ['acrescento', 'acrescentas', 'acrescenta', 'acrescentamos', 'acrescentam'],
+        'perf': ['acrescentei', 'acrescentaste', 'acrescentou', 'acrescentámos', 'acrescentaram'],
+        'imp': ['acrescentava', 'acrescentavas', 'acrescentava', 'acrescentávamos', 'acrescentavam'],
+        'cond': ['acrescentaria', 'acrescentarias', 'acrescentaria', 'acrescentaríamos', 'acrescentariam'],
+    },
+    'adivinhar': {
+        'de': 'raten, erraten', 'gruppe': 'muster',
+        'pres': ['adivinho', 'adivinhas', 'adivinha', 'adivinhamos', 'adivinham'],
+        'perf': ['adivinhei', 'adivinhaste', 'adivinhou', 'adivinhámos', 'adivinharam'],
+        'imp': ['adivinhava', 'adivinhavas', 'adivinhava', 'adivinhávamos', 'adivinhavam'],
+        'cond': ['adivinharia', 'adivinharias', 'adivinharia', 'adivinharíamos', 'adivinhariam'],
+    },
     'admitir': {
         'de': 'zugeben', 'gruppe': 'muster',
         'pres': ['admito', 'admites', 'admite', 'admitimos', 'admitem'],
@@ -104,6 +118,20 @@ VERBEN_KLASSEN = {
         'perf': ['arrendei', 'arrendaste', 'arrendou', 'arrendámos', 'arrendaram'],
         'imp': ['arrendava', 'arrendavas', 'arrendava', 'arrendávamos', 'arrendavam'],
         'cond': ['arrendaria', 'arrendarias', 'arrendaria', 'arrendaríamos', 'arrendariam'],
+    },
+    'arrumar': {
+        'de': 'aufräumen, ordnen', 'gruppe': 'muster',
+        'pres': ['arrumo', 'arrumas', 'arruma', 'arrumamos', 'arrumam'],
+        'perf': ['arrumei', 'arrumaste', 'arrumou', 'arrumámos', 'arrumaram'],
+        'imp': ['arrumava', 'arrumavas', 'arrumava', 'arrumávamos', 'arrumavam'],
+        'cond': ['arrumaria', 'arrumarias', 'arrumaria', 'arrumaríamos', 'arrumariam'],
+    },
+    'assar': {
+        'de': 'braten, im Ofen garen', 'gruppe': 'muster',
+        'pres': ['asso', 'assas', 'assa', 'assamos', 'assam'],
+        'perf': ['assei', 'assaste', 'assou', 'assámos', 'assaram'],
+        'imp': ['assava', 'assavas', 'assava', 'assávamos', 'assavam'],
+        'cond': ['assaria', 'assarias', 'assaria', 'assaríamos', 'assariam'],
     },
     'assinar': {
         'de': 'unterschreiben, sich eintragen', 'gruppe': 'muster',
@@ -399,6 +427,13 @@ VERBEN_KLASSEN = {
         'imp': ['dividia', 'dividias', 'dividia', 'dividíamos', 'dividiam'],
         'cond': ['dividiria', 'dividirias', 'dividiria', 'dividiríamos', 'dividiriam'],
     },
+    'elogiar': {
+        'de': 'loben', 'gruppe': 'muster',
+        'pres': ['elogio', 'elogias', 'elogia', 'elogiamos', 'elogiam'],
+        'perf': ['elogiei', 'elogiaste', 'elogiou', 'elogiámos', 'elogiaram'],
+        'imp': ['elogiava', 'elogiavas', 'elogiava', 'elogiávamos', 'elogiavam'],
+        'cond': ['elogiaria', 'elogiarias', 'elogiaria', 'elogiaríamos', 'elogiariam'],
+    },
     'encomendar': {
         'de': 'bestellen', 'gruppe': 'muster',
         'pres': ['encomendo', 'encomendas', 'encomenda', 'encomendamos', 'encomendam'],
@@ -476,6 +511,13 @@ VERBEN_KLASSEN = {
         'imp': ['exagerava', 'exageravas', 'exagerava', 'exagerávamos', 'exageravam'],
         'cond': ['exageraria', 'exagerarias', 'exageraria', 'exageraríamos', 'exagerariam'],
     },
+    'experimentar': {
+        'de': 'ausprobieren, probieren', 'gruppe': 'muster',
+        'pres': ['experimento', 'experimentas', 'experimenta', 'experimentamos', 'experimentam'],
+        'perf': ['experimentei', 'experimentaste', 'experimentou', 'experimentámos', 'experimentaram'],
+        'imp': ['experimentava', 'experimentavas', 'experimentava', 'experimentávamos', 'experimentavam'],
+        'cond': ['experimentaria', 'experimentarias', 'experimentaria', 'experimentaríamos', 'experimentariam'],
+    },
     'fechar': {
         'de': 'schließen', 'gruppe': 'muster',
         'pres': ['fecho', 'fechas', 'fecha', 'fechamos', 'fecham'],
@@ -489,6 +531,13 @@ VERBEN_KLASSEN = {
         'perf': ['fiquei', 'ficaste', 'ficou', 'ficámos', 'ficaram'],
         'imp': ['ficava', 'ficavas', 'ficava', 'ficávamos', 'ficavam'],
         'cond': ['ficaria', 'ficarias', 'ficaria', 'ficaríamos', 'ficariam'],
+    },
+    'florescer': {
+        'de': 'blühen', 'gruppe': 'muster',
+        'pres': ['floresço', 'floresces', 'floresce', 'florescemos', 'florescem'],
+        'perf': ['floresci', 'floresceste', 'floresceu', 'florescemos', 'floresceram'],
+        'imp': ['florescia', 'florescias', 'florescia', 'florescíamos', 'floresciam'],
+        'cond': ['floresceria', 'florescerias', 'floresceria', 'floresceríamos', 'floresceriam'],
     },
     'focar': {
         'de': 'fokussieren', 'gruppe': 'muster',
@@ -538,6 +587,20 @@ VERBEN_KLASSEN = {
         'perf': ['gostei', 'gostaste', 'gostou', 'gostámos', 'gostaram'],
         'imp': ['gostava', 'gostavas', 'gostava', 'gostávamos', 'gostavam'],
         'cond': ['gostaria', 'gostarias', 'gostaria', 'gostaríamos', 'gostariam'],
+    },
+    'grelhar': {
+        'de': 'grillen', 'gruppe': 'muster',
+        'pres': ['grelho', 'grelhas', 'grelha', 'grelhamos', 'grelham'],
+        'perf': ['grelhei', 'grelhaste', 'grelhou', 'grelhámos', 'grelharam'],
+        'imp': ['grelhava', 'grelhavas', 'grelhava', 'grelhávamos', 'grelhavam'],
+        'cond': ['grelharia', 'grelharias', 'grelharia', 'grelharíamos', 'grelhariam'],
+    },
+    'imaginar': {
+        'de': 'sich vorstellen', 'gruppe': 'muster',
+        'pres': ['imagino', 'imaginas', 'imagina', 'imaginamos', 'imaginam'],
+        'perf': ['imaginei', 'imaginaste', 'imaginou', 'imaginámos', 'imaginaram'],
+        'imp': ['imaginava', 'imaginavas', 'imaginava', 'imaginávamos', 'imaginavam'],
+        'cond': ['imaginaria', 'imaginarias', 'imaginaria', 'imaginaríamos', 'imaginariam'],
     },
     'incomodar': {
         'de': 'stören', 'gruppe': 'muster',
@@ -623,6 +686,13 @@ VERBEN_KLASSEN = {
         'imp': ['namorava', 'namoravas', 'namorava', 'namorávamos', 'namoravam'],
         'cond': ['namoraria', 'namorarias', 'namoraria', 'namoraríamos', 'namorariam'],
     },
+    'nascer': {
+        'de': 'geboren werden, aufgehen (Sonne)', 'gruppe': 'muster',
+        'pres': ['nasço', 'nasces', 'nasce', 'nascemos', 'nascem'],
+        'perf': ['nasci', 'nasceste', 'nasceu', 'nascemos', 'nasceram'],
+        'imp': ['nascia', 'nascias', 'nascia', 'nascíamos', 'nasciam'],
+        'cond': ['nasceria', 'nascerias', 'nasceria', 'nasceríamos', 'nasceriam'],
+    },
     'notar': {
         'de': 'bemerken', 'gruppe': 'muster',
         'pres': ['noto', 'notas', 'nota', 'notamos', 'notam'],
@@ -665,6 +735,13 @@ VERBEN_KLASSEN = {
         'imp': ['parecia', 'parecias', 'parecia', 'parecíamos', 'pareciam'],
         'cond': ['pareceria', 'parecerias', 'pareceria', 'pareceríamos', 'pareceriam'],
     },
+    'partilhar': {
+        'de': 'teilen', 'gruppe': 'muster',
+        'pres': ['partilho', 'partilhas', 'partilha', 'partilhamos', 'partilham'],
+        'perf': ['partilhei', 'partilhaste', 'partilhou', 'partilhámos', 'partilharam'],
+        'imp': ['partilhava', 'partilhavas', 'partilhava', 'partilhávamos', 'partilhavam'],
+        'cond': ['partilharia', 'partilharias', 'partilharia', 'partilharíamos', 'partilhariam'],
+    },
     'passar': {
         'de': 'vorbeigehen, vergehen', 'gruppe': 'muster',
         'pres': ['passo', 'passas', 'passa', 'passamos', 'passam'],
@@ -699,6 +776,13 @@ VERBEN_KLASSEN = {
         'perf': ['permiti', 'permitiste', 'permitiu', 'permitimos', 'permitiram'],
         'imp': ['permitia', 'permitias', 'permitia', 'permitíamos', 'permitiam'],
         'cond': ['permitiria', 'permitirias', 'permitiria', 'permitiríamos', 'permitiriam'],
+    },
+    'pesquisar': {
+        'de': 'recherchieren, nachschlagen', 'gruppe': 'muster',
+        'pres': ['pesquiso', 'pesquisas', 'pesquisa', 'pesquisamos', 'pesquisam'],
+        'perf': ['pesquisei', 'pesquisaste', 'pesquisou', 'pesquisámos', 'pesquisaram'],
+        'imp': ['pesquisava', 'pesquisavas', 'pesquisava', 'pesquisávamos', 'pesquisavam'],
+        'cond': ['pesquisaria', 'pesquisarias', 'pesquisaria', 'pesquisaríamos', 'pesquisariam'],
     },
     'piorar': {
         'de': 'schlimmer werden', 'gruppe': 'muster',
@@ -770,6 +854,20 @@ VERBEN_KLASSEN = {
         'imp': ['recebia', 'recebias', 'recebia', 'recebíamos', 'recebiam'],
         'cond': ['receberia', 'receberias', 'receberia', 'receberíamos', 'receberiam'],
     },
+    'receitar': {
+        'de': 'verschreiben (Medikament)', 'gruppe': 'muster',
+        'pres': ['receito', 'receitas', 'receita', 'receitamos', 'receitam'],
+        'perf': ['receitei', 'receitaste', 'receitou', 'receitámos', 'receitaram'],
+        'imp': ['receitava', 'receitavas', 'receitava', 'receitávamos', 'receitavam'],
+        'cond': ['receitaria', 'receitarias', 'receitaria', 'receitaríamos', 'receitariam'],
+    },
+    'reclamar': {
+        'de': 'sich beschweren', 'gruppe': 'muster',
+        'pres': ['reclamo', 'reclamas', 'reclama', 'reclamamos', 'reclamam'],
+        'perf': ['reclamei', 'reclamaste', 'reclamou', 'reclamámos', 'reclamaram'],
+        'imp': ['reclamava', 'reclamavas', 'reclamava', 'reclamávamos', 'reclamavam'],
+        'cond': ['reclamaria', 'reclamarias', 'reclamaria', 'reclamaríamos', 'reclamariam'],
+    },
     'recomendar': {
         'de': 'empfehlen', 'gruppe': 'muster',
         'pres': ['recomendo', 'recomendas', 'recomenda', 'recomendamos', 'recomendam'],
@@ -839,6 +937,13 @@ VERBEN_KLASSEN = {
         'perf': ['suei', 'suaste', 'suou', 'suámos', 'suaram'],
         'imp': ['suava', 'suavas', 'suava', 'suávamos', 'suavam'],
         'cond': ['suaria', 'suarias', 'suaria', 'suaríamos', 'suariam'],
+    },
+    'sujar': {
+        'de': 'dreckig machen', 'gruppe': 'muster',
+        'pres': ['sujo', 'sujas', 'suja', 'sujamos', 'sujam'],
+        'perf': ['sujei', 'sujaste', 'sujou', 'sujámos', 'sujaram'],
+        'imp': ['sujava', 'sujavas', 'sujava', 'sujávamos', 'sujavam'],
+        'cond': ['sujaria', 'sujarias', 'sujaria', 'sujaríamos', 'sujariam'],
     },
     'tentar': {
         'de': 'versuchen', 'gruppe': 'muster',

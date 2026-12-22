@@ -17,7 +17,7 @@ ergänzt Paulo nachträglich eine alte Stunde, tauchen nur die neuen Zeilen auf.
 """
 import hashlib, json, os, re, sys, urllib.request, datetime
 
-DOC = 'https://docs.google.com/document/d/1Mlbc12UdTlo5Ue1-XS-mcO_tauyFVAcbob1mZyUVWXQ/export?format=txt'
+DOC = 'https://docs.google.com/document/d/19KDf9fCo1WgBXOxwlHe2dUTb7KDeOjNT_Hu6ju9FYME/export?format=txt'
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAND = os.path.join(WURZEL, 'vokabeln', '_klassen_stand.json')
 DATUM = re.compile(r'^\s*(\d{1,2})[./](\d{1,2})[./](\d{2,4})\s*$')
