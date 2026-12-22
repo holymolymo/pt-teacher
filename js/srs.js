@@ -20,6 +20,8 @@
    2. NEUES RICHTET SICH NACH IHM: Hakt viel, kommen weniger neue Wörter. Sitzt
       fast alles, kommen mehr.
    3. WAS ER GEFRAGT HAT, KOMMT ZUERST (Vorrang aus dem Fragen-Chat).
+      Dazu lernt die App, wie weit sein Wortschatz reicht (Einstufung und jede erste
+      Begegnung), und lässt weg, was er sehr wahrscheinlich schon kann.
    4. Seine schwächste Fehlerart steckt in jeder gemischten Runde.
    5. Alltagswörter werden sicherer gehalten als Randwörter.
 
@@ -40,6 +42,8 @@
   var FEHLER_KEY = 'pt_vokabel_fehler';   // { fehlerart: [gewicht, davon falsch] }
   var RAUS_KEY  = 'pt_vokabel_raus';      // von ihm gemeldete Karten
   var W_KEY     = 'pt_fsrs_werte';
+  var WISSEN_KEY = 'pt_vokabel_wissen';   // je Seltenheitsstufe [gesehen, davon schon gekannt]
+  var WUNSCH_KEY = 'pt_vokabel_wunsch';   // in der Einstufung als unbekannt angetippt: kommt als Nächstes
 
   var IV_MAX = 365, ZIEL = 20, TAGESBEGINN = 4;
   var NEU_NORMAL = 15;
@@ -165,6 +169,9 @@
     if (iv > 7) iv = Math.round(iv * (0.95 + Math.random() * 0.10));   // nicht alles am selben Tag
     if (!isFinite(iv)) iv = 1;
     iv = klemme(iv, 1, IV_MAX);
+    // Schon bekannt heißt: Er erkennt es. Ob er es auch selbst sagen kann, wird in den
+    // nächsten Wochen verteilt geprüft statt an einem einzigen Tag.
+    if (opt.bekannt) iv = 3 + Math.floor(Math.random() * 26);
     return {
       stufe: 0, ease: 0, S: n.S, D: n.D, iv: iv, faellig: plusTage(tag, iv), zuletzt: tag,
       wdh: (erstes ? 0 : stand.wdh) + 1, patzer: (stand ? stand.patzer || 0 : 0) + (note === 0 ? 1 : 0),
@@ -189,7 +196,7 @@
   function fach(stand) {
     if (!stand || !stand.wdh) return 'neu';
     if (stand.note === 0) return 'nicht gut';
-    if (stand.iv >= 21 && stand.note !== 1) return 'sitzt';
+    if (stand.iv >= 21 && stand.note !== 1 && stand.wdh > 1) return 'sitzt';
     return 'geht so';
   }
   function kartenfach(a, staende) {
@@ -232,23 +239,92 @@
     return m;
   }
 
+  // ---- Wie weit reicht sein Wortschatz?
+  // Jedes Wort hat eine Seltenheit von 0 (ständig) bis 1 (selten). Aus dem, was er beim
+  // ersten Mal schon kannte, ergibt sich die Grenze, bis zu der er Wörter meist kennt.
+  function seltenheit(a) {
+    return klemme(1 - (a.F != null ? a.F : 0.4) + (a.art === 'saetze' ? 0.1 : 0), 0, 1);
+  }
+  var grenzwert = null;
+  function merkeWissen(a, kennt) {
+    var b = lies(WISSEN_KEY, []), i = Math.min(9, Math.floor(seltenheit(a) * 10));
+    while (b.length < 10) b.push([0, 0]);
+    b[i][0]++; if (kennt) b[i][1]++;
+    schreib(WISSEN_KEY, b); grenzwert = null;
+  }
+  function wortgrenze() {
+    if (grenzwert != null) return grenzwert;
+    var b = lies(WISSEN_KEY, []), best = -Infinity, wo = 0.45;
+    for (var t = 0; t <= 1.2; t += 0.02) {
+      var l = -Math.pow((t - 0.45) / 0.2, 2) / 2;           // Startannahme: A2 bis B1
+      for (var i = 0; i < b.length; i++) {
+        var p = 1 / (1 + Math.exp(-7 * (t - (i + 0.5) / 10)));
+        l += b[i][1] * Math.log(p) + (b[i][0] - b[i][1]) * Math.log(1 - p);
+      }
+      if (l > best) { best = l; wo = t; }
+    }
+    return (grenzwert = wo);
+  }
+  function kenntWohl(a) { return 1 / (1 + Math.exp(-7 * (wortgrenze() - seltenheit(a)))); }
+
+  var stundenRang = {};     // Datum der Stunde → 0 für die neueste, 1 für die davor …
+  function rangiere(aufgaben) {
+    var t = {}; aufgaben.forEach(function (a) { if (a.klasse) t[a.klasse] = 1; });
+    stundenRang = {}; Object.keys(t).sort().reverse().forEach(function (k, i) { stundenRang[k] = i; });
+  }
+
   function neuWert(a, tag) {
     var nutzen = a.nutzen != null ? a.nutzen : 1, frisch = 0;
-    if (a.klasse) frisch = Math.max(0, 1 - Math.max(0, tageZwischen(a.klasse, tag)) / 60);
+    if (a.klasse) frisch = 1 / (1 + (stundenRang[a.klasse] || 0) / 4);
     if (a.quelle === 'frage') frisch = 1;
     var gram = a.art === 'formen' || a.art === 'grammatik';
-    // Die allerhäufigsten Wörter (como, agora, aqui) kann er längst. Am meisten bringt
-    // ihm das obere Mittelfeld, deshalb fällt der Wert ganz oben wieder ab.
-    var F = a.F || 0; if (F > 0.7) F = Math.max(0.2, 1.75 - 1.5 * F);
-    return 0.45 * nutzen / 2 + 0.25 * F + 0.15 * frisch + (gram ? 0.15 * schwaeche(a) : 0) +
-           (hatVorrang(a.id, null) ? 2 : 0);
+    return 0.45 * nutzen / 2 + 0.25 * (a.F || 0) + 0.25 * frisch + (gram ? 0.15 * schwaeche(a) : 0) -
+           (gram ? 0 : Math.max(0, kenntWohl(a) - 0.4)) +
+           (lies(WUNSCH_KEY, {})[a.id] ? 1 : 0) + (hatVorrang(a.id, null) ? 2 : 0);
+  }
+
+  /**
+   * Zwölf Wörter für die Einstufung. Ohne Filter liegen sie rund um seine vermutete
+   * Grenze, von „kennt er fast sicher“ bis „eher nicht“. Mit Thema oder Stunde kommen
+   * die nützlichsten zuerst, damit er einen Bereich zügig durchgehen kann.
+   */
+  function einstufung(aufgaben, opt) {
+    var staende = alleStaende(), raus = lies(RAUS_KEY, {}), wunsch = lies(WUNSCH_KEY, {}), eng = opt && (opt.thema || opt.klasse || opt.art);
+    var l = aufgaben.filter(function (a) {
+      return (a.richtungen || [])[0] === 'pt_de' && a.art !== 'grammatik' && !raus[a.id] && !wunsch[a.id] && passt(a, opt || {}) &&
+             stufe(a, staende).neu && (eng || (a.art !== 'saetze' && a.nutzen !== 0));
+    });
+    if (eng) {
+      rangiere(aufgaben); var tag = heute();
+      return l.map(function (a) { return [neuWert(a, tag) + Math.max(0, kenntWohl(a) - 0.4), a]; })
+        .sort(function (x, y) { return y[0] - x[0]; }).slice(0, 12).map(function (x) { return x[1]; });
+    }
+    mische(l);
+    var ziele = [0.92, 0.85, 0.78, 0.7, 0.62, 0.55, 0.48, 0.4, 0.33, 0.26, 0.2, 0.14], w = [];
+    ziele.forEach(function (z) {
+      var b = -1, d = 9;
+      for (var i = 0; i < l.length; i++) { var x = Math.abs(kenntWohl(l[i]) - z); if (x < d - 0.02) { d = x; b = i; } }
+      if (b >= 0) w.push(l.splice(b, 1)[0]);
+    });
+    mische(w);
+    return w;
+  }
+  /** Ergebnis eines Bildschirms: was er kennt, gilt als erkannt, der Rest kommt als Nächstes. */
+  function eingestuft(liste, unbekannt) {
+    var wunsch = lies(WUNSCH_KEY, {});
+    liste.forEach(function (a) {
+      if (unbekannt[a.id]) { wunsch[a.id] = heute(); merkeWissen(a, false); }
+      else antwort(a, 'pt_de', 2, { bekannt: true });
+    });
+    schreib(WUNSCH_KEY, wunsch);
   }
 
   function passt(a, opt) {
     if (opt.paket && opt.paket !== 'alle' && a.paket !== opt.paket) return false;
     if (opt.thema && a.thema !== opt.thema) return false;
+    if (opt.klasse && a.klasse !== opt.klasse) return false;
     var art = opt.art;
-    if (!art || art === 'alle' || art === 'heute' || art === 'thema') return true;
+    if (!art || art === 'alle' || art === 'heute' || art === 'thema' || art === 'stunde') return true;
     if (art === 'stunden') return !!a.klasse;
     if (art === 'fragen') return a.quelle === 'frage';
     return a.art === art;
@@ -264,6 +340,7 @@
     var tag = opt.tag || heute(), ziel = opt.ziel || optionen().ziel || ZIEL;
     var staende = alleStaende(), raus = lies(RAUS_KEY, {}), mix = opt.art === 'heute';
     var faellig = [], neu = [];
+    rangiere(aufgaben);
 
     aufgaben.forEach(function (a) {
       if (raus[a.id] || !passt(a, opt)) return;
@@ -303,11 +380,14 @@
     // Neues füllt auf. Bei einem ausdrücklich gewählten Thema darf er mehr neue Wörter
     // sehen als im Tagesmix, er hat sie ja selbst verlangt.
     var platz = ziel - liste.length, grenze = offenNeu;
-    var darf = opt.nurNeu || (!mix && opt.thema) ? platz : Math.max(0, Math.min(platz, grenze));
+    var darf = opt.nurNeu || (!mix && (opt.thema || opt.klasse)) ? platz : Math.max(0, Math.min(platz, grenze));
     if (darf > 0) {
       // Themen abwechseln: Jedes schon gewählte Thema macht das nächste Wort daraus etwas billiger.
       // Höchstens ein Viertel des Neuen sind ganze Sätze, der Rest Wörter und Wendungen.
       var saetzeMax = mix ? Math.ceil(darf / 4) : Infinity, saetze = 0;
+      // Ein Drittel des Neuen stammt aus seinen Stunden mit Paulo, die neueste zuerst.
+      var stundenZiel = mix ? Math.round(darf / 3) : 0, ausStunden = 0;
+      var drin = {}; liste.forEach(function (e) { drin[e.aufgabe.pt] = 1; });
       var jeThema = {}, kand = neu.sort(nachWert).slice(0, mix ? 900 : 400);
       // Mindestens zwei Aufgaben je Tagesmischung üben seine schwächste Fehlerart.
       if (mix && grammatik < 2) {
@@ -323,13 +403,17 @@
           var e = kand[i];
           if (istGrammatik(e) && grammatik >= Math.min(grammatikMax, mix ? 3 : Infinity)) continue;
           if (e.aufgabe.art === 'saetze' && saetze >= saetzeMax && e.wert < 2) continue;
-          var x = e.wert - (mix ? 0.12 * (jeThema[e.aufgabe.thema || e.aufgabe.art] || 0) : 0);
+          if (drin[e.aufgabe.pt]) continue;          // „foi“ gibt es von ser und von ir
+          var x = e.wert - (mix ? 0.12 * (jeThema[e.aufgabe.thema || e.aufgabe.art] || 0) : 0) +
+                  (e.aufgabe.klasse && ausStunden < stundenZiel ? 0.3 : 0);
           if (x > wert) { wert = x; best = i; }
         }
         if (best < 0) break;
         var g = kand.splice(best, 1)[0];
         if (istGrammatik(g)) grammatik++;
         if (g.aufgabe.art === 'saetze') saetze++;
+        if (g.aufgabe.klasse) ausStunden++;
+        drin[g.aufgabe.pt] = 1;
         var th = g.aufgabe.thema || g.aufgabe.art;
         jeThema[th] = (jeThema[th] || 0) + 1;
         liste.push(g); darf--;
@@ -367,6 +451,10 @@
     schreib(STAND_KEY, roh);
 
     zaehleTag(AKTIV_KEY, tag);
+    if (erstes && richtung === 'pt_de' && !extra.vorherS) {
+      merkeWissen(a, !!extra.bekannt || note === 2);
+      var wu = lies(WUNSCH_KEY, {}); if (wu[a.id]) { delete wu[a.id]; schreib(WUNSCH_KEY, wu); }
+    }
     if (erstes && !extra.vorherS && !extra.bekannt) zaehleTag(TAG_KEY, tag);
     if (!erstes && alt.zuletzt !== tag) {
       var q = lies(QUOTE_KEY, []); q.push(note === 0 ? 0 : 1); schreib(QUOTE_KEY, q.slice(-60));
@@ -404,7 +492,7 @@
   function uebersicht(aufgaben) {
     var tag = heute(), staende = alleStaende(), raus = lies(RAUS_KEY, {});
     var z = { neu: 0, 'nicht gut': 0, 'geht so': 0, 'sitzt': 0, gesehen: 0, faellig: 0, gesamt: 0 };
-    var themen = {}, gruppen = {};
+    var themen = {}, gruppen = {}, stunden = {};
     function zu(m, k, f) {
       var t = m[k] || (m[k] = { gesamt: 0, gesehen: 0, sitzt: 0, hakt: 0 });
       t.gesamt++; if (f !== 'neu') t.gesehen++; if (f === 'sitzt') t.sitzt++; if (f === 'nicht gut') t.hakt++;
@@ -416,10 +504,10 @@
       if (!t.neu) { z.gesehen++; if (t.faellig <= tag) z.faellig++; }
       if (a.thema) zu(themen, a.thema, f);
       zu(gruppen, a.art, f);
-      if (a.klasse) zu(gruppen, 'stunden', f);
+      if (a.klasse) { zu(gruppen, 'stunden', f); zu(stunden, a.klasse, f); }
       if (a.quelle === 'frage') zu(gruppen, 'fragen', f);
     });
-    return { zahlen: z, themen: themen, gruppen: gruppen, heuteNeu: lies(TAG_KEY, {})[tag] || 0,
+    return { zahlen: z, themen: themen, gruppen: gruppen, stunden: stunden, heuteNeu: lies(TAG_KEY, {})[tag] || 0,
              heute: lies(AKTIV_KEY, {})[tag] || 0, serie: serie(tag), tag: tag, neu: neuGrenze() };
   }
 
@@ -460,11 +548,11 @@
   }
 
   function zuruecksetzen() {
-    [STAND_KEY, TAG_KEY, AKTIV_KEY, QUOTE_KEY, FEHLER_KEY].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    [STAND_KEY, TAG_KEY, AKTIV_KEY, QUOTE_KEY, FEHLER_KEY, WISSEN_KEY, WUNSCH_KEY].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   }
 
   window.PTSrs = {
-    sitzung: sitzung, antwort: antwort, uebersicht: uebersicht, optionen: optionen, melde: melde,
+    sitzung: sitzung, antwort: antwort, einstufung: einstufung, eingestuft: eingestuft, kenntWohl: kenntWohl, uebersicht: uebersicht, optionen: optionen, melde: melde,
     fach: fach, kartenfach: kartenfach, stufe: stufe, hartnaeckig: hartnaeckig, vorrang: setzeVorrang, profil: profil,
     rechne: rechne, fsrs: fsrs, behalten: behalten, abstand: abstand,
     heute: heute, plusTage: plusTage, tageZwischen: tageZwischen,

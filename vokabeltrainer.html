@@ -117,6 +117,11 @@
   .thema .leiste { transform: translateY(2px); }
   .leiste i { display: block; height: 100%; }
   .leiste .g { background: #5fa86b; } .leiste .m { background: #d9a648; } .leiste .r { background: #e2695f; }
+  .chips { display: grid; gap: 7px; margin-bottom: 14px; }
+  .chip { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: #16221a; border: 1px solid #26382b; border-radius: 9px;
+          padding: 12px 14px; font: inherit; font-size: 15.5px; font-weight: 600; color: #ecefea; text-align: left; cursor: pointer; }
+  .chip span { font-size: 13px; font-weight: 400; color: #d9a648; text-align: right; }
+  .chip.neu { border-color: #d9a648; background: #2a2113; }
   .schalter { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #b4bfb7; padding: 9px 2px; line-height: 1.45; }
   .schalter input { width: 20px; height: 20px; accent-color: #5fa86b; flex: none; }
   .schalter select { margin-left: auto; font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid #26382b; background: #16221a; color: #ecefea; }
@@ -133,13 +138,13 @@
   .wort i.g { background: #5fa86b; } .wort i.m { background: #d9a648; } .wort i.r { background: #e2695f; }
   .wort b { font-size: 14.5px; font-weight: 600; } .wort span { font-size: 13px; color: #9da89f; margin-left: auto; text-align: right; }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222d">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222f">
 <script>
   /* Die Aufgabendatei braucht keines der Skripte, also wird sie sofort
      angefordert statt erst nach ihnen. Gemessen auf der echten Seite sparte
      das rund 450 Millisekunden beim kalten Start.
      KEIN link rel=preload: das lädt die Datei in Chrome zweimal. */
-  window.__ptDaten = fetch('daten/trainer.json?v=20261222d').then(function (r) {
+  window.__ptDaten = fetch('daten/trainer.json?v=20261222f').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   });
@@ -162,6 +167,7 @@
     <p class="lead" id="startText">Einen Moment, die Aufgaben werden geladen.</p>
 
     <button class="knopf haupt gross" id="losKnopf">Heute üben</button>
+    <button class="knopf neben versteckt" id="checkKnopf" style="margin:0 0 14px">Einstufen: Was kannst du schon?</button>
     <div class="kacheln" id="kacheln"></div>
 
     <h3 class="zwischen">Deine Themen</h3>
@@ -184,6 +190,7 @@
       <summary>Einstellungen</summary>
       <label class="schalter"><input type="checkbox" id="optTippen"> Kurze Antworten tippen statt nur denken</label>
       <label class="schalter"><input type="checkbox" id="optHoeren"> Bekannte Wörter erst hören, dann lesen</label>
+      <button type="button" class="leise" id="checkNochmal" style="text-align:left;padding:10px 2px">Einstufung noch einmal machen</button>
       <label class="schalter">Karten je Runde
         <select id="zielWahl">
           <option value="10">10</option>
@@ -200,8 +207,18 @@
   <section class="versteckt" id="themaSeite">
     <p class="lead" id="themaText"></p>
     <button class="knopf haupt" id="themaLos">Üben</button>
+    <button class="knopf neben" id="themaCheck">Was davon kenne ich schon?</button>
     <button class="knopf neben" id="themaNeu">Nur neue Wörter</button>
+    <div class="themen" id="stundenListe" style="margin-top:16px"></div>
     <div class="wortliste" id="wortliste"></div>
+  </section>
+
+  <!-- ============ Einstufung ============ -->
+  <section class="versteckt" id="check">
+    <p class="lead" id="checkText"></p>
+    <div class="chips" id="chips"></div>
+    <button class="knopf haupt" id="checkWeiter">Den Rest kenne ich</button>
+    <button class="tippfehler" id="checkEnde" style="margin-top:12px">Reicht, weiter zum Üben</button>
   </section>
 
   <!-- ============ Übung ============ -->
@@ -245,12 +262,12 @@
 
 </div>
 
-<script src="js/progress.js?v=20261222d"></script>
-<script src="js/vorlesen.js?v=20261222d"></script>
-<script src="js/srs.js?v=20261222d"></script>
-<script src="js/leistungstest.js?v=20261222d"></script>
-<script src="js/vokabel-sync.js?v=20261222d"></script>
-<script src="js/vokabeltrainer.js?v=20261222d"></script>
-<script src="js/app-shell.js?v=20261222d"></script>
+<script src="js/progress.js?v=20261222f"></script>
+<script src="js/vorlesen.js?v=20261222f"></script>
+<script src="js/srs.js?v=20261222f"></script>
+<script src="js/leistungstest.js?v=20261222f"></script>
+<script src="js/vokabel-sync.js?v=20261222f"></script>
+<script src="js/vokabeltrainer.js?v=20261222f"></script>
+<script src="js/app-shell.js?v=20261222f"></script>
 </body>
 </html>

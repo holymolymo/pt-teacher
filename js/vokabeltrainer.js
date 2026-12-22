@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  var DATEN = 'daten/trainer.json?v=20261222d';
+  var DATEN = 'daten/trainer.json?v=20261222f';
   var FRAGEN_CHAT = '';       // Adresse des Fragen-Chats in Claude
 
   var THEMEN = { 1: 'Kennenlernen und Smalltalk', 2: 'Essen und Restaurant', 3: 'Einkaufen und Geld', 4: 'Reisen und Wege',
@@ -44,10 +44,12 @@
     ['start','uebung','schluss','startTitel','startText','kacheln','losKnopf','zielWahl','startHinweis','karte','marke','frage',
      'hilf','antwort','notiz','beispiel','eingabe','zeigenKnopf','bekanntKnopf','tippfehlerKnopf','noten','tipp','zaehler','balken',
      'titel','schlussZahl','schlussTitel','schlussText','weiterKnopf','genugKnopf','quatschKnopf','artWahl','themen','themaSeite',
-     'themaText','themaLos','themaNeu','wortliste','optTippen','optHoeren','zurueck'].forEach(function (id) { el[id] = $(id); });
+     'themaText','themaLos','themaNeu','wortliste','optTippen','optHoeren','zurueck',
+     'check','checkText','chips','checkWeiter','checkEnde','checkKnopf','checkNochmal','themaCheck','stundenListe'].forEach(function (id) { el[id] = $(id); });
 
     el.losKnopf.addEventListener('click', function () {
       freischalten();
+      if (el.losKnopf.dataset.check) { starteCheck(null); return; }
       if (el.losKnopf.dataset.fortsetzen) {
         var r = offeneRunde();
         delete el.losKnopf.dataset.fortsetzen;
@@ -55,9 +57,14 @@
       }
       starteRunde({ art: 'heute' });
     });
+    el.checkKnopf.addEventListener('click', function () { starteCheck(null); });
+    el.checkNochmal.addEventListener('click', function () { starteCheck(null); });
+    el.themaCheck.addEventListener('click', function () { starteCheck(thema); });
+    el.checkWeiter.addEventListener('click', checkWeiter);
+    el.checkEnde.addEventListener('click', checkEnde);
     el.themaLos.addEventListener('click', function () { freischalten(); starteRunde(thema); });
     el.themaNeu.addEventListener('click', function () {
-      freischalten(); starteRunde({ art: thema.art, thema: thema.thema, nurNeu: true });
+      freischalten(); starteRunde({ art: thema.art, thema: thema.thema, klasse: thema.klasse, nurNeu: true });
     });
     el.zeigenKnopf.addEventListener('click', aufdecken);
     el.bekanntKnopf.addEventListener('click', kenneIch);
@@ -184,9 +191,9 @@
     zeig(el.kacheln, z.gesehen > 0);
 
     if (!z.gesehen) {
-      text(el.startTitel, 'Fang einfach an');
-      text(el.startText, 'Du bekommst die Wörter und Sätze, die man in Portugal am häufigsten braucht. ' +
-        'Was du längst kannst, drückst du mit „Kenne ich schon“ weg. Fünf Minuten reichen.');
+      text(el.startTitel, 'Was kannst du schon?');
+      text(el.startText, 'Du fängst nicht bei null an. In etwa einer Minute tippst du an, welche Wörter du nicht kennst. ' +
+        'Danach übst du nur, was dir wirklich fehlt.');
     } else {
       text(el.startTitel, u.serie >= 2 ? u.serie + ' Tage am Stück' : 'Weiter geht\'s');
       var q = u.neu.quote, satz;
@@ -196,7 +203,10 @@
       else satz = 'Die Mischung heute: was du sonst bald vergisst, dazu ein paar neue Wörter.';
       text(el.startText, satz);
     }
-    text(el.losKnopf, 'Heute üben');
+    var geprueft = !!lokal(CHECK_KEY);
+    text(el.losKnopf, z.gesehen || geprueft ? 'Heute üben' : 'Einstufen und loslegen');
+    if (z.gesehen || geprueft) delete el.losKnopf.dataset.check; else el.losKnopf.dataset.check = '1';
+    zeig(el.checkKnopf, z.gesehen > 0 && !geprueft);
     delete el.losKnopf.dataset.fortsetzen;
     zeig(el.losKnopf, true);
     var offen = offeneRunde();
@@ -251,14 +261,85 @@
     return l;
   }
 
+  // ------------------------------------------------------------------ Einstufung
+
+  var CHECK_KEY = 'pt_vokabel_check', CHECK_RUNDEN = 5;
+  var check = null;
+  function lokal(k, v) { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function starteCheck(wahl) {
+    check = { wahl: wahl, nr: 0, kennt: 0, gesamt: 0 };
+    if (wahl) check.zurueck = function () {
+      var u = PTSrs.uebersicht(daten.aufgaben);
+      zeigeThema(wahl.name, wahl.thema ? u.themen[wahl.thema] : wahl.klasse ? u.stunden[wahl.klasse] : u.gruppen[wahl.art], wahl);
+    };
+    zeig(el.start, false); zeig(el.themaSeite, false); zeig(el.schluss, false); zeig(el.check, true);
+    text(el.titel, 'Was kennst du schon?');
+    checkSeite();
+  }
+  function checkSeite() {
+    check.liste = PTSrs.einstufung(daten.aufgaben, check.wahl || {}); check.unbekannt = {};
+    if (!check.liste.length) return checkEnde();
+    check.nr++;
+    text(el.checkText, 'Tippe auf alles, was du nicht sicher kennst. ' + (check.wahl ? '' : 'Seite ' + check.nr + ' von ' + CHECK_RUNDEN + '.'));
+    el.chips.textContent = '';
+    check.liste.forEach(function (a) {
+      var b = neuEl('button', 'chip', a.pt), d = neuEl('span', '', ''); b.type = 'button'; b.appendChild(d);
+      b.addEventListener('click', function () {
+        var an = !check.unbekannt[a.id];
+        if (an) check.unbekannt[a.id] = 1; else delete check.unbekannt[a.id];
+        b.classList.toggle('neu', an); text(d, an ? a.de : '');
+        text(el.checkWeiter, Object.keys(check.unbekannt).length === check.liste.length ? 'Weiter' : 'Den Rest kenne ich');
+      });
+      el.chips.appendChild(b);
+    });
+    text(el.checkWeiter, 'Alle kenne ich');
+    text(el.checkEnde, check.wahl ? 'Fertig, zurück zum Thema' : 'Reicht, weiter zum Üben');
+    window.scrollTo(0, 0);
+  }
+  function checkWeiter() {
+    PTSrs.eingestuft(check.liste, check.unbekannt);
+    var u = Object.keys(check.unbekannt).length;
+    check.gesamt += check.liste.length; check.kennt += check.liste.length - u;
+    if (!check.wahl && check.nr >= CHECK_RUNDEN) return checkEnde();
+    checkSeite();
+  }
+  function checkEnde() {
+    var c = check; zeig(el.check, false);
+    if (window.PTVokabelSync) PTVokabelSync.sende();
+    if (c.wahl) { zeig(el.start, true); zeigeStart(); if (c.zurueck) c.zurueck(); return; }
+    if (c.gesamt) lokal(CHECK_KEY, PTSrs.heute());
+    zurueckZumStart();
+    if (c.gesamt) {
+      text(el.startTitel, 'Gut, jetzt weiß ich mehr');
+      text(el.startText, c.kennt + ' von ' + c.gesamt + ' Wörtern kanntest du schon, die frage ich dich nicht mehr von vorn ab. ' +
+        (c.gesamt > c.kennt ? 'Mit den ' + (c.gesamt - c.kennt) + ' anderen geht es jetzt los.' : 'Dann suche ich dir schwierigere.'));
+    }
+  }
+
+  /** Datum einer Stunde in Worten: 16.10. */
+  function tagKurz(k) { var t = k.split('-'); return +t[2] + '.' + +t[1] + '.' + (t[0] === PTSrs.heute().slice(0, 4) ? '' : t[0]); }
+
   function zeigeThema(name, g, wahl) {
     thema = wahl;
+    // Bei den Stunden stehen die einzelnen Stunden obenan, die neueste zuerst.
+    el.stundenListe.textContent = '';
+    if (wahl.art === 'stunden') {
+      var st = PTSrs.uebersicht(daten.aufgaben).stunden;
+      Object.keys(st).sort().reverse().slice(0, 12).forEach(function (k) {
+        var b = neuEl('button', 'thema'); b.type = 'button';
+        b.appendChild(neuEl('b', '', 'Stunde vom ' + tagKurz(k))); b.appendChild(neuEl('small', '', stand(st[k]))); b.appendChild(leiste(st[k]));
+        b.addEventListener('click', function () { zeigeThema('Stunde vom ' + tagKurz(k), st[k], { art: 'stunde', klasse: k }); });
+        el.stundenListe.appendChild(b);
+      });
+    }
     zeig(el.start, false); zeig(el.themaSeite, true);
     text(el.titel, name);
+    thema.name = name;
     text(el.themaText, stand(g) + '. Tippe auf ein Wort, um es zu hören.');
     var staende = PTSrs.staende(), farbe = { 'sitzt': 'g', 'geht so': 'm', 'nicht gut': 'r' };
     var l = daten.aufgaben.filter(function (a) {
-      return istKarte(a) && (wahl.thema ? a.thema === wahl.thema : wahl.art === 'fragen' ? a.quelle === 'frage' : !!a.klasse);
+      return istKarte(a) && (wahl.thema ? a.thema === wahl.thema : wahl.art === 'fragen' ? a.quelle === 'frage' : wahl.klasse ? a.klasse === wahl.klasse : !!a.klasse);
     });
     l.sort(function (x, y) {
       if (!wahl.thema) { var kx = x.klasse || x.id, ky = y.klasse || y.id; if (kx !== ky) return kx < ky ? 1 : -1; }
@@ -324,7 +405,7 @@
   function starteRunde(wahl) {
     runde = wahl || { art: 'heute' };
     var ziel = parseInt(el.zielWahl.value, 10) || 20;
-    liste = PTSrs.sitzung(daten.aufgaben, { ziel: ziel, art: runde.art, thema: runde.thema, nurNeu: !!runde.nurNeu });
+    liste = PTSrs.sitzung(daten.aufgaben, { ziel: ziel, art: runde.art, thema: runde.thema, klasse: runde.klasse, nurNeu: !!runde.nurNeu });
     // Tagespensum geschafft und er will mehr: dann eine Extrarunde mit neuen Wörtern.
     if (!liste.length && runde.art === 'heute') liste = PTSrs.sitzung(daten.aufgaben, { ziel: Math.min(ziel, 10), art: 'heute', nurNeu: true });
     if (!liste.length) {
@@ -346,7 +427,7 @@
     window.scrollTo(0, 0);
   }
   function zurueckZumStart() {
-    zeig(el.uebung, false); zeig(el.schluss, false); zeig(el.themaSeite, false); zeig(el.start, true);
+    zeig(el.uebung, false); zeig(el.schluss, false); zeig(el.themaSeite, false); zeig(el.check, false); zeig(el.start, true);
     zeig(el.zaehler, false); zeig(el.balken, false);
     if (window.PTVorlesen) PTVorlesen.stopp();
     zeigeStart();
@@ -538,7 +619,7 @@
   /** Weggedrückte Karten zählen nicht, dafür rückt eine andere nach. */
   function ersetzen() {
     var drin = {}; liste.forEach(function (e) { drin[e.aufgabe.id] = 1; });
-    var n = PTSrs.sitzung(daten.aufgaben, { ziel: 40, art: runde.art, thema: runde.thema, nurNeu: !!runde.nurNeu })
+    var n = PTSrs.sitzung(daten.aufgaben, { ziel: 40, art: runde.art, thema: runde.thema, klasse: runde.klasse, nurNeu: !!runde.nurNeu })
       .filter(function (e) { return !drin[e.aufgabe.id]; })[0];
     if (n) liste.push(n); else obergrenze = Math.max(beantwortet, obergrenze - 1);
     pos++; naechste();

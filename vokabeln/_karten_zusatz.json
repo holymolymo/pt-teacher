@@ -16459,5 +16459,536 @@
 "bsp_de": "Ich habe dort noch eine Weile geplaudert.",
 "nutzen": 2,
 "thema": 17
+},
+"a4952": {
+"bsp": "[É suposto] chegarmos às oito.",
+"bsp_de": "Wir sollen um acht da sein.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 17
+},
+"a4953": {
+"bsp": "Bom dia! [Posso entrar]?",
+"bsp_de": "Guten Morgen! Darf ich reinkommen?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 1
+},
+"a4954": {
+"bsp": "Não [podes] estacionar aqui.",
+"bsp_de": "Du darfst hier nicht parken.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 4
+},
+"a4955": {
+"auch": [
+"precisas de",
+"tens que"
+],
+"bsp": "Não [tens de] vir.",
+"bsp_de": "Du musst nicht kommen.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 17
+},
+"a4956": {
+"bsp": "Obrigado pela ajuda! [Quanto te devo]?",
+"bsp_de": "Danke für die Hilfe! Was schulde ich dir?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4957": {
+"bsp": "Ele [deve] estar em casa.",
+"bsp_de": "Er ist wahrscheinlich zu Hause.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 10
+},
+"a4958": {
+"auch": [
+"poderia"
+],
+"bsp": "Desculpe, [podia] ajudar-me?",
+"bsp_de": "Entschuldigung, könnten Sie mir helfen?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 16
+},
+"a4959": {
+"bsp": "Desculpe, onde posso [pagar]?",
+"bsp_de": "Entschuldigung, wo kann ich bezahlen?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4960": {
+"bsp": "Posso pagar [com cartão]?",
+"bsp_de": "Kann ich mit Karte zahlen?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4961": {
+"bsp": "A [conta], por favor.",
+"bsp_de": "Die Rechnung, bitte.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 2
+},
+"a4962": {
+"auch": [
+"Era"
+],
+"bsp": "[Queria] um café, por favor.",
+"bsp_de": "Ich hätte gern einen Kaffee, bitte.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 2
+},
+"a4963": {
+"auch": [
+"Outro"
+],
+"bsp": "[Mais um], por favor.",
+"bsp_de": "Noch einen, bitte.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 2
+},
+"a4964": {
+"bsp": "[O mesmo] da última vez, por favor.",
+"bsp_de": "Das Gleiche wie letztes Mal, bitte.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 2
+},
+"a4965": {
+"bsp": "Queria aquele [do meio], por favor.",
+"bsp_de": "Ich hätte gern den da in der Mitte, bitte.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4966": {
+"auch": [
+"Quanto é"
+],
+"bsp": "[Quanto fica] tudo?",
+"bsp_de": "Wie viel macht das alles zusammen?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4967": {
+"bsp": "Pode [ficar com] o troco.",
+"bsp_de": "Sie können das Wechselgeld behalten.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4968": {
+"bsp": "Queria dez [fatias] de queijo.",
+"bsp_de": "Ich hätte gern zehn Scheiben Käse.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4969": {
+"bsp": "Queria [meio quilo de] carne picada.",
+"bsp_de": "Ich hätte gern ein halbes Kilo Hackfleisch.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4970": {
+"bsp": "Queria [duzentos gramas] de fiambre.",
+"bsp_de": "Ich hätte gern zweihundert Gramm Kochschinken.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4971": {
+"bsp": "Pode [cortar] em pedaços pequenos?",
+"bsp_de": "Können Sie das in kleine Stücke schneiden?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4972": {
+"auch": [
+"um pouco de"
+],
+"bsp": "Queria [um bocadinho de] leite no café.",
+"bsp_de": "Ich hätte gern ein bisschen Milch im Kaffee.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 2
+},
+"a4973": {
+"bsp": "[Trazes-me] um café?",
+"bsp_de": "Bringst du mir einen Kaffee?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 2
+},
+"a4974": {
+"bsp": "Também têm lugares [fixos]?",
+"bsp_de": "Haben Sie auch feste Plätze?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 8
+},
+"a4975": {
+"bsp": "Posso fazer uma [aula experimental]?",
+"bsp_de": "Kann ich eine Probestunde machen?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 7
+},
+"a4976": {
+"bsp": "Quanto custa o [passe diário]?",
+"bsp_de": "Was kostet der Tagespass?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 7
+},
+"a4977": {
+"bsp": "A [mensalidade] inclui as aulas?",
+"bsp_de": "Sind die Kurse im Monatsbeitrag enthalten?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 7
+},
+"a4978": {
+"bsp": "Depois [descontam] esse valor?",
+"bsp_de": "Ziehen Sie diesen Betrag später ab?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 3
+},
+"a4979": {
+"bsp": "Se [me inscrever] hoje, tenho desconto?",
+"bsp_de": "Bekomme ich Rabatt, wenn ich mich heute anmelde?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 7
+},
+"a4980": {
+"bsp": "Ainda estás [a usar] isto?",
+"bsp_de": "Benutzt du das noch?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 7
+},
+"a4981": {
+"bsp": "[Já acabaste] ou falta uma série?",
+"bsp_de": "Bist du fertig oder fehlt noch ein Satz?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 7
+},
+"a4982": {
+"bsp": "Este autocarro [vai para] o centro?",
+"bsp_de": "Fährt dieser Bus ins Zentrum?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 4
+},
+"a4983": {
+"bsp": "A que [distância] fica a praia?",
+"bsp_de": "Wie weit ist es bis zum Strand?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 4
+},
+"a4984": {
+"bsp": "É a [minha primeira vez] aqui.",
+"bsp_de": "Ich bin zum ersten Mal hier.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 4
+},
+"a4985": {
+"bsp": "Vim só [por] uns dias.",
+"bsp_de": "Ich bin nur für ein paar Tage gekommen.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 4
+},
+"a4986": {
+"bsp": "Amanhã [vou] ao Porto.",
+"bsp_de": "Morgen fahre ich nach Porto.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 17
+},
+"a4987": {
+"auch": [
+"Vai indo"
+],
+"bsp": "[Vai andando], eu já vou.",
+"bsp_de": "Geh schon mal vor, ich komme gleich.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 16
+},
+"a4988": {
+"bsp": "O carro está [atrás da] casa.",
+"bsp_de": "Das Auto steht hinter dem Haus.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 4
+},
+"a4989": {
+"auch": [
+"na"
+],
+"bsp": "O telemóvel está [em cima da] cama.",
+"bsp_de": "Das Handy liegt auf dem Bett.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 5
+},
+"a4990": {
+"bsp": "O que é [aquilo] ali ao fundo?",
+"bsp_de": "Was ist das da hinten?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 17
+},
+"a4991": {
+"bsp": "[Isso mesmo]! Percebeste bem.",
+"bsp_de": "Genau so ist es! Du hast es richtig verstanden.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 16
+},
+"a4992": {
+"bsp": "Bom fim de semana! Obrigado, [igualmente]!",
+"bsp_de": "Schönes Wochenende! Danke, gleichfalls!",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 1
+},
+"a4993": {
+"bsp": "Não ponhas mais, [está bem assim].",
+"bsp_de": "Tu nicht mehr drauf, so passt es.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 16
+},
+"a4994": {
+"auch": [
+"fica assim"
+],
+"bsp": "Então [ficamos assim]. Até amanhã!",
+"bsp_de": "Dann machen wir es so. Bis morgen!",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 11
+},
+"a4995": {
+"auch": [
+"Que lindo",
+"Que giro"
+],
+"bsp": "[Que bonito]! Foste tu que fizeste?",
+"bsp_de": "Wie schön! Hast du das gemacht?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 10
+},
+"a4996": {
+"bsp": "[Caramba], que calor!",
+"bsp_de": "Mensch, ist das heiß!",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 16
+},
+"a4997": {
+"bsp": "[Não tenhas medo], o cão é manso.",
+"bsp_de": "Hab keine Angst, der Hund ist ganz lieb.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 10
+},
+"a4998": {
+"bsp": "Estou [curioso] para ver o resultado.",
+"bsp_de": "Ich bin gespannt auf das Ergebnis.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 10
+},
+"a4999": {
+"bsp": "Quando é que [fica pronto]?",
+"bsp_de": "Wann ist es fertig?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 14
+},
+"a5000": {
+"bsp": "[Ficámos a conversar] até tarde.",
+"bsp_de": "Wir sind noch lange geblieben und haben geredet.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 17
+},
+"a5001": {
+"bsp": "Queria [marcar] uma consulta para quarta.",
+"bsp_de": "Ich würde gern für Mittwoch einen Arzttermin machen.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 11
+},
+"a5002": {
+"bsp": "Estou livre [entre] as cinco e as sete.",
+"bsp_de": "Ich habe zwischen fünf und sieben Uhr Zeit.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 11
+},
+"a5003": {
+"bsp": "Na quarta é [feriado], está tudo fechado.",
+"bsp_de": "Am Mittwoch ist Feiertag, alles hat zu.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 11
+},
+"a5004": {
+"auch": [
+"não pode ser"
+],
+"bsp": "Hoje [não dá], só amanhã.",
+"bsp_de": "Heute geht es nicht, erst morgen.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 11
+},
+"a5005": {
+"auch": [
+"Pode-se"
+],
+"bsp": "[Dá para] ir a pé?",
+"bsp_de": "Kann man zu Fuß gehen?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 4
+},
+"a5006": {
+"bsp": "Apaguei a mensagem [sem querer].",
+"bsp_de": "Ich habe die Nachricht aus Versehen gelöscht.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 16
+},
+"a5007": {
+"bsp": "[Confundi] terça com quinta.",
+"bsp_de": "Ich habe Dienstag mit Donnerstag verwechselt.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 11
+},
+"a5008": {
+"bsp": "[Peço desculpa] pelo atraso.",
+"bsp_de": "Ich bitte um Entschuldigung für die Verspätung.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 8
+},
+"a5009": {
+"bsp": "[Perguntei-lhe] se tinha tempo.",
+"bsp_de": "Ich habe ihn gefragt, ob er Zeit hat.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 17
+},
+"a5010": {
+"bsp": "Já [te perguntei] isso.",
+"bsp_de": "Das habe ich dich schon gefragt.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 17
+},
+"a5011": {
+"bsp": "[Escrevi-vos] ontem à noite.",
+"bsp_de": "Ich habe euch gestern Abend geschrieben.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 12
+},
+"a5012": {
+"bsp": "Não está cá [ninguém].",
+"bsp_de": "Es ist niemand hier.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 17
+},
+"a5013": {
+"bsp": "Boa tarde! [Está aí alguém]?",
+"bsp_de": "Guten Tag! Ist da jemand?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 14
+},
+"a5014": {
+"bsp": "Aqui [diz] que está aberto.",
+"bsp_de": "Hier steht, dass geöffnet ist.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 14
+},
+"a5015": {
+"bsp": "[Estive] cá na semana passada.",
+"bsp_de": "Ich war letzte Woche hier.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 11
+},
+"a5016": {
+"auch": [
+"estava"
+],
+"bsp": "O jantar [foi] ótimo.",
+"bsp_de": "Das Abendessen war super.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 2
+},
+"a5017": {
+"bsp": "Ela trabalha [como] professora.",
+"bsp_de": "Sie arbeitet als Lehrerin.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 8
+},
+"a5018": {
+"bsp": "Não te esqueças de [puxar o autoclismo].",
+"bsp_de": "Vergiss nicht, die Klospülung zu drücken.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 5
+},
+"a5019": {
+"bsp": "Tenho uma [contratura] no ombro.",
+"bsp_de": "Ich habe eine Verspannung in der Schulter.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 6
+},
+"a5020": {
+"bsp": "Vou fazer [análises ao sangue] amanhã.",
+"bsp_de": "Ich lasse morgen eine Blutuntersuchung machen.",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 6
+},
+"a5021": {
+"bsp": "É preciso [requisição] médica?",
+"bsp_de": "Braucht man eine ärztliche Überweisung?",
+"nutzen": 2,
+"quelle": "frage",
+"thema": 14
 }
 }

@@ -251,6 +251,8 @@ def ergaenze(aufgaben, h):
             b = satz_mit_luecke(a['pt'], h)
             if b:
                 a['bsp'], a['bsp_de'] = b, a['de']
+        if z.get('quelle'):
+            a['quelle'] = z['quelle']
         if z.get('auch'):
             a['auch'] = z['auch']
         if a.get('bsp'):
