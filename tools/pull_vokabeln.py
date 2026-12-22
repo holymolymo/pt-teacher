@@ -63,7 +63,8 @@ def main():
 
     # Karten, die er in der App als unpassend weggedrückt hat (keine Antworten)
     gemeldet = [z for z in log if z.get('richtung') == 'meldung']
-    log = [z for z in log if z.get('richtung') != 'meldung']
+    # ebenso „wunsch“ und „check“ aus der Einstufung: Merkzettel, keine Antworten
+    log = [z for z in log if z.get('richtung') not in ('meldung', 'wunsch', 'check')]
     if gemeldet:
         print(f'Von ihm als unpassend gemeldet ({len(gemeldet)}):')
         for z in gemeldet[:30]:

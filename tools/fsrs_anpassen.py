@@ -52,7 +52,7 @@ def verlaeufe(log):
     """Je Karte und Stufe die Folge (Tag, Bewertung). Lerntag beginnt um 4 Uhr."""
     je = {}
     for z in log:
-        if z.get('quelle') == 'uebernahme' or z.get('note') is None or z.get('richtung') == 'meldung':
+        if z.get('quelle') == 'uebernahme' or z.get('note') is None or z.get('richtung') in ('meldung', 'wunsch', 'check'):
             continue
         t = datetime.fromisoformat(z['client_ts'].replace('Z', '+00:00')).astimezone() - timedelta(hours=4)
         je.setdefault((z['aufgabe_id'], z['richtung']), []).append((t, t.date().toordinal(), {0: 1, 1: 2, 2: 3}[z['note']]))
