@@ -10,6 +10,7 @@
 //   GET  /pt-app/vokabel_log?seit=ISO&limit=n
 //   GET  /pt-app/vokabel_stand
 //   GET  /pt-app/karten          Karten aus Fragen und Stunden, Vorrang, persönliches Profil
+//   GET  /pt-app/wuensche       nur die Nummern offener App-Wünsche, nie ihr Text
 //   POST /pt-app/bestand         holt die festen Karten von der App-Seite in die Abgleich-Tabelle (Quelle fest verdrahtet)
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -95,6 +96,11 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'GET' && was === 'karten') {
     const { data, error } = await db.rpc('pt_app_karten');
     if (error) { console.error('karten', error.message); return antwort(500, { fehler: 'Lesen ging nicht' }); }
+    return antwort(200, data);
+  }
+  if (req.method === 'GET' && was === 'wuensche') {
+    const { data, error } = await db.rpc('pt_app_wuensche');
+    if (error) { console.error('wuensche', error.message); return antwort(500, { fehler: 'Lesen ging nicht' }); }
     return antwort(200, data);
   }
   if (req.method === 'GET') {
