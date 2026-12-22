@@ -12,7 +12,7 @@ Aufruf:
 
 Der Weg führt über die Edge Function „pt-app“ und braucht keinen Schlüssel.
 """
-import argparse, json, sys, urllib.request, urllib.parse
+import argparse, json, re, sys, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 
 URL   = "https://hbidncsgqxucqmubjdjq.supabase.co/functions/v1/pt-app"
@@ -25,9 +25,25 @@ def fetch(since=None, limit=1000):
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read().decode("utf-8"))
 
+def zeitpunkt(iso):
+    # Ältere Python-Fassungen lesen nur drei oder sechs Stellen hinter der Sekunde.
+    t = re.sub(r"\.(\d+)", lambda m: "." + (m.group(1) + "000000")[:6], iso.replace("Z", "+00:00"))
+    d = datetime.fromisoformat(t)
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+def ist_test(r):
+    """Probelauf statt Übung: Alle falschen Antworten heißen test0, test1, test2 …"""
+    w = [str(x.get("user") or "") for sec in r.get("sections") or [] for x in sec.get("wrong") or []]
+    return len(w) >= 3 and all(re.fullmatch(r"test\d+", x) for x in w)
+
+def auswaehlen(rows, since=None):
+    """Nach dem Übungstag, nicht nach dem Tag des Hochladens (der Server filtert nur danach). Ohne Probeläufe."""
+    ab = zeitpunkt(since) if since else None
+    return [r for r in rows if not ist_test(r) and (ab is None or zeitpunkt(r["client_ts"] or r["created_at"]) >= ab)]
+
 def fmt_local(iso):
     try:
-        d = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone()
+        d = zeitpunkt(iso).astimezone()
         return d.strftime("%d.%m.%Y %H:%M")
     except Exception:
         return iso
@@ -72,7 +88,7 @@ def main():
     if a.days:
         since = (datetime.now(timezone.utc) - timedelta(days=a.days)).isoformat()
     try:
-        rows = fetch(since)
+        rows = auswaehlen(fetch(since), since)
     except Exception as e:
         print(f"Fehler beim Abruf: {e}", file=sys.stderr); sys.exit(1)
     print(json.dumps(rows, ensure_ascii=False, indent=1) if a.json else render(rows))
