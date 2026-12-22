@@ -95,12 +95,12 @@
   .next-lesson-btn.show, .reset-btn.show { display: block; }
   @media (max-width: 600px) { .page { padding: 24px 14px 60px; } .header h1 { font-size: 24px; } .compare { grid-template-columns: 1fr; } .vs-banner { grid-template-columns: 1fr; } .vs-divider { display: none; } }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222g">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222h">
 </head>
 <body>
 <div class="page">
 
-  <a href="index.html" class="back-link">&larr; Dashboard</a>
+  <a href="lernen.html" class="back-link">&larr; Alle Lektionen</a>
 
   <div class="header">
     <div class="lesson-tag">Lektion 21</div>
@@ -483,7 +483,7 @@
   </div>
 
   <div class="btn-group">
-    <a class="next-lesson-btn" id="nextBtn" href="index.html">Zurück zum Dashboard</a>
+    <a class="next-lesson-btn" id="nextBtn" href="index.html">Zur Startseite</a>
     <button class="reset-btn" id="resetBtn" onclick="resetAll()">Nochmal versuchen</button>
   </div>
 
@@ -526,7 +526,7 @@ function resetAll(){
 }
 document.querySelectorAll('.answer-input,.translation-input').forEach((input,i,arr)=>{input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i<arr.length-1)arr[i+1].focus();else checkAnswers();}});});
 </script>
-<script src="js/progress.js?v=20261222g"></script>
-<script src="js/app-shell.js?v=20261222g"></script>
+<script src="js/progress.js?v=20261222h"></script>
+<script src="js/app-shell.js?v=20261222h"></script>
 </body>
 </html>

@@ -20,131 +20,147 @@
   .app { max-width: 480px; margin: 0 auto; padding: 18px 18px 24px; }
 
   .kopf { display: flex; align-items: center; gap: 10px; margin: 2px 2px 16px; }
-  .kopf .zurueck { font-size: 22px; line-height: 1; color: #9da89f; padding: 4px 8px 4px 0; }
-  .kopf h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; flex: 1; }
+  .kopf .zurueck { font: inherit; font-size: 28px; line-height: 1; color: #b4bfb7; background: none; border: 0; padding: 0 14px 4px 0; min-width: 44px; min-height: 44px; text-align: left; cursor: pointer; }
+  .kopf h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.3px; flex: 1; }
   .kopf .zaehler { font-size: 13px; font-weight: 600; color: #9da89f; font-variant-numeric: tabular-nums; }
 
   .balken { height: 4px; background: #26382b; border-radius: 4px; overflow: hidden; margin-bottom: 18px; }
   .balken i { display: block; height: 100%; background: #5fa86b; border-radius: 4px; transition: width .25s ease;  color: #0d1410; }
 
-  /* ---------- Startbildschirm ---------- */
-  .start h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px; }
-  .start p.lead { font-size: 14px; color: #b4bfb7; line-height: 1.6; margin-bottom: 18px; }
-  .kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
-  .kachel { background: #16221a; border-radius: 8px; padding: 12px 8px; text-align: center; border: 1px solid #26382b; }
-  .kachel b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .kachel span { display: block; font-size: 11px; color: #9da89f; margin-top: 2px; line-height: 1.3; }
-  .kachel.gut b { color: #5fa86b; } .kachel.mittel b { color: #d9a648; } .kachel.schwach b { color: #e2695f; }
-
-  .knopf { display: block; width: 100%; border: 0; border-radius: 8px; padding: 16px; font: inherit;
-           font-size: 16px; font-weight: 700; cursor: pointer; text-align: center; }
-  .knopf.haupt { background: linear-gradient(145deg, #23402a, #16221a); color: #ecefea; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
-  .knopf.neben { background: #16221a; color: #ecefea; border: 1px solid #26382b; margin-top: 10px; font-weight: 600; font-size: 15px; }
-
-  .wahl { margin: 18px 0 6px; }
-  .wahl label { display: block; font-size: 12px; font-weight: 700; color: #9da89f; text-transform: uppercase;
-                letter-spacing: .5px; margin-bottom: 8px; }
-  .wahl select { width: 100%; font: inherit; font-size: 15px; padding: 12px 14px; border-radius: 8px;
-                 border: 1px solid #26382b; background: #16221a; -webkit-appearance: none; appearance: none; }
-  .wahl .reihe { display: flex; gap: 8px; }
-
-  .arten { display: grid; gap: 8px; }
-  .art {
-    display: block; width: 100%; text-align: left; cursor: pointer;
-    background: #16221a; border: 1px solid #26382b; border-radius: 8px;
-    padding: 13px 15px; font: inherit; color: #ecefea;
-  }
-  .art b { font-size: 15.5px; font-weight: 700; }
-  .art span { float: right; font-size: 12.5px; color: #8c988f; font-variant-numeric: tabular-nums; }
-  .art small { display: block; font-size: 12.5px; color: #8c988f; line-height: 1.45; margin-top: 3px; }
-  .art.aktiv { border-color: #5fa86b; background: #15291a; }
-  .art.aktiv b { color: #5fa86b; }
-
-  .feinwahl { margin-top: 14px; }
-  .feinwahl summary { font-size: 13px; color: #8c988f; cursor: pointer; padding: 6px 2px; }
-  .feinwahl .reihe { display: flex; gap: 8px; margin-top: 8px; }
-  .wahl .reihe select { flex: 1; }
-
-  /* ---------- Karte ---------- */
-  .karte { background: #16221a; border-radius: 10px; padding: 26px 20px; min-height: 210px;
-           display: flex; flex-direction: column; justify-content: center; align-items: center;
-           text-align: center; border: 1px solid #26382b; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
-  .karte .marke { font-size: 11px; font-weight: 700; color: #8c988f; text-transform: uppercase;
-                  letter-spacing: .6px; margin-bottom: 14px; }
-  .karte .frage { font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -0.4px; }
-  .karte .frage.klein { font-size: 20px; line-height: 1.4; }
-  .karte .hilf { font-size: 13.5px; color: #9da89f; margin-top: 10px; line-height: 1.5; }
-  .karte .antwort { font-size: 24px; font-weight: 700; color: #5fa86b; margin-top: 16px; line-height: 1.3; }
-  .karte .antwort.falsch { color: #e2695f; }
-  .karte hr { border: 0; border-top: 1px solid #26382b; width: 60%; margin: 16px 0 0; }
-  .notiz { background: #2a2113; border: 1px solid #3a2e18; border-radius: 8px; padding: 13px 15px;
-           font-size: 13.5px; line-height: 1.6; color: #b4bfb7; margin-top: 12px; }
-
-  .eingabe { width: 100%; font: inherit; font-size: 17px; padding: 14px 16px; border-radius: 8px;
-             border: 2px solid #26382b; background: #16221a; margin-top: 16px; text-align: center; }
-  .eingabe:focus { outline: none; border-color: #1b371f; }
-
-  .noten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-  .note { border: 0; border-radius: 8px; padding: 15px 6px; font: inherit; font-size: 14px; font-weight: 700;
-          cursor: pointer; color: #0d1410; line-height: 1.25; }
-  .note small { display: block; font-size: 11px; font-weight: 500; opacity: .7; margin-top: 3px; }
-  .note.n0 { background: #e2695f;  color: #0d1410; } .note.n1 { background: #d9a648;  color: #0d1410; } .note.n2 { background: #5fa86b;  color: #0d1410; }
-
-  .zeigen { margin-top: 14px; }
-  .tipp { text-align: center; font-size: 12.5px; color: #8c988f; margin-top: 12px; line-height: 1.5; }
-  .tippfehler { display: block; width: 100%; margin-top: 10px; background: #16221a; border: 1px solid #26382b;
-                border-radius: 8px; padding: 11px; font: inherit; font-size: 13.5px; color: #9da89f; cursor: pointer; }
-
-  /* ---------- Schluss ---------- */
-  .schluss { text-align: center; padding: 10px 0; }
-  .schluss .gross { font-size: 44px; font-weight: 800; letter-spacing: -1px; }
-  .schluss h2 { font-size: 20px; font-weight: 800; margin: 8px 0 6px; }
-  .schluss p { font-size: 14px; color: #b4bfb7; line-height: 1.6; margin-bottom: 18px; }
-
-  .hinweis { background: #2a2113; border: 1px solid #3a2e18; border-radius: 8px; padding: 11px 14px;
-             font-size: 12.5px; line-height: 1.55; color: #d9a648; margin-top: 14px; }
+  /* ---------- Übersichten ---------- */
   .versteckt { display: none !important; }
-
-  .knopf.gross { padding: 20px; font-size: 18px; margin-bottom: 14px; border: 1px solid #5fa86b; }
-  .zwischen { font-size: 12px; font-weight: 700; color: #9da89f; text-transform: uppercase; letter-spacing: .5px; margin: 24px 0 10px; }
-  .themen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .thema { background: #16221a; border: 1px solid #26382b; border-radius: 10px; padding: 13px 13px 12px; text-align: left;
-           font: inherit; color: #ecefea; cursor: pointer; min-height: 92px; display: flex; flex-direction: column; }
-  .thema.breit { grid-column: 1 / -1; min-height: 0; border-color: #3a5a42; }
-  .thema b { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
-  .thema small { font-size: 12px; color: #9da89f; margin-top: 3px; line-height: 1.4; }
-  .leiste { display: flex; height: 6px; border-radius: 4px; overflow: hidden; background: #26382b; margin-top: auto; }
-  .thema .leiste { transform: translateY(2px); }
+  .lead { font-size: 14px; color: #b4bfb7; line-height: 1.55; margin-bottom: 16px; }
+  .zwischen { font-size: 15px; font-weight: 700; margin: 26px 2px 10px; }
+  .held { background: linear-gradient(150deg, #23402a, #16221a 75%); border-radius: 14px; padding: 18px; box-shadow: 0 10px 26px rgba(0,0,0,.38); margin-bottom: 12px; }
+  .held h2 { font-size: 20px; font-weight: 800; letter-spacing: -.3px; line-height: 1.25; }
+  .held p { font-size: 13.5px; color: #b9c7bd; line-height: 1.5; margin: 5px 0 14px; }
+  .stand { margin-bottom: 15px; }
+  .stand .leiste { height: 8px; background: rgba(255,255,255,.08); }
+  .legende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: #b9c7bd; }
+  .legende i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .legende .g { background: #5fa86b; } .legende .m { background: #d9a648; } .legende .r { background: #e2695f; }
+  .leiste { display: flex; height: 6px; border-radius: 4px; overflow: hidden; background: #26382b; }
   .leiste i { display: block; height: 100%; }
   .leiste .g { background: #5fa86b; } .leiste .m { background: #d9a648; } .leiste .r { background: #e2695f; }
+
+  .knopf { display: block; width: 100%; border: 0; border-radius: 10px; padding: 15px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; text-align: center; }
+  .knopf:active { transform: scale(.985); }
+  .knopf.haupt { background: #5fa86b; color: #0d1410; }
+  .knopf.neben { background: #16221a; color: #ecefea; border: 1px solid #2c4133; margin-top: 10px; font-weight: 600; font-size: 15px; }
+
+  .zeile { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 64px; padding: 11px 14px; background: #16221a; border: 0; border-radius: 12px; margin-bottom: 8px; font: inherit; color: #ecefea; text-align: left; cursor: pointer; }
+  .zeile:active { background: #1b2a20; }
+  .zeile .ic { flex: none; width: 40px; height: 40px; border-radius: 11px; background: #1e3324; color: #7cc389; display: flex; align-items: center; justify-content: center; }
+  .zeile .ic svg, .thema .ic svg { width: 21px; height: 21px; }
+  .zeile .mitte { flex: 1; min-width: 0; }
+  .zeile b { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .zeile small { display: block; font-size: 12.5px; color: #9da89f; line-height: 1.4; margin-top: 2px; }
+  .zeile small.eng { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zeile::after { content: '›'; font-size: 20px; color: #5d6b61; flex: none; }
+  .zeile.jetzt { background: #1c3022; }
+  .ring { flex: none; width: 40px; height: 40px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #b4bfb7; }
+  .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring.voll { color: #7cc389; }
+
+  .themen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .thema { background: #16221a; border: 0; border-radius: 12px; padding: 13px; text-align: left; font: inherit; color: #ecefea; cursor: pointer; min-height: 116px; display: flex; flex-direction: column; }
+  .thema:active { background: #1b2a20; }
+  .thema .ic { color: #7cc389; margin-bottom: 9px; height: 21px; }
+  .thema b { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .thema small { font-size: 12px; color: #9da89f; margin: 2px 0 9px; }
+  .thema .leiste { margin-top: auto; }
+
+  .feinwahl { margin-top: 22px; }
+  .feinwahl summary { font-size: 14px; color: #9da89f; cursor: pointer; padding: 13px 2px; }
+  .schalter { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #b4bfb7; padding: 9px 2px; min-height: 48px; line-height: 1.45; }
+  .schalter input { width: 20px; height: 20px; accent-color: #5fa86b; flex: none; }
+  .schalter select { margin-left: auto; font: inherit; font-size: 16px; padding: 10px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #26382b; background: #16221a; color: #ecefea; }
+  .hinweis { background: #2a2113; border-radius: 10px; padding: 11px 14px; font-size: 12.5px; line-height: 1.55; color: #d9a648; margin-top: 14px; }
+
+  .wort { display: flex; gap: 11px; align-items: center; width: 100%; background: none; border: 0; border-bottom: 1px solid #1c2b21; padding: 12px 2px; font: inherit; color: #ecefea; text-align: left; cursor: pointer; }
+  .wort i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #33483a; }
+  .wort i.g { background: #5fa86b; } .wort i.m { background: #d9a648; } .wort i.r { background: #e2695f; }
+  .wort div { flex: 1; min-width: 0; } .wort b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; } .wort span { display: block; font-size: 13px; color: #9da89f; line-height: 1.4; }
+  .wort svg { flex: none; width: 18px; height: 18px; color: #5d6b61; }
+
   .chips { display: grid; gap: 7px; margin-bottom: 14px; }
-  .chip { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: #16221a; border: 1px solid #26382b; border-radius: 9px;
-          padding: 12px 14px; font: inherit; font-size: 15.5px; font-weight: 600; color: #ecefea; text-align: left; cursor: pointer; }
+  .chip { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: #16221a; border: 1px solid #26382b; border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 15.5px; font-weight: 600; color: #ecefea; text-align: left; cursor: pointer; }
   .chip span { font-size: 13px; font-weight: 400; color: #d9a648; text-align: right; }
   .chip.neu { border-color: #d9a648; background: #2a2113; }
-  .schalter { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #b4bfb7; padding: 9px 2px; line-height: 1.45; }
-  .schalter input { width: 20px; height: 20px; accent-color: #5fa86b; flex: none; }
-  .schalter select { margin-left: auto; font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid #26382b; background: #16221a; color: #ecefea; }
-  .beispiel { background: #16221a; border: 1px solid #26382b; border-radius: 8px; padding: 12px 15px; margin-top: 10px; font-size: 15px; line-height: 1.5; cursor: pointer; }
-  .beispiel b { color: #5fa86b; font-weight: 700; }
+
+  /* ---------- Regel ---------- */
+  .regel p { font-size: 14.5px; line-height: 1.6; color: #d5dcd6; margin-bottom: 9px; }
+  .regel table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; background: #16221a; border-radius: 12px; overflow: hidden; }
+  .regel th { font-size: 12.5px; font-weight: 600; color: #9da89f; text-align: left; padding: 10px 9px 6px; }
+  .regel td { padding: 8px 9px; border-top: 1px solid #20302a; line-height: 1.35; }
+  .regel .formen td, .regel .formen th { padding-left: 5px; padding-right: 3px; }
+  .regel .formen td:first-child, .regel .formen th:first-child { padding-left: 10px; }
+  .regel .formen td:first-child { color: #9da89f; font-size: 12px; }
+  .regel .formen td:not(:first-child) { font-weight: 600; }
+  .regel .bsp { font-size: 15px; font-weight: 600; margin-top: 10px; }
+  .regel .bsp small { display: block; font-size: 13px; font-weight: 400; color: #9da89f; margin-top: 1px; }
+  @media (max-width: 360px) { .regel table { font-size: 11.5px; } .regel .formen td, .regel .formen th { padding-left: 3px; padding-right: 2px; } .regel .formen td:first-child { font-size: 10.5px; } }
+  .blatt { position: fixed; inset: 0; z-index: 200; background: rgba(5,9,6,.72); display: flex; align-items: flex-end; justify-content: center; }
+  .blatt > div { background: #101a14; width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .blatt h2 { font-size: 19px; font-weight: 800; margin-bottom: 10px; }
+
+  /* ---------- Karte ---------- */
+  .karte { background: #16221a; border-radius: 16px; padding: 24px 20px; min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+  .karte .marke { font-size: 12.5px; font-weight: 600; color: #8c988f; margin-bottom: 12px; }
+  .karte .frage { font-size: 27px; font-weight: 700; line-height: 1.3; letter-spacing: -.4px; overflow-wrap: anywhere; }
+  .karte .frage.klein { font-size: 21px; line-height: 1.42; }
+  .karte .frage u { text-decoration: none; color: #7cc389; }
+  .karte .frage u.falsch { color: #e2695f; }
+  .karte .frage u.leer { display: inline-block; min-width: 62px; border-bottom: 3px solid #5fa86b; color: transparent; line-height: 1; }
+  .karte .hilf { font-size: 14px; color: #a9b5ac; margin-top: 11px; line-height: 1.5; }
+  .karte .antwort { font-size: 23px; font-weight: 700; color: #7cc389; margin-top: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+  .karte { position: relative; padding-top: 30px; }
+  #tonKnopf { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; }
+  #tonKnopf span { display: none; } #tonKnopf svg { width: 21px; height: 21px; }
+  /* In der Runde ist die Leiste weg, der Hauptknopf sitzt fest am Daumen. */
+  body.pt-runde .bottom-nav { display: none; }
+  #uebung { padding-bottom: 120px; } #check { padding-bottom: 150px; }
+  .unten, .noten.unten { position: fixed; z-index: 90; left: 50%; transform: translateX(-50%); width: min(480px, 100%); padding: 0 18px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); margin: 0; }
+  button.unten { width: min(444px, calc(100% - 36px)); padding: 16px; } button.unten:active { transform: translateX(-50%) scale(.985); }
+
+  body.pt-runde::after { content: ''; position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; height: calc(96px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, #0d1410 30%); pointer-events: none; }
+  .optionen { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+  .optionen.lang { grid-template-columns: 1fr; }
+  .option { min-height: 56px; border: 1.5px solid #2c4133; border-radius: 12px; background: #16221a; color: #ecefea; font: inherit; font-size: 17px; font-weight: 600; padding: 10px; cursor: pointer; }
+  .option:active { background: #1b2a20; }
+  .option.richtig { background: #5fa86b; border-color: #5fa86b; color: #0d1410; }
+  .option.daneben { background: #3a1d1a; border-color: #e2695f; color: #f3b1ab; }
+  .option:disabled:not(.richtig):not(.daneben) { opacity: .45; }
+  .eingabe { width: 100%; font: inherit; font-size: 18px; padding: 15px 16px; border-radius: 12px; border: 2px solid #2c4133; background: #16221a; color: #ecefea; margin-top: 14px; text-align: center; }
+  .eingabe:focus { outline: none; border-color: #5fa86b; }
+  .urteil { border-radius: 12px; padding: 13px 15px; margin-top: 12px; background: #1b3322; font-size: 14px; line-height: 1.55; color: #d5dcd6; }
+  .urteil b { display: block; font-size: 16px; color: #7cc389; }
+  .urteil.falsch { background: #331d1a; } .urteil.falsch b { color: #f08c83; }
+  .urteil.fast { background: #2e2513; } .urteil.fast b { color: #e5b85f; }
+  .notiz { background: #1a251e; border-radius: 12px; padding: 12px 15px; font-size: 14px; line-height: 1.6; color: #b9c4bc; margin-top: 10px; }
+  .beispiel { background: #16221a; border-radius: 12px; padding: 12px 15px; margin-top: 10px; font-size: 15px; line-height: 1.5; cursor: pointer; }
+  .beispiel b { color: #7cc389; font-weight: 700; }
   .beispiel small { display: block; color: #9da89f; font-size: 13px; margin-top: 2px; }
-  .leise { display: block; width: 100%; background: none; border: 0; font: inherit; font-size: 12.5px; color: #8c988f; padding: 14px; margin-top: 6px; cursor: pointer; text-decoration: underline; }
-  .eingabe { color: #ecefea; }
-  #tonKnopf { margin-top: 10px; }
-  .lead { font-size: 14px; color: #b4bfb7; line-height: 1.6; margin-bottom: 14px; }
-  .wortliste { margin-top: 20px; border-top: 1px solid #26382b; }
-  .wort { display: flex; gap: 10px; align-items: baseline; width: 100%; background: none; border: 0; border-bottom: 1px solid #1c2b21; padding: 11px 2px; font: inherit; color: #ecefea; text-align: left; cursor: pointer; }
-  .wort i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #33483a; transform: translateY(-1px); }
-  .wort i.g { background: #5fa86b; } .wort i.m { background: #d9a648; } .wort i.r { background: #e2695f; }
-  .wort b { font-size: 14.5px; font-weight: 600; } .wort span { font-size: 13px; color: #9da89f; margin-left: auto; text-align: right; }
+  .noten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .note { border: 0; border-radius: 12px; padding: 14px 6px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; color: #0d1410; line-height: 1.25; }
+  .note small { display: block; font-size: 11.5px; font-weight: 500; opacity: .75; margin-top: 2px; }
+  .note.n0 { background: #e2695f; } .note.n1 { background: #d9a648; } .note.n2 { background: #5fa86b; }
+  .zeigen { margin-top: 14px; }
+  .leise { display: inline-block; background: none; border: 0; font: inherit; font-size: 13.5px; color: #9da89f; padding: 12px 8px; cursor: pointer; }
+  .fuss { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 14px; margin-top: 8px; }
+
+  .schluss { text-align: center; padding: 14px 0; }
+  .schluss .gross { font-size: 46px; font-weight: 800; letter-spacing: -1px; }
+  .schluss h2 { font-size: 20px; font-weight: 800; margin: 6px 0; }
+  .schluss p { font-size: 14px; color: #b4bfb7; line-height: 1.6; margin-bottom: 18px; }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222g">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222h">
 <script>
   /* Die Aufgabendatei braucht keines der Skripte, also wird sie sofort
      angefordert statt erst nach ihnen. Gemessen auf der echten Seite sparte
      das rund 450 Millisekunden beim kalten Start.
      KEIN link rel=preload: das lädt die Datei in Chrome zweimal. */
-  window.__ptDaten = fetch('daten/trainer.json?v=20261222g').then(function (r) {
+  window.__ptDaten = fetch('daten/trainer.json?v=20261222h').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   });
@@ -155,70 +171,72 @@
 <div class="app">
 
   <div class="kopf">
-    <a class="zurueck" href="lernen.html" id="zurueck" aria-label="Zurück">&#8249;</a>
-    <h1 id="titel">Vokabeln üben</h1>
+    <button class="zurueck versteckt" id="zurueck" aria-label="Zurück">&#8249;</button>
+    <h1 id="titel">Vokabeln</h1>
     <span class="zaehler versteckt" id="zaehler"></span>
   </div>
   <div class="balken versteckt" id="balken"><i style="width:0%"></i></div>
 
-  <!-- ============ Start ============ -->
-  <section class="start" id="start">
-    <h2 id="startTitel">Los geht's</h2>
-    <p class="lead" id="startText">Einen Moment, die Aufgaben werden geladen.</p>
+  <div class="hinweis versteckt" id="startHinweis" style="margin:0 0 14px"></div>
 
-    <button class="knopf haupt gross" id="losKnopf">Heute üben</button>
-    <button class="knopf neben versteckt" id="checkKnopf" style="margin:0 0 14px">Einstufen: Was kannst du schon?</button>
-    <div class="kacheln" id="kacheln"></div>
-
-    <h3 class="zwischen">Deine Themen</h3>
-    <div class="themen" id="themen"></div>
-
-    <h3 class="zwischen">Gezielt üben</h3>
-    <div class="arten" id="artWahl">
-      <button type="button" class="art" data-art="formen">
-        <b>Verbformen</b><span></span><small>Konjugation. Du tippst die Form selbst.</small>
-      </button>
-      <button type="button" class="art" data-art="grammatik">
-        <b>Grammatik</b><span></span><small>Regeln und Lückensätze zu deinen Dauerfehlern.</small>
-      </button>
-      <button type="button" class="art" data-art="alle">
-        <b>Alles gemischt</b><span></span><small>Quer durch den ganzen Bestand.</small>
-      </button>
+  <!-- ============ Vokabeln ============ -->
+  <section class="versteckt" id="start">
+    <div class="held">
+      <h2 id="startTitel">Einen Moment</h2>
+      <p id="startText">Deine Wörter werden geladen.</p>
+      <div class="stand versteckt" id="kacheln"></div>
+      <button class="knopf haupt" id="losKnopf">Wörter üben</button>
     </div>
-
+    <button class="zeile versteckt" id="checkKnopf"><span class="mitte"><b>Einstufen: Was kannst du schon?</b><small>Dauert eine Minute. Danach fragt dich die App nicht mehr nach Wörtern, die du längst kennst.</small></span></button>
+    <h3 class="zwischen">Von dir</h3>
+    <div id="eigene"></div>
+    <h3 class="zwischen">Themen</h3>
+    <div class="themen" id="themen"></div>
     <details class="feinwahl">
       <summary>Einstellungen</summary>
       <label class="schalter"><input type="checkbox" id="optTippen"> Kurze Antworten tippen statt nur denken</label>
       <label class="schalter"><input type="checkbox" id="optHoeren"> Bekannte Wörter erst hören, dann lesen</label>
-      <button type="button" class="leise" id="checkNochmal" style="text-align:left;padding:10px 2px">Einstufung noch einmal machen</button>
-      <label class="schalter">Karten je Runde
-        <select id="zielWahl">
-          <option value="10">10</option>
-          <option value="20" selected>20</option>
-          <option value="40">40</option>
-        </select>
+      <label class="schalter">Aufgaben je Runde
+        <select id="zielWahl"><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option></select>
       </label>
+      <p class="lead" style="font-size:12.5px;margin:0 2px 8px">Am Anfang können es weniger sein. Die App gibt dir nur so viel Neues, wie du dir merken kannst.</p>
+      <button type="button" class="leise" id="checkNochmal">Einstufung noch einmal machen</button>
     </details>
-
-    <div class="hinweis versteckt" id="startHinweis"></div>
   </section>
 
-  <!-- ============ Ein Thema ============ -->
+  <!-- ============ Thema oder Päckchen ============ -->
   <section class="versteckt" id="themaSeite">
     <p class="lead" id="themaText"></p>
     <button class="knopf haupt" id="themaLos">Üben</button>
-    <button class="knopf neben" id="themaCheck">Was davon kenne ich schon?</button>
-    <button class="knopf neben" id="themaNeu">Nur neue Wörter</button>
-    <div class="themen" id="stundenListe" style="margin-top:16px"></div>
-    <div class="wortliste" id="wortliste"></div>
+    <button class="knopf neben versteckt" id="themaCheck">Was davon kenne ich schon?</button>
+    <div id="pakete" style="margin-top:18px"></div>
+  </section>
+
+  <!-- ============ Grammatik ============ -->
+  <section class="versteckt" id="gram">
+    <div class="held">
+      <h2 id="gramTitel"></h2>
+      <p id="gramText"></p>
+      <button class="knopf haupt" id="gramLos">Üben</button>
+    </div>
+    <h3 class="zwischen">Alle Themen, Wichtigstes zuerst</h3>
+    <div id="gramListe"></div>
+    <h3 class="zwischen">Nachschlagen</h3>
+    <a class="zeile" href="grammatik-bibliothek.html"><span class="mitte"><b>Grammatik-Bibliothek</b><small>29 Themen ausführlich erklärt</small></span></a>
+    <a class="zeile" href="lernen.html"><span class="mitte"><b>Alle Lektionen und Tests</b><small>Lektionen, Vertiefungen, Einstufungstest, Druckblätter</small></span></a>
+  </section>
+  <section class="versteckt" id="gramSeite">
+    <p class="lead" id="blockText"></p>
+    <button class="knopf haupt" id="blockLos">Üben</button>
+    <div class="regel" id="blockRegel" style="margin-top:20px"></div>
   </section>
 
   <!-- ============ Einstufung ============ -->
   <section class="versteckt" id="check">
     <p class="lead" id="checkText"></p>
     <div class="chips" id="chips"></div>
-    <button class="knopf haupt" id="checkWeiter">Den Rest kenne ich</button>
-    <button class="tippfehler" id="checkEnde" style="margin-top:12px">Reicht, weiter zum Üben</button>
+    <button class="knopf haupt unten" id="checkWeiter">Den Rest kenne ich</button>
+    <div class="fuss"><button class="leise" id="checkEnde">Einstufung beenden</button></div>
   </section>
 
   <!-- ============ Übung ============ -->
@@ -229,26 +247,26 @@
       <div class="hilf versteckt" id="hilf"></div>
       <div class="antwort versteckt" id="antwort"></div>
     </div>
-
-    <input class="eingabe versteckt" id="eingabe" type="text" autocomplete="off" autocorrect="off"
-           autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Form eintippen">
-
-    <div class="notiz versteckt" id="notiz"></div>
-    <div class="beispiel versteckt" id="beispiel"></div>
-
-    <button class="knopf haupt zeigen" id="zeigenKnopf">Antwort zeigen</button>
-    <button class="tippfehler versteckt" id="bekanntKnopf">Kenne ich schon</button>
-    <button class="tippfehler versteckt" id="tippfehlerKnopf">Das war nur ein Tippfehler</button>
-
-    <div class="noten versteckt" id="noten">
+    <div class="optionen versteckt" id="optionen"></div>
+    <div class="fuss versteckt" id="weissNicht" style="margin-top:4px"><button class="leise" type="button">Weiß ich nicht</button></div>
+    <input class="eingabe versteckt" id="eingabe" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="done">
+    <div class="urteil versteckt" id="urteil"><b></b><span></span></div>
+    <button class="knopf haupt unten versteckt" id="weiterGeht">Weiter</button>
+    <div class="noten unten versteckt" id="noten">
       <button class="note n0" data-note="0">Nicht gut<small>bald wieder</small></button>
       <button class="note n1" data-note="1">Geht so<small>in ein paar Tagen</small></button>
       <button class="note n2" data-note="2">Sitzt<small>länger Ruhe</small></button>
     </div>
-
-    <p class="tipp" id="tipp"></p>
-    <button class="tippfehler" id="genugKnopf" style="margin-top:16px">Genug für heute</button>
-    <button class="leise versteckt" id="quatschKnopf">Diese Karte passt nicht, weg damit</button>
+    <div class="beispiel versteckt" id="beispiel"></div>
+    <div class="notiz versteckt" id="notiz"></div>
+    <button class="knopf haupt zeigen unten" id="zeigenKnopf">Antwort zeigen</button>
+    <div class="fuss">
+      <button class="leise versteckt" id="bekanntKnopf">Kenne ich schon</button>
+      <button class="leise versteckt" id="regelKnopf">Regel ansehen</button>
+      <button class="leise versteckt" id="tippfehlerKnopf">War nur ein Tippfehler</button>
+      <button class="leise versteckt" id="andersKnopf">Anders bewerten</button>
+      <button class="leise versteckt" id="quatschKnopf">Karte weglassen</button>
+    </div>
   </section>
 
   <!-- ============ Schluss ============ -->
@@ -256,18 +274,18 @@
     <div class="gross" id="schlussZahl">0</div>
     <h2 id="schlussTitel">Fertig</h2>
     <p id="schlussText"></p>
-    <button class="knopf haupt" id="weiterKnopf">Weiter</button>
-    <a class="knopf neben" href="lernen.html">Für heute reicht's</a>
+    <button class="knopf haupt" id="weiterKnopf">Noch eine Runde</button>
+    <button class="knopf neben" id="fertigKnopf">Fertig</button>
   </section>
-
 </div>
+<div class="blatt versteckt" id="blatt" role="dialog" aria-modal="true"><div><h2 id="blattTitel"></h2><div class="regel" id="blattRegel"></div><button class="knopf haupt" id="blattZu" style="margin-top:16px">Weiter üben</button></div></div>
 
-<script src="js/progress.js?v=20261222g"></script>
-<script src="js/vorlesen.js?v=20261222g"></script>
-<script src="js/srs.js?v=20261222g"></script>
-<script src="js/leistungstest.js?v=20261222g"></script>
-<script src="js/vokabel-sync.js?v=20261222g"></script>
-<script src="js/vokabeltrainer.js?v=20261222g"></script>
-<script src="js/app-shell.js?v=20261222g"></script>
+<script src="js/progress.js?v=20261222h"></script>
+<script src="js/vorlesen.js?v=20261222h"></script>
+<script src="js/grammatik-regeln.js?v=20261222h"></script>
+<script src="js/srs.js?v=20261222h"></script>
+<script src="js/vokabel-sync.js?v=20261222h"></script>
+<script src="js/vokabeltrainer.js?v=20261222h"></script>
+<script src="js/app-shell.js?v=20261222h"></script>
 </body>
 </html>

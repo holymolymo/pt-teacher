@@ -23,6 +23,7 @@
 /* ---------- Mobile-Basics ---------- */
 html { -webkit-text-size-adjust: 100%; }
 body {
+  padding-top: var(--safe-top);      /* installiert liegt die Seite sonst unter der Uhr */
   padding-bottom: calc(var(--pt-nav-h) + var(--safe-bottom));
   overscroll-behavior-y: none;
 }
@@ -134,7 +135,7 @@ body.pt-has-endflow .results .reset-btn { display: none !important; }
   transition: transform 0.1s, background 0.12s;
 }
 .pt-btn:active { transform: scale(0.985); }
-.pt-btn-primary { background: var(--pt-accent); color: #ecefea; box-shadow: 0 6px 16px rgba(95, 168, 107, 0.28); }
+.pt-btn-primary { background: var(--pt-accent); color: #0d1410; box-shadow: 0 6px 16px rgba(95, 168, 107, 0.28); }
 .pt-btn-primary:active { background: var(--pt-accent-dark); }
 .pt-btn-sub { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; opacity: 0.8; }
 .pt-btn-secondary { background: #16221a; color: var(--pt-ink); border: 1.5px solid #26382b; }
@@ -193,7 +194,7 @@ body.pt-has-endflow .results .reset-btn { display: none !important; }
   padding: 9px 14px; font: inherit; font-size: 13.5px; color: #b4bfb7; cursor: pointer;
 }
 .pt-ton:disabled { opacity: .45; cursor: default; }
-.pt-ton.laeuft { background: #eef6ee; border-color: #c8e0c9; color: #5fa86b; }
+.pt-ton.laeuft { background: #15291a; border-color: #5fa86b; color: #7cc389; }
 .pt-ton svg { width: 17px; height: 17px; flex: none; }
 
 /* ---------------------------------------------------------------------------
@@ -209,3 +210,11 @@ body.pt-has-endflow .results .reset-btn { display: none !important; }
    nicht lesbar ist. Gilt für alle Seiten. */
 a:not([class]) { color: var(--pt-accent); }
 a:not([class]):visited { color: var(--pt-accent); }
+
+/* Reste aus der hellen Fassung: Kästen, Trennlinien und gewählte Antworten der älteren Lektionen */
+.why-box, .why-box p, .must-read, .must-read p { color: #e3d3ae; }
+.choice-btn { color: var(--pt-ink); }
+.choice-btn.selected { background: #23402a; color: var(--pt-ink); }
+.topic-row, .hist, .row { border-color: #20302a !important; }
+.section-title { border-color: var(--pt-line) !important; }
+.progress-bar, .progress-track { background: var(--pt-line) !important; }

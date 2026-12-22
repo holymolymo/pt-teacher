@@ -128,7 +128,13 @@
   }
 
   /** Muss aus einem echten Tippen heraus aufgerufen werden, sonst bleibt iOS stumm. */
-  function freischalten() { geste = true; }
+  /** Aus einer echten Berührung heraus rufen. iOS lässt Ton erst zu, wenn einmal etwas gesprochen wurde. */
+  function freischalten() {
+    if (geste) return;
+    geste = true;
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  }
+  document.addEventListener('click', freischalten, { once: true, capture: true });
 
   var LAUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
              '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
@@ -171,7 +177,7 @@
   window.PTVorlesen = {
     sprich: sprich, stopp: stopp, knopf: knopf, optionen: optionen,
     freischalten: freischalten,
-    status: function () { return { bereit: bereit, stimme: stimme ? stimme.name : null, laeuft: laeuft }; }
+    status: function () { return { bereit: bereit, geste: geste, stimme: stimme ? stimme.name : null, laeuft: laeuft }; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

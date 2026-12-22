@@ -171,22 +171,23 @@
   const page = (location.pathname.split('/').pop() || 'index.html').split('?')[0];
   const ICONS = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9.5"/></svg>',
-    learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+    learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.500h5.500A2.500 2.500 0 0 1 12 7v13a2 2 0 0 0-2-2H4z"/><path d="M20 4.500h-5.500A2.500 2.500 0 0 0 12 7v13a2 2 0 0 1 2-2h6z"/></svg>',
     vocab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2.5"/><path d="M7 4h11.5A2.5 2.5 0 0 1 21 6.5V16"/><path d="M7 12h6M7 15.5h4"/></svg>',
     progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M2.5 20h19"/></svg>'
   };
   const NAV = [
-    { id: 'home',        icon: ICONS.home,     label: 'Home',        href: 'index.html' },
-    { id: 'learn',       icon: ICONS.learn,    label: 'Lernen',      href: 'lernen.html' },
-    { id: 'vokabeln',    icon: ICONS.vocab,    label: 'Vokabeln',    href: 'vokabeltrainer.html' },
+    { id: 'home',        icon: ICONS.home,     label: 'Heute',       href: 'index.html' },
+    { id: 'vokabeln',    icon: ICONS.vocab,    label: 'Vokabeln',    href: 'vokabeltrainer.html#vokabeln' },
+    { id: 'grammatik',   icon: ICONS.learn,    label: 'Grammatik',   href: 'vokabeltrainer.html#grammatik' },
     { id: 'fortschritt', icon: ICONS.progress, label: 'Fortschritt', href: 'fortschritt.html' }
   ];
   function activeNavId() {
     if (page === 'index.html' || page === '') return 'home';
-    if (page === 'vokabeltrainer.html' || page === 'vokabeln.html') return 'vokabeln';
-    if (page === 'lernen.html' || byFile[page]) return 'learn';
+    if (page === 'vokabeltrainer.html') return /^#(grammatik|block|runde\/grammatik)/.test(location.hash) ? 'grammatik' : /^#(heute|einstufung|runde\/heute)/.test(location.hash) ? 'home' : 'vokabeln';
+    if (page === 'vokabeln.html') return 'vokabeln';
+    if (/^(lernen|grammatik-bibliothek|cheat-sheet|print-sheets)\.html$/.test(page) || byFile[page]) return 'grammatik';
     if (page === 'fortschritt.html') return 'fortschritt';
-    return null; // Grammatik, Cheat Sheet, Druck-Sheets: kein Tab aktiv
+    return null;
   }
   function buildNav() {
     if (document.querySelector('.bottom-nav')) return;
@@ -200,6 +201,14 @@
         '<span class="bnav-label">' + item.label + '</span></a>';
     }).join('');
     document.body.appendChild(nav);
+    const aktiv = function () {
+      const jetzt = activeNavId();
+      nav.querySelectorAll('.bnav-item').forEach(function (a, i) {
+        a.classList.toggle('active', NAV[i].id === jetzt);
+        if (NAV[i].id === jetzt) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+    };
+    window.addEventListener('hashchange', aktiv); window.addEventListener('ptnav', aktiv); window.addEventListener('popstate', aktiv);
   }
 
   // Tastatur offen → Nav weg (iOS lässt fixed Elemente sonst über der Tastatur springen)

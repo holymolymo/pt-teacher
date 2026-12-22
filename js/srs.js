@@ -22,7 +22,8 @@
    3. WAS ER GEFRAGT HAT, KOMMT ZUERST (Vorrang aus dem Fragen-Chat).
       Dazu lernt die App, wie weit sein Wortschatz reicht (Einstufung und jede erste
       Begegnung), und lässt weg, was er sehr wahrscheinlich schon kann.
-   4. Seine schwächste Fehlerart steckt in jeder gemischten Runde.
+   4. GRAMMATIK HAT BLÖCKE (Feld g). In der Tagesrunde kommt Neues nur aus EINEM
+      Schwerpunkt, bis der sitzt. Welcher das ist, sagt sein Einstufungstest.
    5. Alltagswörter werden sicherer gehalten als Randwörter.
 
    Unverändert wichtig:
@@ -43,12 +44,14 @@
   var RAUS_KEY  = 'pt_vokabel_raus';      // von ihm gemeldete Karten
   var W_KEY     = 'pt_fsrs_werte';
   var WISSEN_KEY = 'pt_vokabel_wissen';   // je Seltenheitsstufe [gesehen, davon schon gekannt]
+  var CHECK_KEY = 'pt_vokabel_check';     // Tag der letzten Einstufung
+  var OFFEN_KEY = 'pt_vokabel_offen';     // geprüfte Antwort, die noch nicht verbucht ist (App geschlossen vor „Weiter“)
   var WUNSCH_KEY = 'pt_vokabel_wunsch';   // in der Einstufung als unbekannt angetippt: kommt als Nächstes
 
   var IV_MAX = 365, ZIEL = 20, TAGESBEGINN = 4;
   var NEU_NORMAL = 15;
-  var AUFSTIEG = { pt_de: 7, de_pt: 10 };              // ab dieser Stabilität kommt die nächste Stufe
-  var TREPPE = { pt_de: 0, de_pt: 1, satz: 2 };
+  var AUFSTIEG = { pt_de: 7, de_pt: 10, wahl: 2 };              // ab dieser Stabilität kommt die nächste Stufe
+  var TREPPE = { pt_de: 0, de_pt: 1, satz: 2, wahl: 0, luecke: 1 };
   var BEHALTEN = { 2: 0.92, 1: 0.90, 0: 0.85 };        // Zielwert je Nutzen
 
   // ---------------------------------------------------------------- Kalender
@@ -72,13 +75,21 @@
 
   // ---------------------------------------------------------------- Speicher
 
+  // Nimmt das Handy nichts mehr an (Speicher voll, privates Fenster), geht die Runde im
+  // Arbeitsspeicher weiter, und die Antworten kommen trotzdem in die Datenbank.
+  var ram = {};
   function lies(key, ersatz) {
-    try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : ersatz; }
-    catch (e) { return ersatz; }
+    try {
+      if (Object.prototype.hasOwnProperty.call(ram, key)) return JSON.parse(ram[key]);
+      var r = localStorage.getItem(key), w = r ? JSON.parse(r) : ersatz;
+      // Beschädigter Eintrag: lieber neu anfangen als die Runde blockieren.
+      return w == null || (ersatz != null && (typeof w !== typeof ersatz || Array.isArray(w) !== Array.isArray(ersatz))) ? ersatz : w;
+    } catch (e) { return ersatz; }
   }
   function schreib(key, wert) {
-    try { localStorage.setItem(key, JSON.stringify(wert)); return true; }
+    try { localStorage.setItem(key, JSON.stringify(wert)); delete ram[key]; return true; }
     catch (e) {
+      ram[key] = JSON.stringify(wert);
       if (window.PTTrainerWarnung) window.PTTrainerWarnung('speicher', e);
       return false;
     }
@@ -196,7 +207,8 @@
   function fach(stand) {
     if (!stand || !stand.wdh) return 'neu';
     if (stand.note === 0) return 'nicht gut';
-    if (stand.iv >= 21 && stand.note !== 1 && stand.wdh > 1) return 'sitzt';
+    // „Kannte ich schon“ zählt mit, sonst stünde die Zahl nach der Einstufung wochenlang still.
+    if (stand.note !== 1 && (stand.wdh > 1 ? stand.iv >= 21 : stand.S >= 30)) return 'sitzt';
     return 'geht so';
   }
   function kartenfach(a, staende) {
@@ -221,12 +233,12 @@
   /** So viele neue Aufgaben verträgt er gerade, gemessen an den letzten 60 Wiederholungen. */
   function neuGrenze() {
     var q = lies(QUOTE_KEY, []);
-    if (q.length < 20) return { n: NEU_NORMAL, quote: null, platz: 0.25 };
+    if (q.length < 20) return { n: NEU_NORMAL, quote: null, platz: 0.3 };
     var r = q.reduce(function (s, x) { return s + x; }, 0) / q.length;
     // platz: so viel einer Runde bleibt für Neues frei, auch wenn viel Altes fällig ist.
     // Sonst käme nach ein paar Wochen gar kein neues Wort mehr dazu.
     return { n: r < 0.75 ? 5 : r < 0.84 ? 10 : r > 0.93 ? 20 : NEU_NORMAL, quote: r,
-             platz: r < 0.75 ? 0.05 : r < 0.84 ? 0.1 : r > 0.93 ? 0.35 : 0.25 };
+             platz: r < 0.75 ? 0.15 : r < 0.84 ? 0.25 : r > 0.93 ? 0.4 : 0.3 };
   }
 
   /** Fehlerquote je Fehlerart, mit Vorsicht bei wenigen Daten. */
@@ -273,11 +285,46 @@
     stundenRang = {}; Object.keys(t).sort().reverse().forEach(function (k, i) { stundenRang[k] = i; });
   }
 
+  // ---- Grammatikblöcke
+  // Wie weit ein Block ist: 20 Aufgaben, die er selbst geschrieben hat und die gut zehn Tage
+  // halten, sind 100 Prozent. Nur angetippt zählt höchstens ein Drittel, wiedererkennen ist kein Können.
+  // Kommt ganz aus dem Lernstand und stimmt deshalb auf jedem Gerät.
+  function bloecke(aufgaben, staende) {
+    var m = {}; staende = staende || alleStaende();
+    aufgaben.forEach(function (a) {
+      if (!a.g) return;
+      var b = m[a.g] || (m[a.g] = { gesamt: 0, gesehen: 0, gut: 0, punkte: 0 });
+      b.gesamt++;
+      var t = stufe(a, staende);
+      if (t.neu) return;
+      b.gesehen++;
+      var getippt = t.stand ? t.richtung !== 'wahl' : false;      // ohne eigenen Stand ist die Stufe erst an der Reihe
+      if (t.basis.note !== 0) { b.gut++; b.punkte += getippt ? Math.min(1, (t.basis.S + 4) / 10) : Math.min(0.35, t.basis.S / 10); }
+    });
+    for (var g in m) m[g].anteil = Math.min(1, m[g].punkte / Math.min(20, m[g].gesamt));
+    return m;
+  }
+  // Ausgangslage je Block in Prozent richtig. Der Einstufungstest überschreibt sie.
+  var LAGE = { 'perf-unreg': 20, 'perf-reg': 25, 'pronomen': 30, 'kontra': 40, 'artikel': 42, 'porpara': 52, 'pres-unreg': 38,
+               'zeit': 55, 'verbprap': 58, 'imperfeito': 46, 'hoeflich': 44, 'serestar': 85 };
+  var lage = {};
+  function setzeLage(l) { lage = l || {}; }
+  function lageVon(g) { return lage[g] != null ? lage[g] : LAGE[g]; }
+  /** Die Blöcke in der Reihenfolge, in der sie ihm am meisten bringen. */
+  function folge() {
+    return Object.keys(LAGE).sort(function (x, y) { return lageVon(x) - lageVon(y) || LAGE[x] - LAGE[y]; });
+  }
+  function fokus(aufgaben, b) {
+    b = b || bloecke(aufgaben); var f = folge().filter(function (g) { return b[g]; });
+    return f.filter(function (g) { return b[g].anteil < 0.6; })[0] || f.sort(function (x, y) { return b[x].anteil - b[y].anteil; })[0] || null;
+  }
+
   function neuWert(a, tag) {
+    if (a.g) return 1 - (a.gi || 0) / 1000;      // im Block zählt die Reihenfolge: erst Sätze, dann einzelne Formen
     var nutzen = a.nutzen != null ? a.nutzen : 1, frisch = 0;
     if (a.klasse) frisch = 1 / (1 + (stundenRang[a.klasse] || 0) / 4);
     if (a.quelle === 'frage') frisch = 1;
-    var gram = a.art === 'formen' || a.art === 'grammatik';
+    var gram = a.art === 'grammatik';
     return 0.45 * nutzen / 2 + 0.25 * (a.F || 0) + 0.25 * frisch + (gram ? 0.15 * schwaeche(a) : 0) -
            (gram ? 0 : Math.max(0, kenntWohl(a) - 0.4)) +
            // Frisch gefragt: gehört in die nächste Runde, solange die Situation noch im Kopf ist.
@@ -291,9 +338,9 @@
    * die nützlichsten zuerst, damit er einen Bereich zügig durchgehen kann.
    */
   function einstufung(aufgaben, opt) {
-    var staende = alleStaende(), raus = lies(RAUS_KEY, {}), wunsch = lies(WUNSCH_KEY, {}), eng = opt && (opt.thema || opt.klasse || opt.art);
+    var staende = alleStaende(), raus = lies(RAUS_KEY, {}), wunsch = lies(WUNSCH_KEY, {}), eng = opt && (opt.thema || opt.klasse || opt.ids || opt.art);
     var l = aufgaben.filter(function (a) {
-      return (a.richtungen || [])[0] === 'pt_de' && a.art !== 'grammatik' && !raus[a.id] && !wunsch[a.id] && passt(a, opt || {}) &&
+      return (a.richtungen || [])[0] === 'pt_de' && a.art !== 'grammatik' && !raus[a.id] && !wunsch[a.id] && passt(a, opt || {}) && !a.g &&
              stufe(a, staende).neu && (eng || (a.art !== 'saetze' && a.nutzen !== 0));
     });
     if (eng) {
@@ -315,18 +362,32 @@
   function eingestuft(liste, unbekannt) {
     var wunsch = lies(WUNSCH_KEY, {});
     liste.forEach(function (a) {
-      if (unbekannt[a.id]) { wunsch[a.id] = heute(); merkeWissen(a, false); }
-      else antwort(a, 'pt_de', 2, { bekannt: true });
+      if (!unbekannt[a.id]) return antwort(a, 'pt_de', 2, { bekannt: true, einstufung: true });
+      wunsch[a.id] = heute(); merkeWissen(a, false);
+      if (window.PTVokabelSync) PTVokabelSync.merke({ aufgabe_id: a.id, pt: a.pt, de: a.de, paket: a.paket, richtung: 'wunsch', note: null });
     });
-    schreib(WUNSCH_KEY, wunsch);
+    // antwort() hat die Liste zwischendurch selbst geändert, deshalb zusammenführen.
+    var jetzt = lies(WUNSCH_KEY, {}); for (var k in wunsch) if (unbekannt[k]) jetzt[k] = wunsch[k];
+    schreib(WUNSCH_KEY, jetzt);
+  }
+  /** Einstufung abgeschlossen. Gilt auf jedem Gerät. */
+  function geprueft(setzen) {
+    if (setzen) {
+      schreib(CHECK_KEY, heute());
+      if (window.PTVokabelSync) PTVokabelSync.merke({ aufgabe_id: 'einstufung', richtung: 'check', note: null });
+    }
+    try { return localStorage.getItem(CHECK_KEY); } catch (e) { return null; }
   }
 
   function passt(a, opt) {
     if (opt.paket && opt.paket !== 'alle' && a.paket !== opt.paket) return false;
     if (opt.thema && a.thema !== opt.thema) return false;
     if (opt.klasse && a.klasse !== opt.klasse) return false;
+    if (opt.g && a.g !== opt.g) return false;
+    if (opt.ids && opt.ids.indexOf(a.id) < 0) return false;
     var art = opt.art;
-    if (!art || art === 'alle' || art === 'heute' || art === 'thema' || art === 'stunde') return true;
+    if (art === 'woerter') return (a.richtungen || [])[0] === 'pt_de';
+    if (!art || art === 'alle' || art === 'heute' || art === 'thema' || art === 'stunde' || art === 'paket' || art === 'block') return true;
     if (art === 'stunden') return !!a.klasse;
     if (art === 'fragen') return a.quelle === 'frage';
     return a.art === art;
@@ -340,20 +401,23 @@
   function sitzung(aufgaben, opt) {
     opt = opt || {};
     var tag = opt.tag || heute(), ziel = opt.ziel || optionen().ziel || ZIEL;
-    var staende = alleStaende(), raus = lies(RAUS_KEY, {}), mix = opt.art === 'heute';
-    var faellig = [], neu = [];
+    var staende = alleStaende(), raus = lies(RAUS_KEY, {}), mix = opt.art === 'heute' || opt.art === 'woerter', eng = !!(opt.g || opt.ids);
+    var faellig = [], neu = [], spaeter = [];
     rangiere(aufgaben);
+    var schwerpunkt = opt.art === 'heute' ? fokus(aufgaben, bloecke(aufgaben, staende)) : null;
 
     aufgaben.forEach(function (a) {
       if (raus[a.id] || !passt(a, opt)) return;
       var t = stufe(a, staende);
-      // Tabellen zum Anschauen gehören in den Bereich Grammatik. In der Tagesmischung
-      // übt er Grammatik nur dort, wo er selbst etwas einsetzt oder tippt.
-      if (mix && t.neu && istGrammatik({ aufgabe: a }) && t.richtung !== 'luecke' && t.richtung !== 'tippen') return;
+      // Neue Grammatik kommt in der Tagesrunde nur aus dem Schwerpunkt, Regelkarten gar nicht.
+      if (mix && t.neu && istGrammatik({ aufgabe: a }) && (!a.g || a.g !== schwerpunkt)) return;
       var e = { aufgabe: a, richtung: t.richtung, stand: t.stand, vorherS: t.vorherS };
       if (t.neu) { e.wert = neuWert(a, tag); neu.push(e); return; }
       var v = hatVorrang(a.id, t.basis);
-      if (!v && t.faellig > tag) return;
+      if (!v && t.faellig > tag) {
+        if (eng) spaeter.push({ aufgabe: a, richtung: t.stand ? t.richtung : a.richtungen[TREPPE[t.richtung] - 1] || t.richtung, stand: t.basis, R: behalten(Math.max(0, tageZwischen(t.basis.zuletzt, tag)), t.basis.S) });
+        return;
+      }
       var R = behalten(Math.max(0, tageZwischen(t.basis.zuletzt, tag)), t.basis.S);
       var nutzen = a.nutzen != null ? a.nutzen : 1;
       e.R = R;
@@ -364,7 +428,7 @@
     var nachWert = function (x, y) { return y.wert - x.wert; };
     faellig.sort(nachWert);
     var grammatikMax = mix ? Math.max(2, Math.round(ziel / 4)) : Infinity, grammatik = 0;
-    function istGrammatik(e) { return e.aufgabe.art === 'formen' || e.aufgabe.art === 'grammatik'; }
+    function istGrammatik(e) { return !!e.aufgabe.g || e.aufgabe.art === 'formen' || e.aufgabe.art === 'grammatik'; }
     function nimm(liste, max) {
       var g = [];
       for (var i = 0; i < liste.length && g.length < max; i++) {
@@ -382,8 +446,13 @@
     // Neues füllt auf. Bei einem ausdrücklich gewählten Thema darf er mehr neue Wörter
     // sehen als im Tagesmix, er hat sie ja selbst verlangt.
     var platz = ziel - liste.length, grenze = offenNeu;
-    var darf = opt.nurNeu || (!mix && (opt.thema || opt.klasse)) ? platz : Math.max(0, Math.min(platz, grenze));
+    var darf = opt.nurNeu || eng || (!mix && (opt.thema || opt.klasse)) ? platz : Math.max(0, Math.min(platz, grenze));
     if (darf > 0) {
+      // Frisch Gefragtes zuerst, vor allem anderen Neuen.
+      neu.sort(nachWert);
+      if (mix) neu.filter(function (e) { return e.wert >= 1.5; }).slice(0, Math.min(darf, 5)).forEach(function (e) {
+        liste.push(e); darf--; neu.splice(neu.indexOf(e), 1);
+      });
       // Themen abwechseln: Jedes schon gewählte Thema macht das nächste Wort daraus etwas billiger.
       // Höchstens ein Viertel des Neuen sind ganze Sätze, der Rest Wörter und Wendungen.
       var saetzeMax = mix ? Math.ceil(darf / 4) : Infinity, saetze = 0;
@@ -391,11 +460,10 @@
       var stundenZiel = mix ? Math.round(darf / 3) : 0, ausStunden = 0;
       var drin = {}; liste.forEach(function (e) { drin[e.aufgabe.pt] = 1; });
       var jeThema = {}, kand = neu.sort(nachWert).slice(0, mix ? 900 : 400);
-      // Mindestens zwei Aufgaben je Tagesmischung üben seine schwächste Fehlerart.
-      if (mix && grammatik < 2) {
-        neu.filter(function (e) { return istGrammatik(e) && (e.aufgabe.fehler || []).length; })
-          .sort(function (x, y) { return schwaeche(y.aufgabe) - schwaeche(x.aufgabe) || y.wert - x.wert; })
-          .slice(0, Math.min(darf, 2 - grammatik)).forEach(function (e) {
+      // Neues aus dem Schwerpunkt gehört in jede Tagesrunde, aber höchstens ein Drittel des Neuen: Wörter sollen auch dazukommen.
+      if (opt.art === 'heute' && grammatik < grammatikMax) {
+        neu.filter(istGrammatik).sort(nachWert)
+          .slice(0, Math.min(Math.ceil(darf / 3), 3, grammatikMax - grammatik)).forEach(function (e) {
             liste.push(e); grammatik++; darf--; var k = kand.indexOf(e); if (k >= 0) kand.splice(k, 1);
           });
       }
@@ -403,9 +471,9 @@
         var best = -1, wert = -1;
         for (var i = 0; i < kand.length; i++) {
           var e = kand[i];
-          if (istGrammatik(e) && grammatik >= Math.min(grammatikMax, mix ? 3 : Infinity)) continue;
+          if (mix && istGrammatik(e)) continue;
           if (e.aufgabe.art === 'saetze' && saetze >= saetzeMax && e.wert < 2) continue;
-          if (drin[e.aufgabe.pt]) continue;          // „foi“ gibt es von ser und von ir
+          if (!eng && drin[e.aufgabe.pt]) continue;          // „foi“ gibt es von ser und von ir
           var x = e.wert - (mix ? 0.12 * (jeThema[e.aufgabe.thema || e.aufgabe.art] || 0) : 0) +
                   (e.aufgabe.klasse && ausStunden < stundenZiel ? 0.3 : 0);
           if (x > wert) { wert = x; best = i; }
@@ -420,6 +488,11 @@
         jeThema[th] = (jeThema[th] || 0) + 1;
         liste.push(g); darf--;
       }
+    }
+    // Päckchen und Grammatikblock sagen nie „nichts dran“: Dann kommt das dazu, was am ehesten wackelt.
+    if (eng && !opt.nurNeu && liste.length < Math.min(ziel, 8)) {
+      spaeter.sort(function (x, y) { return x.R - y.R; });
+      liste = liste.concat(spaeter.slice(0, Math.min(ziel, 12) - liste.length));
     }
     mische(liste);
     // Zum Ankommen zuerst etwas, das er wahrscheinlich weiß.
@@ -452,7 +525,7 @@
     roh[k] = packe(neuStand);
     schreib(STAND_KEY, roh);
 
-    zaehleTag(AKTIV_KEY, tag);
+    if (!extra.einstufung) zaehleTag(AKTIV_KEY, tag);
     if (erstes && richtung === 'pt_de' && !extra.vorherS) {
       merkeWissen(a, !!extra.bekannt || note === 2);
       var wu = lies(WUNSCH_KEY, {}); if (wu[a.id]) { delete wu[a.id]; schreib(WUNSCH_KEY, wu); }
@@ -483,6 +556,28 @@
     return neuStand;
   }
 
+  /**
+   * Schon geprüft, aber noch nicht „Weiter“ getippt: Die Antwort liegt so lange hier. Schließt er
+   * die App genau jetzt, wird sie beim nächsten Öffnen verbucht. Ohne Argument: nichts mehr offen.
+   */
+  function vormerken(o) {
+    if (!o) { try { localStorage.removeItem(OFFEN_KEY); } catch (e) {} return; }
+    var a = o.aufgabe, k = {};
+    ['id', 'pt', 'de', 'paket', 'nutzen', 'fehler', 'F', 'art'].forEach(function (f) { k[f] = a[f]; });
+    schreib(OFFEN_KEY, { a: k, richtung: o.richtung, note: o.note, extra: o.extra });
+  }
+  function nachholen() {
+    var o = lies(OFFEN_KEY, null); vormerken(null);
+    if (!(o && o.a && o.a.id && o.richtung && o.note != null)) return;
+    antwort(o.a, o.richtung, o.note, o.extra);
+    // Die offene Runde macht danach bei der nächsten Karte weiter und fragt diese nicht noch einmal.
+    var r = lies('pt_vokabel_runde', null), k = r && r.aufgaben && r.aufgaben[r.pos];
+    if (!k || k[0] !== o.a.id || k[1] !== o.richtung) return;
+    r.pos++; r.beantwortet = (r.beantwortet || 0) + 1;
+    if (!k[2] && r.bilanz) r.bilanz[o.note] = (r.bilanz[o.note] || 0) + 1;
+    schreib('pt_vokabel_runde', r);
+  }
+
   /** "Diese Karte ist Quatsch": sofort weg, und der Nachtlauf sieht sie sich an. */
   function melde(a) {
     var r = lies(RAUS_KEY, {}); r[a.id] = heute(); schreib(RAUS_KEY, r);
@@ -494,7 +589,7 @@
   function uebersicht(aufgaben) {
     var tag = heute(), staende = alleStaende(), raus = lies(RAUS_KEY, {});
     var z = { neu: 0, 'nicht gut': 0, 'geht so': 0, 'sitzt': 0, gesehen: 0, faellig: 0, gesamt: 0 };
-    var themen = {}, gruppen = {}, stunden = {};
+    var themen = {}, gruppen = {}, stunden = {}, w = { sitzt: 0, 'geht so': 0, 'nicht gut': 0, neu: 0 };
     function zu(m, k, f) {
       var t = m[k] || (m[k] = { gesamt: 0, gesehen: 0, sitzt: 0, hakt: 0 });
       t.gesamt++; if (f !== 'neu') t.gesehen++; if (f === 'sitzt') t.sitzt++; if (f === 'nicht gut') t.hakt++;
@@ -504,12 +599,12 @@
       var t = stufe(a, staende), f = t.neu ? 'neu' : fach(t.basis);
       z.gesamt++; z[f]++;
       if (!t.neu) { z.gesehen++; if (t.faellig <= tag) z.faellig++; }
-      if (a.thema) zu(themen, a.thema, f);
+      if ((a.richtungen || [])[0] === 'pt_de') { w[f]++; if (a.thema) zu(themen, a.thema, f); }
       zu(gruppen, a.art, f);
       if (a.klasse) { zu(gruppen, 'stunden', f); zu(stunden, a.klasse, f); }
       if (a.quelle === 'frage') zu(gruppen, 'fragen', f);
     });
-    return { zahlen: z, themen: themen, gruppen: gruppen, stunden: stunden, heuteNeu: lies(TAG_KEY, {})[tag] || 0,
+    return { woerter: w, zahlen: z, themen: themen, gruppen: gruppen, stunden: stunden, heuteNeu: lies(TAG_KEY, {})[tag] || 0,
              heute: lies(AKTIV_KEY, {})[tag] || 0, serie: serie(tag), tag: tag, neu: neuGrenze() };
   }
 
@@ -532,9 +627,12 @@
   /** Stand aus der Cloud übernehmen, wenn dort ein neuerer steht (zweites Gerät). */
   function uebernehme(zeilen) {
     var roh = lies(STAND_KEY, {}), raus = lies(RAUS_KEY, {}), geaendert = 0, weg = 0;
+    var wunsch = lies(WUNSCH_KEY, {}), offen = [], tage = {};
     for (var i = 0; i < zeilen.length; i++) {
       var z = zeilen[i];
       if (z.richtung === 'meldung') { if (!raus[z.aufgabe_id]) { raus[z.aufgabe_id] = heute(); weg++; } continue; }
+      if (z.richtung === 'wunsch') { offen.push(z); continue; }
+      if (z.richtung === 'check') { if (!geprueft()) { schreib(CHECK_KEY, heute(Date.parse(z.client_ts))); weg++; } continue; }
       if (!z.aufgabe_id || z.intervall == null || !z.faellig) continue;
       var k = schluessel(z.aufgabe_id, z.richtung || 'pt_de');
       var fern = ergaenze({ stufe: 0, ease: z.stabil ? 0 : (+z.faktor || 0), iv: z.intervall,
@@ -542,23 +640,39 @@
                    note: z.note != null ? z.note : null, S: +z.stabil || 0, D: +z.schwer || 0 });
       var hier = roh[k] ? entpacke(roh[k]) : null;
       if (hier) fern.patzer = hier.patzer;
-      if (!hier || fern.wdh > hier.wdh) { roh[k] = packe(fern); geaendert++; }
+      tage[fern.zuletzt] = (tage[fern.zuletzt] || 0) + 1;
+      // Der neuere Stand gewinnt, am selben Tag der mit mehr Antworten.
+      if (!hier || fern.zuletzt > hier.zuletzt || (fern.zuletzt === hier.zuletzt && fern.wdh > hier.wdh)) { roh[k] = packe(fern); geaendert++; }
     }
+    // In der Einstufung als unbekannt angetippt und seitdem auf keinem Gerät geübt.
+    offen.forEach(function (z) {
+      if (!roh[schluessel(z.aufgabe_id, 'pt_de')] && !wunsch[z.aufgabe_id]) { wunsch[z.aufgabe_id] = heute(Date.parse(z.client_ts)); weg++; }
+    });
+    if (offen.length) schreib(WUNSCH_KEY, wunsch);
+    // Übungstage, die auf dem anderen Gerät lagen.
+    var aktiv = lies(AKTIV_KEY, {}), mehr = false;
+    for (var t in tage) if (tage[t] > (aktiv[t] || 0)) { aktiv[t] = tage[t]; mehr = true; }
+    if (mehr) schreib(AKTIV_KEY, aktiv);
     if (geaendert) schreib(STAND_KEY, roh);
     if (weg) schreib(RAUS_KEY, raus);
     return geaendert + weg;
   }
 
   function zuruecksetzen() {
-    [STAND_KEY, TAG_KEY, AKTIV_KEY, QUOTE_KEY, FEHLER_KEY, WISSEN_KEY, WUNSCH_KEY].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    [CHECK_KEY, OFFEN_KEY, STAND_KEY, TAG_KEY, AKTIV_KEY, QUOTE_KEY, FEHLER_KEY, WISSEN_KEY, WUNSCH_KEY].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   }
 
   window.PTSrs = {
+    vormerken: vormerken, nachholen: nachholen, geprueft: geprueft,
     sitzung: sitzung, antwort: antwort, einstufung: einstufung, eingestuft: eingestuft, kenntWohl: kenntWohl, uebersicht: uebersicht, optionen: optionen, melde: melde,
     fach: fach, kartenfach: kartenfach, stufe: stufe, hartnaeckig: hartnaeckig, vorrang: setzeVorrang, profil: profil,
     rechne: rechne, fsrs: fsrs, behalten: behalten, abstand: abstand,
+    bloecke: bloecke, fokus: fokus, folge: folge, lage: setzeLage, lageVon: lageVon, tage: function () { return lies(AKTIV_KEY, {}); },
     heute: heute, plusTage: plusTage, tageZwischen: tageZwischen,
     staende: alleStaende, uebernehme: uebernehme, zuruecksetzen: zuruecksetzen,
     KONSTANTEN: { ZIEL: ZIEL, NEU_NORMAL: NEU_NORMAL, AUFSTIEG: AUFSTIEG, TREPPE: TREPPE, W: W_START }
   };
+
+  // Lag noch eine geprüfte Antwort bereit? Erst verbuchen, wenn alle Skripte da sind.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nachholen); else nachholen();
 })();

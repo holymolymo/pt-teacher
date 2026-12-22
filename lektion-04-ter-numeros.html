@@ -78,12 +78,12 @@
   .dashboard-link:hover { color: #5fa86b; }
   @media (max-width: 600px) { .page { padding: 24px 16px 60px; } .header h1 { font-size: 26px; } .answer-input { width: 160px; } }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222g">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222h">
 </head>
 <body>
 <div class="page">
 
-  <a href="index.html" class="back-link">&larr; Zur&uuml;ck zum Dashboard</a>
+  <a href="lernen.html" class="back-link">&larr; Alle Lektionen</a>
 
   <div class="header">
     <div class="lesson-tag">Lektion 4</div>
@@ -301,7 +301,7 @@
   <div class="btn-group">
     <a class="next-lesson-btn" id="nextBtn" href="lektion-05-ar-verben.html">Lektion 5: -ar Verben &rarr;</a>
     <button class="reset-btn" id="resetBtn" onclick="resetAll()">Nochmal versuchen</button>
-    <a class="dashboard-link" id="dashLink" href="index.html">&larr; Zur&uuml;ck zum Dashboard</a>
+    <a class="dashboard-link" id="dashLink" href="lernen.html">&larr; Alle Lektionen</a>
   </div>
 
 </div>
@@ -360,7 +360,7 @@ document.querySelectorAll('.answer-input,.translation-input').forEach((input,i,a
   input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i<arr.length-1)arr[i+1].focus();else checkAnswers();}});
 });
 </script>
-<script src="js/progress.js?v=20261222g"></script>
-<script src="js/app-shell.js?v=20261222g"></script>
+<script src="js/progress.js?v=20261222h"></script>
+<script src="js/app-shell.js?v=20261222h"></script>
 </body>
 </html>

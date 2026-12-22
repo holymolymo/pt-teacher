@@ -47,6 +47,10 @@
 
   function lies(k, e) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : e; } catch (x) { return e; } }
   function schreib(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (x) { return false; } }
+  // Warteschlange. Nimmt das Handy nichts mehr an, liegt sie im Arbeitsspeicher und wird von dort gesendet.
+  var ramQ = null;
+  function liesQ() { var q = ramQ || lies(Q_KEY, []); return Array.isArray(q) ? q : []; }
+  function schreibQ(q) { ramQ = schreib(Q_KEY, q) ? null : q; }
   function meta(patch) {
     var m = lies(META_KEY, {});
     if (patch) { for (var k in patch) m[k] = patch[k]; schreib(META_KEY, m); }
@@ -68,7 +72,7 @@
 
   /** Eine Antwort in die Warteschlange legen. Wird von srs.js bei JEDER Antwort gerufen. */
   function merke(zeile) {
-    var q = lies(Q_KEY, []);
+    var q = liesQ();
     zeile.client_id = kennung();
     zeile.client_ts = new Date().toISOString();
     zeile.device = geraet();
@@ -76,7 +80,7 @@
     // Läuft die Warteschlange über, fallen die ÄLTESTEN Einträge heraus. Der
     // Lernstand selbst steht in localStorage und bleibt davon unberührt.
     if (q.length > Q_MAX) q = q.slice(q.length - Q_MAX);
-    schreib(Q_KEY, q);
+    schreibQ(q);
     planeSenden();
     return zeile.client_id;
   }
@@ -90,7 +94,7 @@
   /** Warteschlange abarbeiten. Fehler sind harmlos, es wird später erneut versucht. */
   async function sende() {
     if (laeuft || !sendbar()) return { gesendet: 0, offen: offen() };
-    var q = lies(Q_KEY, []);
+    var q = liesQ();
     if (!q.length) return { gesendet: 0, offen: 0 };
     laeuft = true;
     var gesendet = 0;
@@ -103,8 +107,10 @@
           body: JSON.stringify(teil)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        q = q.slice(teil.length);
-        schreib(Q_KEY, q);
+        // Frisch lesen: Während des Sendens kann er schon weitergeantwortet haben.
+        var weg = {}; teil.forEach(function (z) { weg[z.client_id] = 1; });
+        q = liesQ().filter(function (z) { return !weg[z.client_id]; });
+        schreibQ(q);
         gesendet += teil.length;
       }
       meta({ letzterVersand: new Date().toISOString(), fehler: null });
@@ -117,7 +123,7 @@
     return { gesendet: gesendet, offen: offen() };
   }
 
-  function offen() { return lies(Q_KEY, []).length; }
+  function offen() { return liesQ().length; }
 
   function melde() {
     try { window.dispatchEvent(new CustomEvent('ptvokabel:sync', { detail: status() })); } catch (e) {}
@@ -133,16 +139,20 @@
 
   /**
    * Stand aus der Cloud holen. Nur nötig auf einem zweiten Gerät oder nachdem
-   * lokal etwas verloren ging. Höchstens alle zwei Stunden.
+   * lokal etwas verloren ging. Höchstens alle zehn Minuten.
    */
   async function hole(erzwingen) {
     var m = meta();
-    if (!erzwingen && m.letzterAbruf && (Date.now() - new Date(m.letzterAbruf)) < 2 * 3600 * 1000) return null;
+    // Alle zehn Minuten reicht. Ohne eigenen Stand immer, und eine verstellte Uhr sperrt nichts aus.
+    var leer = window.PTSrs && !Object.keys(PTSrs.staende()).length;
+    if (!erzwingen && !leer && m.letzterAbruf && Math.abs(Date.now() - new Date(m.letzterAbruf)) < 10 * 60 * 1000) return null;
     if (!sendbar()) return null;
     try {
       var res = await fetch(SB.url + '/' + SB.sicht + '?limit=10000');
       if (!res.ok) throw new Error('HTTP ' + res.status);
       var zeilen = await res.json();
+      // Leeres Gerät: Was jetzt kommt, stammt aus der Datenbank und muss nicht zurück.
+      if (window.PTSrs && !Object.keys(PTSrs.staende()).length && !liesQ().length) meta({ standNachgereicht: 'nicht nötig' });
       var uebernommen = window.PTSrs ? window.PTSrs.uebernehme(zeilen) : 0;
       meta({ letzterAbruf: new Date().toISOString(), fehler: null });
       melde();
@@ -205,7 +215,7 @@
       erzeugt: new Date().toISOString(),
       geraet: geraet(),
       stand: window.PTSrs ? window.PTSrs.staende() : {},
-      warteschlange: lies(Q_KEY, [])
+      warteschlange: liesQ()
     };
     var blob = new Blob([JSON.stringify(daten, null, 1)], { type: 'application/json' });
     var a = document.createElement('a');
@@ -223,19 +233,15 @@
   window.addEventListener('online', function () { sende(); });
   // Beim Verlassen der Seite noch einmal versuchen, damit nichts liegen bleibt.
   window.addEventListener('pagehide', function () {
-    var q = lies(Q_KEY, []);
+    var q = liesQ();
     if (!q.length || !navigator.sendBeacon || !sendbar()) return;
     try {
       var url = SB.url + '/' + SB.tabelle;
-      // Obergrenze für sendBeacon liegt bei 64 kB. Deshalb nur zwanzig Zeilen
-      // und ohne die langen Textfelder; die kommen beim nächsten regulären
-      // Versand ohnehin mit, die Warteschlange bleibt ja stehen.
-      var schlank = q.slice(0, 20).map(function (z) {
-        return { client_id: z.client_id, client_ts: z.client_ts, device: z.device,
-                 aufgabe_id: z.aufgabe_id, paket: z.paket, richtung: z.richtung, note: z.note,
-                 richtig: z.richtig, ms: z.ms, wdh: z.wdh, intervall: z.intervall,
-                 stabil: z.stabil, schwer: z.schwer, faellig: z.faellig };
-      });
+      // Obergrenze für sendBeacon sind 64 kB, deshalb höchstens sechzig Zeilen und zuerst
+      // die neuesten. Die Zeilen gehen VOLLSTÄNDIG mit: Die Datenbank behält immer die
+      // erste Fassung, eine gekürzte bliebe für immer ohne Wort.
+      var schlank = q.slice(-60);
+      while (schlank.length > 1 && JSON.stringify(schlank).length > 55000) schlank = schlank.slice(-Math.floor(schlank.length / 2));
       // text/plain, weil der Browser sonst erst nachfragt und die Seite dann schon zu ist
       var blob = new Blob([JSON.stringify(schlank)], { type: 'text/plain' });
       navigator.sendBeacon(url, blob);   // best effort, die Warteschlange bleibt trotzdem stehen

@@ -100,8 +100,10 @@ ZELLEN = {
     'top':    None,                                    # alle zwanzig
     'unreg':  None,                                    # alle zwanzig
     'eu':     [('pres', 0), ('pres', 2), ('perf', 0)],
-    'muster': [('perf', 0), ('perf', 2), ('perf', 3), ('imp', 3)],
+    'muster': [('perf', 0), ('perf', 2)],
 }
+ZELLEN_ALLTAG = [('perf', 0), ('perf', 1), ('perf', 2), ('perf', 3), ('perf', 4), ('imp', 0), ('imp', 3)]
+ALLTAG = 40          # so viele regelmäßige Verben bekommen die größere Auswahl
 
 
 # ------------------------------------------------------------------ Häufigkeit
@@ -239,6 +241,43 @@ def satz_mit_luecke(pt, h):
     return pt[:m.start()] + '[' + m.group(0) + ']' + pt[m.end():]
 
 
+def reihe_als_notiz(a, verben):
+    """Die ganze Reihe zum Verb, damit nach einem Fehler steht, wo die Form hingehört."""
+    zeit = {'perf-unreg': 'perf', 'perf-reg': 'perf', 'pres-unreg': 'pres', 'imperfeito': 'imp', 'hoeflich': 'imp'}.get(a.get('g'))
+    inf = a.get('verb') or re.sub(r',.*', '', a.get('platzhalter', ''))
+    v = verben.get(inf, {})
+    if a.get('zeit') == 'cond' or a['pt'].lower() in [x.lower() for x in v.get('cond', [])]:
+        zeit = 'cond'
+    if not zeit or zeit not in v:
+        return ''
+    return inf + ': ' + ', '.join(f'{p} {f}' for p, f in zip(('eu', 'tu', 'ele', 'nós', 'eles'), v[zeit]))
+
+
+def feinschliff(aufgaben):
+    """Letzte Hand: kurze Notizen, Korrekturen je Kennung, eine Erklärung für jede Grammatikaufgabe.
+    Läuft ganz am Ende, damit Kennungen und Reihenfolge davon unberührt bleiben."""
+    _, verben, _ = alle_verben()
+    kurz = lade('_notizen_kurz.json')
+    fein = lade('_korrekturen.json')
+    for a in aufgaben:
+        a['notiz'] = kurz.get(a['notiz'], a['notiz'])
+        a.update(fein.get(a['id'], {}))
+        if a.get('g'):
+            r = reihe_als_notiz(a, verben)
+            if a['typ'] == 'form' and a['gruppe'] != 'reflexiv' or not a['notiz']:
+                a['notiz'] = r or a['notiz']
+            if a.get('satz') and a['satz'][-1] not in '.?!…':
+                a['satz'] += '.'
+                if a.get('wahl', {}).get('satz'):
+                    a['wahl']['satz'] += '.'
+    assert not [a['id'] for a in aufgaben if a.get('wahl') and not a['notiz']], 'Grammatikaufgabe ohne Erklärung'
+
+
+def lade(name):
+    p = os.path.join(HIER, name)
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+
+
 def ergaenze(aufgaben, h):
     for a in aufgaben:
         if not a['schluessel'].startswith('karte|'):
@@ -317,9 +356,11 @@ def baue_konjugation(h):
     V, VERBEN, REFLEXIVE = alle_verben()
 
     raus = []
+    muster = sorted((i for i, v in VERBEN.items() if v.get('gruppe', 'muster') == 'muster'), key=lambda i: -h.zipf(i))
+    alltag = set(muster[:ALLTAG])
     for inf, v in VERBEN.items():
         gruppe = v.get('gruppe', 'muster')
-        erlaubt = ZELLEN.get(gruppe, None)
+        erlaubt = ZELLEN_ALLTAG if inf in alltag else ZELLEN.get(gruppe, None)
         for zeit in ('pres', 'perf', 'imp', 'cond'):
             if zeit not in v:
                 continue
@@ -349,8 +390,7 @@ def baue_konjugation(h):
                 'typ': 'form', 'verb': inf, 'verb_de': v['de'], 'zeit': 'pres',
                 'zeit_de': 'Gegenwart', 'person': person, 'person_de': PERSON_DE[person],
                 'pt': form, 'de': f'{inf} · Gegenwart · {PERSON_DE[person]}',
-                'notiz': (v.get('hinweis', '') + ' Ohne Auslöserwort davor hängt das Pronomen hinten an. '
-                          f'Steht não, já, que oder ein Fragewort davor, rutscht es nach vorne: {vorne}.').strip(),
+                'notiz': f'Normal {form}. Nach não, já, que oder quando steht es vorne: {vorne}.',
                 'paket': 'konjugation', 'gruppe': 'reflexiv',
                 'F': h.punkte(z), 'zipf': round(z, 2), 'G': 1.0, 'A': 0.0,
                 'fehler': ['pronomen-hinten'], 'geschwister': v['nach'],
@@ -406,6 +446,16 @@ L_ENKLISE   = re.compile(r'\b(\w+)-(me|te|lhe|se|nos|lhes)\b')
 L_PROKLISE  = re.compile(r'\b(não|nunca|já|também|que|quando|porque|onde|quem|só|sempre)\s+(me|te|lhe|se|nos|lhes)\s+(\w+)', re.I)
 
 
+def artikel_notiz(pt, m):
+    """o meu irmão → „Vor meu gehört der Artikel. irmão ist männlich, also o meu irmão.“"""
+    art, mein = m.group(1).lower(), m.group(2).lower()
+    rest = re.match(r'\s+(\w+)', pt[m.end():])
+    ganz = f'{art} {mein}' + (f' {rest.group(1)}' if rest else '')
+    return f'Vor {mein} gehört hier der Artikel: {ganz}. ' + \
+           {'o': 'Männlich o meu, weiblich a minha.', 'a': 'Weiblich a minha, männlich o meu.',
+            'os': 'Mehrzahl: os meus, as minhas.', 'as': 'Mehrzahl: as minhas, os meus.'}[art]
+
+
 def baue_luecken(karten, h):
     """
     Erzeugt Grammatikübungen mit Eingabefeld aus den vorhandenen Sätzen.
@@ -417,7 +467,8 @@ def baue_luecken(karten, h):
 
     for k in karten:
         pt, de = k['pt'], k['de']
-        if len(pt.split()) < 3:
+        # Nur ganze Sätze. Bruchstücke wie „já te ligo“ oder „dar-se bem com“ sind keine Übung.
+        if len(pt.split()) < 3 or pt[0].islower() or de[:1].islower():
             continue
 
         # 1. Der Artikel vor dem Possessiv. Sein häufigster Fehler überhaupt,
@@ -429,9 +480,7 @@ def baue_luecken(karten, h):
                 'typ': 'luecke', 'thema': 'artikel-possessiv',
                 'satz': satz, 'pt': m.group(1), 'de': de,
                 'platzhalter': 'ein kleines Wort',
-                'notiz': 'In Portugal steht vor meu, minha, teu und seu immer der Artikel. '
-                         'Ohne ihn klingt der Satz brasilianisch. Das ist dein häufigster Fehler, '
-                         'er kam in zehn Klassen hintereinander vor.',
+                'notiz': artikel_notiz(pt, m),
                 'paket': 'grammatik', 'F': h.punkte(6.0), 'G': 1.0, 'A': 0.0,
                 'fehler': ['artikel-possessiv'], 'richtungen': ['luecke'],
             })
@@ -445,8 +494,9 @@ def baue_luecken(karten, h):
                 'typ': 'luecke', 'thema': 'pronomen-hinten',
                 'satz': satz, 'pt': m.group(2), 'de': de,
                 'platzhalter': 'me, te, lhe, se, nos',
-                'notiz': 'Steht kein Auslöserwort davor, hängt das Pronomen mit Bindestrich '
-                         'hinten am Verb. Vorangestellt wäre es brasilianisch.',
+                'notiz': ('Nur im eigenen Satzteil zieht ein Wort wie quando oder se nach vorne. Nach dem Komma fängt es neu an.'
+                          if re.match(r'(quando|se|assim que|enquanto|como|porque|já que)\b[^,]*,', pt, re.I) and pt.index(',') < m.start()
+                          else 'Kein Wort davor zieht das Pronomen nach vorne, also hängt es mit Bindestrich hinten am Verb.'),
                 'paket': 'grammatik', 'F': h.punkte(6.0), 'G': 1.0, 'A': 0.0,
                 'fehler': ['pronomen-hinten'], 'richtungen': ['luecke'],
             })
@@ -461,13 +511,129 @@ def baue_luecken(karten, h):
                 'typ': 'luecke', 'thema': 'pronomen-vorn',
                 'satz': satz, 'pt': m.group(2), 'de': de,
                 'platzhalter': 'me, te, lhe, se, nos',
-                'notiz': f'Nach einem Wort wie {m.group(1).lower()} rutscht das Pronomen vor das Verb. '
-                         'Angehängt wäre hier falsch.',
+                'notiz': f'{m.group(1).lower()} zieht das Pronomen nach vorne, vor das Verb.',
                 'paket': 'grammatik', 'F': h.punkte(6.0), 'G': 1.0, 'A': 0.0,
                 'fehler': ['pronomen-vorn'], 'richtungen': ['luecke'],
             })
 
     return raus
+
+
+# ------------------------------------------------------------------ Grammatikblöcke (Reiter „Grammatik“)
+
+# Jede Übung gehört zu einem Block (Feld g). Zuerst wird angetippt (wahl), später
+# getippt (luecke). Handgeschriebene Sätze stehen in _grammatik.txt.
+def lies_grammatik(h):
+    raus, g, n = [], None, 0
+    for zeile in open(os.path.join(HIER, '_grammatik.txt'), encoding='utf-8'):
+        zeile = zeile.strip()
+        if zeile.startswith('## '):
+            g, n = zeile[3:].strip(), 0
+            continue
+        if not zeile or zeile.startswith('#'):
+            continue
+        satz, de, falsch, platz, notiz, auch = ([x.strip() for x in zeile.split('|')] + ['', ''])[:6]
+        # Das deutsche „war“ oder „hatte“ verrät die Zeit nicht, deshalb nennt sie der Hinweis.
+        if g in ('perf-unreg', 'perf-reg', 'imperfeito'):
+            platz += ', Imperfeito' if g == 'imperfeito' else ', Perfeito'
+        m = re.search(r'\[([^\]]+)\]', satz)
+        falsch = [x.strip() for x in falsch.split(';') if x.strip()]
+        assert m and len(falsch) >= 2 and m.group(1) not in falsch, zeile
+        raus.append({
+            'typ': 'luecke', 'thema': g, 'g': g, 'gi': n, 'satz': satz[:m.start()] + '___' + satz[m.end():],
+            'pt': m.group(1), 'de': de, 'platzhalter': platz, 'notiz': notiz, 'wahl': {'falsch': falsch},
+            'paket': 'grammatik', 'F': 0.9, 'G': 1.0, 'A': 0.0,
+            'fehler': [], 'richtungen': ['wahl', 'luecke'],
+        })
+        if auch:
+            raus[-1]['auch'] = [x.strip() for x in auch.split(';')]
+            assert not set(raus[-1]['auch']) & set(falsch), zeile
+        n += 1
+    return raus
+
+
+VORNE_HINTEN = {'me': ('te', 'se'), 'te': ('me', 'se'), 'se': ('me', 'te'), 'lhe': ('me', 'se'), 'lhes': ('me', 'se'), 'nos': ('se', 'me')}
+MEIN = {'meu': 'o', 'teu': 'o', 'seu': 'o', 'nosso': 'o', 'minha': 'a', 'tua': 'a', 'sua': 'a', 'nossa': 'a',
+        'meus': 'os', 'teus': 'os', 'seus': 'os', 'nossos': 'os', 'minhas': 'as', 'tuas': 'as', 'suas': 'as', 'nossas': 'as'}
+
+
+GEGEN = {'meu': 'minha', 'teu': 'tua', 'seu': 'sua', 'nosso': 'nossa', 'meus': 'minhas', 'teus': 'tuas', 'seus': 'suas', 'nossos': 'nossas'}
+GEGEN.update({b: a for a, b in list(GEGEN.items())})
+
+
+def gross(s):
+    return s[:1].upper() + s[1:]
+
+
+def wahl_fuer(a):
+    """Aus einer alten Lücke (nur me oder nur o) wird die Frage nach der Stellung bzw. dem Artikel."""
+    satz, pt = a['satz'], a['pt']
+    if '+' in satz or len(satz.split()) < 3 or ',' in satz and a['thema'] == 'artikel-possessiv':
+        return None
+    if a['thema'] == 'artikel-possessiv':
+        m = re.search(r'___ (\w+)', satz)
+        if not m or m.group(1) not in MEIN:
+            return None
+        w = m.group(1)
+        falscher = {'o': 'a', 'a': 'o', 'os': 'as', 'as': 'os'}[MEIN[w]]
+        f = [w, f'{falscher} {w}', f'{falscher} {GEGEN[w]}']
+        l = f'{pt} {w}'
+        if pt[0].isupper():
+            f = [gross(x) for x in f]
+        return {'satz': satz[:m.start()] + '___' + satz[m.end():], 'pt': l, 'falsch': f, 'platz': f'{w}, mit Artikel'}
+    if a['thema'] == 'pronomen-hinten':
+        m = re.search(r'(\w+)-___', satz)
+        if not m:
+            return None
+        v = m.group(1)
+        voll = v + 's' if pt == 'nos' and re.search('mo$', v) else v
+        andere = VORNE_HINTEN[pt][0]
+        f = [f'{pt} {voll[0].lower() + voll[1:]}', f'{v}-{andere}', f'{andere} {voll[0].lower() + voll[1:]}']
+        if m.start() == 0:
+            f = [gross(x) for x in f]
+        return {'satz': satz[:m.start()] + '___' + satz[m.end():], 'pt': f'{v}-{pt}', 'falsch': f, 'platz': f'{voll.lower()} + {pt}'}
+    if a['thema'] == 'pronomen-vorn':
+        m = re.search(r'___ (\w+)', satz)
+        if not m:
+            return None
+        v = m.group(1)
+        kurz = v[:-1] if pt == 'nos' and v.endswith('mos') else v
+        andere = VORNE_HINTEN[pt][0]
+        return {'satz': satz[:m.start()] + '___' + satz[m.end():], 'pt': f'{pt} {v}',
+                'falsch': [f'{kurz}-{pt}', f'{andere} {v}', f'{v}-{andere}'], 'platz': f'{v} + {pt}'}
+    return None
+
+
+UNREG_PERF = {'ser', 'ir', 'fazer', 'ter', 'estar', 'dizer', 'ver', 'vir', 'poder', 'pôr', 'dar', 'querer', 'saber', 'trazer'}
+
+
+def ordne_bloecke(aufgaben):
+    formen = [a for a in aufgaben if a['typ'] == 'form']
+    for a in aufgaben:
+        if a['typ'] == 'luecke' and 'g' not in a:
+            a['g'] = 'artikel' if a['thema'] == 'artikel-possessiv' else 'pronomen'
+            w = wahl_fuer(a)
+            if w:
+                a['wahl'], a['richtungen'] = w, ['wahl', 'luecke']
+    alt = [a for a in aufgaben if a['typ'] == 'luecke' and 'gi' not in a]
+    # Vorne und hinten abwechseln, sonst übt er zuerst achtzigmal dieselbe Seite.
+    je = {}
+    for a in alt:
+        je[a['thema']] = je.get(a['thema'], -1) + 1
+        a['gi'] = 100 + je[a['thema']] * 2 + (1 if a['thema'] == 'pronomen-vorn' else 0)
+    for a in formen:
+        z, v = a['zeit'], a['verb']
+        if a['gruppe'] == 'reflexiv':
+            a['g'] = 'pronomen'
+        elif z == 'perf':
+            a['g'] = 'perf-unreg' if v in UNREG_PERF else 'perf-reg'
+        elif z == 'pres':
+            a['g'] = 'pres-unreg'
+        elif z == 'imp':
+            a['g'] = 'imperfeito'
+        else:
+            a['g'] = 'hoeflich'
+        a['gi'] = 400 + round((1 - a['F']) * 100)
 
 
 # ------------------------------------------------------------------ Übungsart
@@ -603,8 +769,11 @@ def main():
               f'ontem {h.zipf("ontem"):.2f}, congelador {h.zipf("congelador"):.2f}')
 
     karten = lies_pakete(h)
-    alle = gewichte(karten + baue_konjugation(h) + baue_luecken(karten, h))
+    alle = karten + baue_konjugation(h) + baue_luecken(karten, h) + lies_grammatik(h)
+    ordne_bloecke(alle)
+    alle = gewichte(alle)
     ergaenze(alle, h)
+    feinschliff(alle)
     schlank = ('typ', 'G', 'A', 'W', 'fquelle', 'zipf', 'gruppe', 'geschwister', 'platz', 'stufe')
     # Felder, die nur beim Bauen gebraucht werden, bleiben draußen: kleinere Datei auf dem Handy.
     alle_app = [{k: v for k, v in a.items() if k not in schlank or (k == 'geschwister' and a['typ'] == 'form')} for a in alle]

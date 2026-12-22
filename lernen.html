@@ -60,26 +60,26 @@
   .toggle svg { width: 16px; height: 16px; transition: transform 0.15s; }
   .collapsed .toggle svg { transform: rotate(180deg); }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222g">
+<link rel="stylesheet" href="css/app-shell.css?v=20261222h">
 </head>
 <body>
 <div class="app">
 
   <div class="head">
-    <h1>Lernen</h1>
-    <p>Hier findest du alle Übungen. Oben stehen deine nächsten Schritte, darunter die Vertiefungen, alle Lektionen und die Wiederholungen. Von oben nach unten ist die empfohlene Reihenfolge.</p>
+    <h1>Lektionen und Tests</h1>
+    <p>Die ausführlichen Lektionen, Vertiefungen und Tests zum Nachschlagen. Für jeden Tag reicht die Runde auf der Seite Heute.</p>
   </div>
 
   <a class="today" id="today" href="#">
     <div>
-      <div class="k" id="todayK">Heute</div>
+      <div class="k" id="todayK">Als Nächstes</div>
       <div class="t" id="todayT"></div>
       <div class="m" id="todayM"></div>
     </div>
     <div class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
   </a>
 
-  <div class="sec-h"><h2>Deine nächsten Schritte</h2><span>aus dem Einstufungstest</span></div>
+  <div class="sec-h"><h2>Empfohlene Reihenfolge</h2><span>aus dem Einstufungstest</span></div>
   <p style="font-size: 12.5px; color: #8c988f; line-height: 1.5; margin: -4px 4px 10px;">Ein Schritt gilt als sicher, wenn du die Übung zweimal mit mindestens 80 % schaffst. Dann wird der nächste frei.</p>
   <div class="list" id="pathList"></div>
 
@@ -96,8 +96,8 @@
   <div class="list" id="refList"></div>
 </div>
 
-<script src="js/progress.js?v=20261222g"></script>
-<script src="js/app-shell.js?v=20261222g"></script>
+<script src="js/progress.js?v=20261222h"></script>
+<script src="js/app-shell.js?v=20261222h"></script>
 <script>
 (function () {
   const A = window.PTApp;
@@ -133,7 +133,7 @@
     $('todayK').textContent = 'Alle Schritte geschafft';
     $('todayM').textContent = 'Mach den Test und schick das Ergebnis über „Fortschritt“ an Claude.';
   } else {
-    $('todayK').textContent = 'Heute dran · Schritt ' + pick.step + ' von ' + pick.total;
+    $('todayK').textContent = 'Als Nächstes · Schritt ' + pick.step + ' von ' + pick.total;
     $('todayM').textContent = pick.entry.meta;
   }
 
