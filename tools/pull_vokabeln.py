@@ -64,7 +64,17 @@ def main():
     # Karten, die er in der App als unpassend weggedrückt hat (keine Antworten)
     gemeldet = [z for z in log if z.get('richtung') == 'meldung']
     # ebenso „wunsch“ und „check“ aus der Einstufung: Merkzettel, keine Antworten
-    log = [z for z in log if z.get('richtung') not in ('meldung', 'wunsch', 'check')]
+    # Notizen, die er beim Üben an eine Karte geschrieben hat, je Karte die neueste
+    notizen = {}
+    for z in log:
+        if z.get('richtung') == 'notiz':
+            notizen.setdefault(z['aufgabe_id'], z)
+    log = [z for z in log if z.get('richtung') not in ('meldung', 'wunsch', 'check', 'notiz')]
+    if notizen:
+        print(f'Seine Notizen an Karten ({len(notizen)}):')
+        for z in notizen.values():
+            print(f'   {z["aufgabe_id"]:7} {(z.get("pt") or "")[:40]:42} {z.get("antwort") or ""}')
+        print()
     if gemeldet:
         print(f'Von ihm als unpassend gemeldet ({len(gemeldet)}):')
         for z in gemeldet[:30]:

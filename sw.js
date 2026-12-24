@@ -3,7 +3,7 @@
 // Alles andere (CSS/JS/Icons/Fonts): Cache zuerst, im Hintergrund aktualisieren.
 // Bei Änderungen an der Liste oder Strategie: CACHE-Version hochzählen.
 
-const CACHE = 'pt-teacher-v24';
+const CACHE = 'pt-teacher-v25';
 const CORE = [
   './', './index.html', './lernen.html', './fortschritt.html', './vokabeln.html',
   './diagnose-test.html', './print-sheets.html', './grammatik-bibliothek.html', './cheat-sheet.html',
@@ -18,9 +18,9 @@ const CORE = [
   './lektion-19-reflexive-stellung.html', './lektion-20-konditional.html', './lektion-21-por-vs-para.html',
   './wiederholung-01.html', './wiederholung-02.html', './wiederholung-03.html', './wiederholung-04.html',
   './wiederholung-05.html', './wiederholung-komplett.html',
-  './css/app-shell.css?v=20261222i', './js/progress.js?v=20261222i', './js/app-shell.js?v=20261222i',
-  './js/vorlesen.js?v=20261222i', './js/grammatik-regeln.js?v=20261222i', './js/srs.js?v=20261222i', './js/vokabel-sync.js?v=20261222i', './js/vokabeltrainer.js?v=20261222i',
-  './daten/trainer.json?v=20261222i',
+  './css/app-shell.css?v=20261224a', './js/progress.js?v=20261224a', './js/app-shell.js?v=20261224a',
+  './js/vorlesen.js?v=20261224a', './js/grammatik-regeln.js?v=20261224a', './js/srs.js?v=20261224a', './js/vokabel-sync.js?v=20261224a', './js/vokabeltrainer.js?v=20261224a',
+  './daten/trainer.json?v=20261224a',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-apple.png', './manifest.json'
 ];
 

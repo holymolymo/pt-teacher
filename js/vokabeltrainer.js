@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var DATEN = 'daten/trainer.json?v=20261222i';
+  var DATEN = 'daten/trainer.json?v=20261224a';
   /** Neuer Chat in Claude mit fertigem Text. Dort greift die Fähigkeit „portugiesisch“ und legt Karten direkt an. */
   function wuensche(t) { window.open('https://claude.ai/new?q=' + encodeURIComponent('Portugiesisch: ' + t), '_blank', 'noopener'); }
   var PAKET = 12;
@@ -28,8 +28,8 @@
   var THEMEN = { 1: 'Kennenlernen und Smalltalk', 2: 'Essen und Restaurant', 3: 'Einkaufen und Geld', 4: 'Reisen und Wege',
     5: 'Wohnen und Haushalt', 6: 'Körper und Gesundheit', 7: 'Sport', 8: 'Arbeit und Geschäft', 9: 'Familie und Menschen',
     10: 'Gefühle und Meinung', 11: 'Zeit und Termine', 12: 'Telefon und Technik', 13: 'Wetter und Natur',
-    14: 'Ämter und Dienste', 15: 'Freizeit und Kultur', 16: 'Gesprächswörter', 17: 'Grundbausteine' };
-  var THEMEN_FOLGE = [16, 1, 2, 3, 10, 11, 9, 4, 5, 6, 7, 8, 12, 14, 15, 13, 17];
+    14: 'Ämter und Dienste', 15: 'Freizeit und Kultur', 16: 'Gesprächswörter', 17: 'Grundbausteine', 18: 'Zahlen, Farben und mehr' };
+  var THEMEN_FOLGE = [16, 1, 18, 2, 3, 10, 11, 9, 4, 5, 6, 7, 8, 12, 14, 15, 13, 17];
   var BILD = {
     1: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20c0-3.5 2.500-6 6-6s6 2.500 6 6M16 5a3 3 0 0 1 0 6M17 14c3 .5 5 2.800 5 6',
     2: 'M7 3v7M4 3v4a3 3 0 0 0 6 0V3M7 10v11M17 3c-2 1-3 4-3 7h4M18 3v18',
@@ -40,6 +40,7 @@
     11: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3.500 2', 12: 'M8 2.500h8v19H8zM11 18.500h2', 13: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',
     14: 'M4 20h16M5 9l7-5 7 5zM7 9v8M12 9v8M17 9v8', 15: 'M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M20 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M9 18V6l11-2v12',
     16: 'M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12h5', 17: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+    18: 'M9 4L7 20M17 4l-2 16M4 9h16M3 15h16',
     frage: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500v.1', stunde: 'M4 5h16v14H4zM8 3v4M16 3v4M4 10h16', ton: 'M4 10v4h3l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6'
   };
 
@@ -110,6 +111,10 @@
     el.karte.addEventListener('click', function () { if (hoert && !gezeigt) textZeigen(); });
     el.beispiel.addEventListener('click', function () { if (aktuell && aktuell.aufgabe.bsp) sprich(ohneKlammern(aktuell.aufgabe.bsp)); });
     el.zurueck.addEventListener('click', zurueck);
+    el.merkKnopf.addEventListener('click', merkAuf);
+    el.merkZeile.addEventListener('click', merkAuf);
+    el.merkFertig.addEventListener('click', merkZu);
+    el.merkText.addEventListener('blur', merkSichern);
 
     var o = PTSrs.optionen();
     el.zielWahl.value = String(o.ziel || 20); el.optTippen.checked = o.tippen; el.optHoeren.checked = o.hoeren;
@@ -123,7 +128,7 @@
       if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!gezeigt) { el.eingabe.blur(); aufdecken(); } }
     });
     document.addEventListener('keydown', function (e) {
-      if (el.uebung.classList.contains('versteckt') || document.activeElement === el.eingabe || !el.blatt.classList.contains('versteckt')) return;
+      if (el.uebung.classList.contains('versteckt') || document.activeElement === el.eingabe || document.activeElement === el.merkText || !el.blatt.classList.contains('versteckt')) return;
       if (!gezeigt && aktuell && aktuell.richtung === 'wahl') { if (auswahl[+e.key - 1]) waehle(+e.key - 1); return; }
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
@@ -214,7 +219,7 @@
       if (c.ersatz) {
         if (je[c.id] == null) return;
         var alt = auf[je[c.id]], n = {}; for (var x in alt) n[x] = alt[x];
-        n.pt = c.pt; n.de = c.de; n.notiz = c.notiz || ''; n.bsp = c.bsp; n.bsp_de = c.bsp_de; n.auch = null;
+        n.pt = c.pt; n.de = c.de; n.notiz = c.notiz || ''; n.bsp = c.bsp; n.bsp_de = c.bsp_de; n.auch = null; n.kj = null; n.neuerText = true;
         auf[je[c.id]] = mitTreppe(n); return;
       }
       if (je[c.id] != null) return;
@@ -384,11 +389,17 @@
       if (neuesteZuerst) return x.id < y.id ? -1 : 1;      // ältere zuerst, damit die Einteilung stehen bleibt
       return (y.nutzen || 0) - (x.nutzen || 0) || (y.F || 0) - (x.F || 0) || (x.id < y.id ? -1 : 1);
     });
-    var pakete = []; for (var i = 0; i < l.length; i += PAKET) pakete.push(l.slice(i, i + PAKET));
+    var pakete = [], namen = null;
+    if (t[0] === 'thema' && l.some(function (a) { return a.gr; })) {
+      // Zahlen, Farben und Monate stehen in ihrer natürlichen Reihenfolge, je Gruppe ein Päckchen.
+      l = l.filter(function (a) { return a.gr; }).sort(function (x, y) { return x.gn - y.gn; }).concat(l.filter(function (a) { return !a.gr; }));
+      namen = [];
+      l.forEach(function (a) { var n = a.gr || 'Neu dazu', i = namen.indexOf(n); if (i < 0) { i = namen.push(n) - 1; pakete.push([]); } pakete[i].push(a); });
+    } else for (var i = 0; i < l.length; i += PAKET) pakete.push(l.slice(i, i + PAKET));
     // Ein Rest von ein oder zwei Karten lohnt kein eigenes Päckchen.
-    if (pakete.length > 1 && pakete[pakete.length - 1].length < 3) { var rest = pakete.pop(); pakete[pakete.length - 1] = pakete[pakete.length - 1].concat(rest); }
+    if (!namen && pakete.length > 1 && pakete[pakete.length - 1].length < 3) { var rest = pakete.pop(); pakete[pakete.length - 1] = pakete[pakete.length - 1].concat(rest); }
     var nr = +(t[0] === 'fragen' ? t[1] : t[2]) || 0;
-    return { titel: titel, hash: basisHash, liste: l, pakete: pakete, nr: pakete[nr - 1] ? nr : 0, neuesteZuerst: neuesteZuerst };
+    return { titel: titel, hash: basisHash, liste: l, pakete: pakete, nr: pakete[nr - 1] ? nr : 0, namen: namen, neuesteZuerst: neuesteZuerst };
   }
   /** Lange Listen zuerst kurz, der Rest hinter „Alle zeigen“. */
   function kuerze(l, n, zeichneEine) {
@@ -413,7 +424,7 @@
     if (s.neuesteZuerst) reihe.reverse();
     var naechstes = reihe.filter(function (i) { return st[i].gesehen < st[i].gesamt; })[0];
     var ges = st.reduce(function (n, x) { return n + x.gesehen; }, 0), sitzt = st.reduce(function (n, x) { return n + x.sitzt; }, 0);
-    text(el.themaText, !ges ? s.liste.length + ' Wörter und Sätze, immer zwölf auf einmal. ' + (s.neuesteZuerst ? 'Das zuletzt Gefragte kommt zuerst.' : 'Das Nützlichste kommt zuerst.')
+    text(el.themaText, !ges ? s.liste.length + (s.namen ? ' Wörter in ' + s.pakete.length + ' Gruppen. Such dir unten aus, was du üben willst.' : ' Wörter und Sätze, immer zwölf auf einmal. ') + (s.namen ? '' : s.neuesteZuerst ? 'Das zuletzt Gefragte kommt zuerst.' : 'Das Nützlichste kommt zuerst.')
       : sitzt + ' von ' + s.liste.length + ' kannst du, ' + (ges - sitzt) + ' lernst du gerade.');
     text(el.themaLos, naechstes == null ? 'Alles auffrischen' : ges ? 'Weiter üben' : 'Die ersten ' + s.pakete[naechstes].length + ' üben');
     el.themaLos.onclick = function () { freischalten(); beginne(naechstes == null ? { art: 'paket', ids: ids(s.liste), name: s.titel } : { art: 'paket', ids: ids(s.pakete[naechstes]), name: s.titel }); };
@@ -421,10 +432,10 @@
     el.pakete.textContent = '';
     var auf = neuEl('button', 'leise', 'Alle ' + s.pakete.length + ' Päckchen ansehen'), huelle = neuEl('div', 'fuss'); auf.type = 'button'; huelle.appendChild(auf); el.pakete.appendChild(huelle);
     auf.addEventListener('click', function () { huelle.remove(); paketeOffen = s.hash; reihe.forEach(paketZeile); });
-    if (paketeOffen === s.hash) auf.click();
+    if (paketeOffen === s.hash || s.namen) auf.click();
     function paketZeile(i) {
       var p = s.neuesteZuerst ? s.pakete[i].slice().reverse() : s.pakete[i];
-      el.pakete.appendChild(zeile(ring(st[i].anteil, st[i].gesehen === st[i].gesamt && !st[i].hakt ? '✓' : String(i + 1)), 'Päckchen ' + (i + 1),
+      el.pakete.appendChild(zeile(ring(st[i].anteil, st[i].gesehen === st[i].gesamt && !st[i].hakt ? '✓' : String(i + 1)), s.namen ? s.namen[i] : 'Päckchen ' + (i + 1),
         p.slice(0, 3).map(kurzWort).join(', ') + ' …', function () { gehe(s.hash + '/' + (i + 1)); }, i === naechstes ? 'jetzt' : ''));
     }
   }
@@ -436,10 +447,10 @@
   }
   function zeigePaket(s) {
     var p = s.pakete[s.nr - 1], staende = PTSrs.staende(), st = paketStand(p, staende), farbe = { 'sitzt': 'g', 'geht so': 'm', 'nicht gut': 'r' };
-    ansicht('themaSeite', s.allein ? s.titel : 'Päckchen ' + s.nr, true);
+    ansicht('themaSeite', s.allein ? s.titel : s.namen ? s.namen[s.nr - 1] : 'Päckchen ' + s.nr, true);
     text(el.themaText, (s.allein ? '' : s.titel + '. ') + (st.gesehen ? st.gesehen + ' von ' + st.gesamt + ' schon geübt. ' : '') + 'Tippe auf ein Wort, um es zu hören.');
     text(el.themaLos, st.gesehen === st.gesamt ? 'Noch einmal üben' : 'Diese ' + p.length + ' üben');
-    el.themaLos.onclick = function () { freischalten(); beginne({ art: 'paket', ids: ids(p), name: s.titel }); };
+    el.themaLos.onclick = function () { freischalten(); beginne({ art: 'paket', ids: ids(p), name: s.namen ? s.namen[s.nr - 1] : s.titel }); };
     mehrDazu(s); zeig(el.themaCheck, st.gesehen < st.gesamt);
     el.themaCheck.onclick = function () { starteCheck({ art: 'paket', ids: ids(p) }); };
     el.pakete.textContent = '';
@@ -581,6 +592,7 @@
 
   /** Vor jedem Verlassen: eine geprüfte Antwort zählt, auch ohne „Weiter“. */
   function verlassen() {
+    merkSichern();
     if (aktuell && gezeigt && aktuell.vorschlag != null && !aktuell.verbucht) {
       verbuche(aktuell.vorschlag);
       zeig(el.andersKnopf, false); zeig(el.tippfehlerKnopf, false); zeig(el.quatschKnopf, false);
@@ -654,6 +666,7 @@
   }
 
   function naechste() {
+    merkSichern();
     if (pos >= liste.length) return schliesse();
     aktuell = liste[pos]; wechsle(aktuell);
     gezeigt = false; begonnen = Date.now();
@@ -701,6 +714,7 @@
   function wahlVon(a) { var w = a.wahl || {}; return { satz: w.satz || a.satz, pt: w.pt || a.pt, falsch: w.falsch || [] }; }
 
   function zeichne() {
+    merkZu(); merkFuer = aktuell.aufgabe;
     var a = aktuell.aufgabe, ri = aktuell.richtung, st = aktuell.stand, opt = PTSrs.optionen();
     var neu = !st && !aktuell.vorherS;
     // Gezählt werden nur die Aufgaben der Runde. Was nach einem Fehler noch einmal kommt, heißt „Nochmal“.
@@ -708,11 +722,11 @@
     text(el.zaehler, aktuell.nochmal ? (neu ? 'Dazu' : 'Nochmal') : (beantwortet + 1) + ' / ' + alle);
     el.balken.firstElementChild.style.width = Math.round(beantwortet / Math.max(1, alle) * 100) + '%';
 
-    [el.antwort, el.notiz, el.beispiel, el.noten, el.tippfehlerKnopf, el.andersKnopf, el.quatschKnopf, el.hilf, el.eingabe, el.optionen, el.weissNicht, el.urteil, el.weiterGeht]
+    [el.antwort, el.notiz, el.beispiel, el.noten, el.tippfehlerKnopf, el.andersKnopf, el.quatschKnopf, el.hilf, el.eingabe, el.optionen, el.weissNicht, el.urteil, el.weiterGeht, el.konj, el.merkZeile]
       .forEach(function (e) { zeig(e, false); });
     zeig(el.zeigenKnopf, ri !== 'wahl');
     zeig(el.bekanntKnopf, neu && istKarte(a));
-    zeig(el.regelKnopf, !!a.g);
+    zeig(el.regelKnopf, !!a.g); text(el.merkKnopf, merkHat(a.id) ? 'Notiz ändern' : 'Notiz');
     el.frage.className = 'frage klein';
     tippt = false; hoert = false; el.zeigenKnopf.classList.add('unten');
     var vorne = neu ? 'Neu · ' : '';
@@ -815,7 +829,7 @@
       else if (u.art === 'nachbar') dazu = '„' + ein + '“ ist eine echte Form von ' + a.verb + ', aber ' + u.was + '.';
       else if (!u.richtig && ein) dazu = 'Du hattest „' + ein + '“ getippt.';
     } else if (ri === 'reihe') {
-      loesung = a.formen.join(', ');
+      loesung = konjVon(a) ? '' : a.formen.join(', ');
     } else if (ri === 'satz') {
       var wort = (a.bsp.match(/\[([^\]]+)\]/) || [])[1] || a.pt;
       luecke(a.bsp.replace(/\[[^\]]+\]/, '___'), wort);
@@ -833,7 +847,8 @@
     if (u) return fertigGeprueft(a, dazu);
     // Nur gedacht statt getippt: Dann bewertet er selbst.
     zeig(el.noten, true);
-    if (a.notiz) { text(el.notiz, a.notiz); zeig(el.notiz, true); }
+    zeigeKonj(a); var nz = notizVon(a);
+    if (nz) { text(el.notiz, nz); zeig(el.notiz, true); }
     vorlesen();
   }
 
@@ -843,14 +858,14 @@
     aktuell.vorschlag = u.richtig ? 2 : fast ? 1 : 0;
     el.urteil.className = 'urteil' + (u.richtig ? '' : fast ? ' fast' : ' falsch');
     text(el.urteil.firstElementChild, u.richtig ? 'Richtig' : fast ? 'Fast' : u.art === 'leer' ? 'So heißt es' : 'Nicht ganz');
-    text(el.urteil.lastElementChild, [dazu, a.notiz].filter(Boolean).join(' '));
-    zeig(el.urteil, true); zeig(el.weiterGeht, true); zeig(el.andersKnopf, aktuell.richtung !== 'wahl');
+    text(el.urteil.lastElementChild, [dazu, notizVon(a)].filter(Boolean).join(' '));
+    zeigeKonj(a); zeig(el.urteil, true); zeig(el.weiterGeht, true); zeig(el.andersKnopf, aktuell.richtung !== 'wahl');
     PTSrs.vormerken({ aufgabe: a, richtung: aktuell.richtung, note: aktuell.vorschlag, extra: extraFuer(aktuell.vorschlag) });
     if (!u.richtig && !aktuell.nochmal && falsche.length < 20) falsche.push({ q: (a.satz || a.bsp && aktuell.richtung === 'satz' ? (a.satz || ohneKlammern(a.bsp)) + ' | ' : '') + a.de, user: aktuell.eingabe || '', correct: a.wahl ? wahlVon(a).pt : aktuell.richtung === 'satz' ? (a.bsp.match(/\[([^\]]+)\]/) || [])[1] || a.pt : a.pt });
     vorlesen();
   }
   function vorlesen() {
-    tonAktualisieren();
+    tonAktualisieren(); merkZeigen();
     if (window.PTVorlesen && PTVorlesen.optionen().automatisch) PTVorlesen.sprich(tonText(), { nurNachGeste: true });
   }
 
@@ -865,6 +880,98 @@
     el.beispiel.appendChild(document.createTextNode(t[0])); el.beispiel.appendChild(neuEl('b', '', t[1]));
     el.beispiel.appendChild(document.createTextNode(t[2] || '')); el.beispiel.appendChild(neuEl('small', '', a.bsp_de));
     zeig(el.beispiel, true);
+  }
+
+  // ------------------------------------------------------------------ Konjugation unter dem Verb
+
+  var ZEITEN = ['pres', 'perf', 'imp', 'cond'], ZEIT_NAME = ['Gegenwart', 'Vergangenheit', 'Erzählvergangenheit', 'würde-Form'];
+  var PERSONEN = ['eu', 'tu', 'ele, ela, você', 'nós', 'eles, elas, vocês'];
+  function woerter(s) { return ohneKlammern(s).toLowerCase().match(/[a-zà-ÿ]+(?:-[a-zà-ÿ]+)*/g) || []; }
+  function ohnePronomen(w) { return w.replace(/-(me|te|se|lhe|nos|lhes|lo|la|los|las|o|a|os|as)$/, ''); }
+  /** Welche Personen einer Reihe kommen in den Wörtern vor? */
+  function treffer(reihe, ws) {
+    return reihe.map(function (f) { return !!f && ws.some(function (w) { return w === f || ohnePronomen(w) === f; }); });
+  }
+  function irgendwas(l) { return l.indexOf(true) >= 0; }
+
+  /** { verb, zeit, reihe, hier } oder null. Verb und Zeit kommen aus dem Bau, nur Karten aus dem Chat werden hier erkannt. */
+  function konjVon(a) {
+    var K = basis && basis.konj; if (!K) return null;
+    var v, z, ws;
+    if (a.verb && a.zeit) { v = a.verb; z = ZEITEN.indexOf(a.zeit); ws = a.formen ? [] : woerter(a.pt); }
+    else {
+      var k = a.kj || ((a.paket === 'chat' || a.neuerText) && erkenne(a)); if (!k) return null;
+      v = k[0]; z = k[1]; ws = woerter(a.pt);
+      if (K[v] && !a.satz && (ws[0] === v || ws[0] === v.replace(/-se$/, ''))) {
+        // Karte mit Grundform: Es gilt die Zeit des Beispielsatzes, und der wechselt beim Wiederholen.
+        ws = woerter((String(a.bsp || '').match(/\[([^\]]+)\]/) || [])[1] || '');
+        var passt = [0, 1, 2, 3].filter(function (i) { return K[v][i] && irgendwas(treffer(K[v][i], ws)); });
+        z = passt.indexOf(z) >= 0 ? z : passt.length ? passt[0] : 0;
+      }
+    }
+    var reihe = K[v] && K[v][z];
+    return reihe ? { verb: v, zeit: z, reihe: reihe, hier: treffer(reihe, ws) } : null;
+  }
+  /** Ein Satz aus dem Chat. Im Zweifel lieber keine Tabelle als eine falsche. */
+  var formIndex = null, KEIN_VERB = /^(como|para|nada|sobre|entre|parte|fora|caso|certo|casa|conta|compra|marca|volta|janta|almoço|treino|trabalho|jogo|ajuda|visto|dado|segunda|meia)$/;
+  var VOR_VERB = /^(eu|tu|ele|ela|você|nós|eles|elas|vocês|não|já|que|se|quem|quando|também)$/, VOR_NOMEN = /^(o|a|os|as|um|uma|do|da|no|na|ao|à|de|em|por|com|meu|minha|teu|tua)$/;
+  function erkenne(a) {
+    var K = basis.konj, ws = woerter(a.pt), i;
+    if (K[ws[0]]) return [ws[0], 0];
+    if (!formIndex) {
+      formIndex = {};
+      Object.keys(K).forEach(function (v) { if (!/-se$/.test(v)) K[v].forEach(function (r, z) { r.forEach(function (f, p) { if (f) (formIndex[f] = formIndex[f] || []).push([v, z, p]); }); }); });
+    }
+    for (i = 0; i < ws.length; i++) {
+      var w = ohnePronomen(ws[i]), l = formIndex[w], vor = ws[i - 1] || '';
+      if (!l || KEIN_VERB.test(w) || VOR_NOMEN.test(vor) || (w === 'é' && ws[i + 1] === 'que')) continue;
+      if (l.some(function (x) { return x[0] !== l[0][0] || x[1] !== l[0][1]; })) continue;
+      // „Compra!“ sieht aus wie „ele compra“.
+      if (l.length === 1 && l[0][1] === 0 && l[0][2] === 2 && !VOR_VERB.test(vor) && !/^(é|está|tem|vai|pode|há)$/.test(w)) continue;
+      return [l[0][0], l[0][1]];
+    }
+    return null;
+  }
+  function zeigeKonj(a) {
+    var k = konjVon(a); if (!k) return;
+    el.konj.textContent = '';
+    var kopf = neuEl('div', 'konjkopf'); kopf.appendChild(neuEl('b', '', k.verb)); kopf.appendChild(neuEl('span', '', ZEIT_NAME[k.zeit])); el.konj.appendChild(kopf);
+    k.reihe.forEach(function (f, i) {
+      if (!f) return;
+      var z = neuEl('div', 'konjzeile' + (k.hier[i] ? ' hier' : '')); z.appendChild(neuEl('span', '', PERSONEN[i])); z.appendChild(neuEl('b', '', f)); el.konj.appendChild(z);
+    });
+    zeig(el.konj, true);
+  }
+  /** „ir: eu fui, tu foste …“ steht schon in der Tabelle. */
+  function notizVon(a) { return a.notiz && /^[^ ]+: eu /.test(a.notiz) && konjVon(a) ? '' : a.notiz || ''; }
+
+  // ------------------------------------------------------------------ Eigene Notiz an einer Karte
+
+  var MERK_KEY = 'pt_notizen', merkFuer = null;
+  function merkAlle() { try { return JSON.parse(lokal(MERK_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function merkHat(id) { return merkAlle()[id] || ''; }
+  function merkAuf() {
+    if (!merkFuer) return;
+    el.merkText.value = merkHat(merkFuer.id); zeig(el.merk, true); zeig(el.merkKnopf, false); zeig(el.merkZeile, false);
+    el.merkText.focus(); el.merk.scrollIntoView({ block: 'center' });
+  }
+  /** Speichert auf dem Gerät und schickt die Notiz an die Datenbank, damit Claude sie im Chat lesen kann. Zählt nie als Antwort. */
+  function merkSichern() {
+    if (!merkFuer || !el.merk || el.merk.classList.contains('versteckt')) return;
+    var a = merkFuer, t = el.merkText.value.trim().slice(0, 400), m = merkAlle();
+    if (t === (m[a.id] || '')) return;
+    if (t) m[a.id] = t; else delete m[a.id];
+    lokal(MERK_KEY, JSON.stringify(m));
+    if (window.PTVokabelSync) PTVokabelSync.merke({ aufgabe_id: a.id, pt: a.pt, de: a.de, paket: a.paket, richtung: 'notiz', note: null, antwort: t || '(gelöscht)', quelle: 'uebernahme' });
+  }
+  function merkZu() {
+    merkSichern(); zeig(el.merk, false); zeig(el.merkKnopf, true);
+    if (merkFuer) text(el.merkKnopf, merkHat(merkFuer.id) ? 'Notiz ändern' : 'Notiz');
+    merkZeigen();
+  }
+  function merkZeigen() {
+    var t = gezeigt && merkFuer ? merkHat(merkFuer.id) : '';
+    text(el.merkZeile, t ? 'Deine Notiz: ' + t : ''); zeig(el.merkZeile, !!t && el.merk.classList.contains('versteckt'));
   }
 
   function meldeFrei(u, ein, soll) {

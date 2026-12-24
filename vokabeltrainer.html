@@ -142,6 +142,13 @@
   .beispiel { background: #16221a; border-radius: 12px; padding: 12px 15px; margin-top: 10px; font-size: 15px; line-height: 1.5; cursor: pointer; }
   .beispiel b { color: #7cc389; font-weight: 700; }
   .beispiel small { display: block; color: #9da89f; font-size: 13px; margin-top: 2px; }
+  .konj { background: #16221a; border-radius: 12px; padding: 11px 15px 9px; margin-top: 10px; }
+  .konjkopf { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 5px; } .konjkopf b { font-size: 15px; } .konjkopf span { font-size: 12.5px; color: #9da89f; text-align: right; }
+  .konjzeile { display: grid; grid-template-columns: 46% 1fr; gap: 8px; align-items: baseline; border-top: 1px solid #20302a; padding: 6px 0; font-size: 15px; line-height: 1.35; }
+  .konjzeile span { font-size: 13px; color: #9da89f; } .konjzeile b { font-weight: 600; overflow-wrap: anywhere; } .konjzeile.hier b { color: #7cc389; font-weight: 700; }
+  .merk { margin-top: 12px; } .merk textarea { display: block; width: 100%; min-height: 84px; font: inherit; font-size: 16px; line-height: 1.45; padding: 12px 14px; border-radius: 12px; border: 2px solid #2c4133; background: #16221a; color: #ecefea; resize: vertical; }
+  .merk textarea:focus { outline: none; border-color: #5fa86b; } .merk small { display: block; font-size: 12.5px; color: #9da89f; line-height: 1.45; margin: 7px 2px 0; }
+  .merkzeile { display: block; width: 100%; border: 0; border-left: 3px solid #d9a648; border-radius: 0 12px 12px 0; background: #1a251e; color: #ecefea; font: inherit; font-size: 14px; line-height: 1.5; text-align: left; padding: 11px 14px; margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; }
   .noten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
   .note { border: 0; border-radius: 12px; padding: 14px 6px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; color: #0d1410; line-height: 1.25; }
   .note small { display: block; font-size: 11.5px; font-weight: 600; margin-top: 2px; }
@@ -155,13 +162,13 @@
   .schluss h2 { font-size: 20px; font-weight: 800; margin: 6px 0; }
   .schluss p { font-size: 14px; color: #b4bfb7; line-height: 1.6; margin-bottom: 18px; }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261222i">
+<link rel="stylesheet" href="css/app-shell.css?v=20261224a">
 <script>
   /* Die Aufgabendatei braucht keines der Skripte, also wird sie sofort
      angefordert statt erst nach ihnen. Gemessen auf der echten Seite sparte
      das rund 450 Millisekunden beim kalten Start.
      KEIN link rel=preload: das lädt die Datei in Chrome zweimal. */
-  window.__ptDaten = fetch('daten/trainer.json?v=20261222i').then(function (r) {
+  window.__ptDaten = fetch('daten/trainer.json?v=20261224a').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   });
@@ -259,9 +266,17 @@
     </div>
     <div class="beispiel versteckt" id="beispiel"></div>
     <div class="notiz versteckt" id="notiz"></div>
+    <div class="konj versteckt" id="konj"></div>
+    <button class="merkzeile versteckt" id="merkZeile" type="button"></button>
+    <div class="merk versteckt" id="merk">
+      <textarea id="merkText" maxlength="400" aria-label="Deine Notiz" placeholder="Zum Beispiel: Vergangenheit davon noch lernen"></textarea>
+      <small>Claude liest deine Notizen im Chat. Schreib nur etwas zum Lernen hinein, nichts Privates.</small>
+      <button class="knopf neben" id="merkFertig" type="button">Notiz speichern</button>
+    </div>
     <button class="knopf haupt zeigen unten" id="zeigenKnopf">Antwort zeigen</button>
     <div class="fuss">
       <button class="leise versteckt" id="bekanntKnopf">Kenne ich schon</button>
+      <button class="leise" id="merkKnopf" type="button">Notiz</button>
       <button class="leise versteckt" id="regelKnopf">Regel ansehen</button>
       <button class="leise versteckt" id="tippfehlerKnopf">War nur ein Tippfehler</button>
       <button class="leise versteckt" id="andersKnopf">Anders bewerten</button>
@@ -280,12 +295,12 @@
 </div>
 <div class="blatt versteckt" id="blatt" role="dialog" aria-modal="true"><div><h2 id="blattTitel"></h2><div class="regel" id="blattRegel"></div><button class="knopf haupt" id="blattZu" style="margin-top:16px">Weiter üben</button></div></div>
 
-<script src="js/progress.js?v=20261222i"></script>
-<script src="js/vorlesen.js?v=20261222i"></script>
-<script src="js/grammatik-regeln.js?v=20261222i"></script>
-<script src="js/srs.js?v=20261222i"></script>
-<script src="js/vokabel-sync.js?v=20261222i"></script>
-<script src="js/vokabeltrainer.js?v=20261222i"></script>
-<script src="js/app-shell.js?v=20261222i"></script>
+<script src="js/progress.js?v=20261224a"></script>
+<script src="js/vorlesen.js?v=20261224a"></script>
+<script src="js/grammatik-regeln.js?v=20261224a"></script>
+<script src="js/srs.js?v=20261224a"></script>
+<script src="js/vokabel-sync.js?v=20261224a"></script>
+<script src="js/vokabeltrainer.js?v=20261224a"></script>
+<script src="js/app-shell.js?v=20261224a"></script>
 </body>
 </html>

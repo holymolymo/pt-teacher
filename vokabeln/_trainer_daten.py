@@ -52,6 +52,8 @@ FREQ = os.path.join(HIER, '_haeufigkeit.txt')
 PAKETE = ['scharniere', 'konjugation', 'verben', 'nomen', 'adjektive',
           'redewendungen', 'grammatik', 'fragen', 'umgangssprache']
 
+GRUND = 'grundwortschatz'
+
 ZIPF_MIN, ZIPF_SPANNE, ZIPF_UNBEKANNT = 3.0, 3.5, 2.50
 
 # Wörter, die bei der Aggregation nicht zählen. Sie sind überall häufig und
@@ -280,10 +282,12 @@ def lade(name):
 
 
 def ergaenze(aufgaben, h):
+    from _grundwortschatz import umzug
+    um = umzug()
     for a in aufgaben:
         if not a['schluessel'].startswith('karte|'):
             continue
-        z = ZUSATZ.get(a['id'], {})
+        z = a.pop('zusatz', None) or ZUSATZ.get(a['id'], {})
         a['thema'], a['nutzen'] = z.get('thema', 16), z.get('nutzen', 1)
         if z.get('bsp'):
             a['bsp'], a['bsp_de'] = z['bsp'], z['bsp_de']
@@ -297,6 +301,10 @@ def ergaenze(aufgaben, h):
             a['auch'] = z['auch']
         if a.get('bsp'):
             a['richtungen'] = ['pt_de', 'de_pt', 'satz']
+        if a['id'] in um:
+            a['thema'], (a['gr'], a['gn']) = 18, um[a['id']]
+        if not a.get('gr'):
+            a.pop('gr', None), a.pop('gn', None)
 
 
 def lies_pakete(h):
@@ -322,6 +330,16 @@ def lies_pakete(h):
                     'F': F, 'G': G, 'A': A, 'fehler': fehler, 'fquelle': quelle,
                     'richtungen': ['pt_de', 'de_pt'],
                 })
+    # Grundwortschatz (Zahlen, Farben, Monate …), Texte und Thema stehen in _grundwortschatz.py.
+    import _grundwortschatz as GW
+    for (pt, de, notiz, bsp, bsp_de, nutzen), thema, gruppe, platz in GW.neue_karten():
+        typ = typ_der_karte(pt, h)
+        F, quelle = punkte_der_karte(pt, typ, h)
+        raus.append({
+            'klasse': '', 'typ': typ.lower(), 'pt': pt, 'de': de, 'notiz': notiz, 'paket': GRUND,
+            'F': F, 'G': 0.0, 'A': 0.0, 'fehler': [], 'fquelle': quelle, 'richtungen': ['pt_de', 'de_pt', 'satz'],
+            'zusatz': {'thema': thema, 'nutzen': nutzen, 'bsp': bsp, 'bsp_de': bsp_de}, 'gr': gruppe, 'gn': platz,
+        })
     return raus
 
 
@@ -666,7 +684,7 @@ def weitere_saetze(aufgaben):
     klar = lambda t: re.sub(r'[\[\]]', '', t)
     pool, wo = [], {}
     for a in aufgaben:
-        if a.get('richtungen', [''])[0] != 'pt_de':
+        if a.get('richtungen', [''])[0] != 'pt_de' or a['paket'] == GRUND:
             continue
         if a.get('bsp') and a.get('bsp_de'):
             pool.append((klar(a['bsp']), a['bsp_de']))
@@ -678,7 +696,7 @@ def weitere_saetze(aufgaben):
     n = 0
     for a in aufgaben:
         m = re.search(r'\[([^\]]+)\]', a.get('bsp') or '')
-        if not m or a.get('art') == 'saetze':
+        if not m or a.get('art') == 'saetze' or a['paket'] == GRUND:
             continue
         f = m.group(1).lower()
         ws = re.findall(r'[\wÀ-ÿ-]+', f)
@@ -763,7 +781,7 @@ def uebungsart(a):
     w = a['pt'].split(' / ')[0].split()      # „o amigo / a amiga“ ist ein Wort, kein Satz
     kurz = len(w) == 1 or (len(w) == 2 and w[0].lower().strip('„“"') in ARTIKELWOERTER)
 
-    if a['paket'] in ('nomen', 'verben', 'adjektive'):
+    if a['paket'] in ('nomen', 'verben', 'adjektive', GRUND):
         return 'vokabeln' if kurz else 'wendungen' if len(w) <= 3 else 'saetze'
     if len(w) >= 4 or a['pt'].strip()[-1:] in '.?!':
         return 'saetze'
@@ -870,6 +888,8 @@ def main():
     ergaenze(alle, h)
     feinschliff(alle)
     weitere_saetze(alle)
+    import _konj_tabellen as KT
+    konj = KT.baue(alle)
     schlank = ('typ', 'G', 'A', 'W', 'fquelle', 'zipf', 'gruppe', 'geschwister', 'platz', 'stufe')
     # Felder, die nur beim Bauen gebraucht werden, bleiben draußen: kleinere Datei auf dem Handy.
     alle_app = [{k: v for k, v in a.items() if k not in schlank or (k == 'geschwister' and a['typ'] == 'form')} for a in alle]
@@ -885,6 +905,7 @@ def main():
             'pakete': PAKETE,
             'arten': ['vokabeln', 'wendungen', 'saetze', 'grammatik', 'formen'],
             'formtabellen': formtabellen,
+            'konj': konj,
             'aufgaben': alle_app,
         }, fh, ensure_ascii=False, separators=(',', ':'))
 
