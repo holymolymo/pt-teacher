@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var DATEN = 'daten/trainer.json?v=20261224a';
+  var DATEN = 'daten/trainer.json?v=20261226a';
   /** Neuer Chat in Claude mit fertigem Text. Dort greift die Fähigkeit „portugiesisch“ und legt Karten direkt an. */
   function wuensche(t) { window.open('https://claude.ai/new?q=' + encodeURIComponent('Portugiesisch: ' + t), '_blank', 'noopener'); }
   var PAKET = 12;
@@ -109,6 +109,7 @@
     el.weiterKnopf.addEventListener('click', function () { if (el.weiterKnopf.dataset.regel) return gehe('block/' + runde.g); starteRunde(runde); });
     el.fertigKnopf.addEventListener('click', weg);
     el.karte.addEventListener('click', function () { if (hoert && !gezeigt) textZeigen(); });
+    [el.frage, el.antwort, el.beispiel].forEach(function (e) { e.addEventListener('click', wortTipp); });
     el.beispiel.addEventListener('click', function () { if (aktuell && aktuell.aufgabe.bsp) sprich(ohneKlammern(aktuell.aufgabe.bsp)); });
     el.zurueck.addEventListener('click', zurueck);
     el.merkKnopf.addEventListener('click', merkAuf);
@@ -182,6 +183,7 @@
         if (k && k.neu) { vereine(k.daten); if (!uebt()) route(); }
       });
       // Der Abgleich des Lernstands hat Zeit, bis die Seite steht.
+      spaeter(ladeWoerter);
       spaeter(function () {
         PTVokabelSync.reicheStandNach(daten.aufgaben);
         PTVokabelSync.hole().then(function (r) { if (r && r.uebernommen && !uebt()) route(); });
@@ -519,7 +521,10 @@
   }
   function regelBlatt() {
     var r = aktuell && regelVon(aktuell.aufgabe.g); if (!r) return;
-    text(el.blattTitel, r.titel); schreibeRegel(el.blattRegel, r); el.blatt.firstElementChild.scrollTop = 0; zeig(el.blatt, true);
+    text(el.blattTitel, r.titel); schreibeRegel(el.blattRegel, r); blattAuf();
+  }
+  function blattAuf() {
+    zeig(el.blatt, true); el.blatt.firstElementChild.scrollTop = 0;
     try { history.pushState({ blatt: 1 }, '', location.hash); } catch (e) {}
   }
 
@@ -722,7 +727,7 @@
     text(el.zaehler, aktuell.nochmal ? (neu ? 'Dazu' : 'Nochmal') : (beantwortet + 1) + ' / ' + alle);
     el.balken.firstElementChild.style.width = Math.round(beantwortet / Math.max(1, alle) * 100) + '%';
 
-    [el.antwort, el.notiz, el.beispiel, el.noten, el.tippfehlerKnopf, el.andersKnopf, el.quatschKnopf, el.hilf, el.eingabe, el.optionen, el.weissNicht, el.urteil, el.weiterGeht, el.konj, el.merkZeile]
+    [el.antwort, el.notiz, el.beispiel, el.noten, el.tippfehlerKnopf, el.andersKnopf, el.quatschKnopf, el.hilf, el.eingabe, el.optionen, el.weissNicht, el.urteil, el.weiterGeht, el.konj, el.merkZeile, el.wortHinweis]
       .forEach(function (e) { zeig(e, false); });
     zeig(el.zeigenKnopf, ri !== 'wahl');
     zeig(el.bekanntKnopf, neu && istKarte(a));
@@ -865,7 +870,7 @@
     vorlesen();
   }
   function vorlesen() {
-    tonAktualisieren(); merkZeigen();
+    tonAktualisieren(); merkZeigen(); tippbar();
     if (window.PTVorlesen && PTVorlesen.optionen().automatisch) PTVorlesen.sprich(tonText(), { nurNachGeste: true });
   }
 
@@ -944,6 +949,196 @@
   }
   /** „ir: eu fui, tu foste …“ steht schon in der Tabelle. */
   function notizVon(a) { return a.notiz && /^[^ ]+: eu /.test(a.notiz) && konjVon(a) ? '' : a.notiz || ''; }
+
+  // ------------------------------------------------------------------ Wort antippen und erklärt bekommen
+
+  /**
+   * W.w: { wort: [Bedeutung, Erklärung, Grundform, 1 = nie als Verb deuten, 2 = nur Zusatz zur Verbform] }, W.v: { verb: [Bedeutung, Formen] }.
+   * Gruppen 0 bis 3 wie ZEITEN, dazu 4 seja, 5 fosse, 6 for, 7 irmos, 8 feito, 9 fazendo, 10 será, -1 Grundform.
+   */
+  var W = null, wIndex = null, WORT = /[a-zà-ÿ]+(?:-[a-zà-ÿ]+)*/gi, WORT_KEY = 'pt_wort_tipp', wortDa = null;
+  var GRUPPE = { 0: 'Gegenwart', 1: 'Vergangenheit', 2: 'Erzählvergangenheit', 3: 'würde-Form', 4: 'Möglichkeitsform', 5: 'Möglichkeitsform, nur vorgestellt', 6: 'Möglichkeitsform für die Zukunft', 7: 'Grundform mit Person', 10: 'Zukunft' };
+  var WOZU = {
+    1: 'Etwas ist passiert und vorbei.', 2: 'So beschreibst du, wie es früher war oder was gerade los war.', 3: 'So sagst du, was wäre oder was du tun würdest.',
+    4: 'Diese Form steht nach talvez, oxalá und embora. Nach que steht sie, wenn du etwas willst, wünschst oder bezweifelst.',
+    5: 'Diese Form steht nach se, wenn du dir etwas nur vorstellst, so wie „wenn ich wäre“.',
+    6: 'Diese Form steht nach quando, se und assim que, wenn es um die Zukunft geht.',
+    7: 'Das ist die Grundform mit einer Endung für die Person. Sie steht nach Wörtern wie para, sem oder antes de.',
+    10: 'Im Alltag sagt man meist vou mit der Grundform.'
+  };
+  var AUSLOESER = { 4: /^(talvez|oxalá|embora|caso|que)$/, 5: /^(se|que|talvez|oxalá|embora)$/, 6: /^(quando|se|que|enquanto|quem|onde|como)$/, 7: /^(para|de|sem|por|até|ao)$/ };
+  var EIGEN = /^(ser|estar|ir|saber|querer|haver|dar)$/, PRONOMEN = { me: 'mich oder mir', te: 'dich oder dir', se: 'sich', nos: 'uns', vos: 'euch', lhe: 'ihm, ihr oder Ihnen', lhes: 'ihnen',
+    o: 'ihn oder es', a: 'sie', os: 'sie (mehrere)', as: 'sie (mehrere)', lo: 'ihn oder es', la: 'sie', los: 'sie (mehrere)', las: 'sie (mehrere)', no: 'ihn oder es', na: 'sie' };
+  var ANHANG = /-(me|te|se|lhe|nos|vos|lhes|lo|la|los|las|no|na|o|a|os|as)$/, SICH = ['me', 'te', 'se', 'nos', 'se'];
+
+  function ladeWoerter() {
+    fetch(DATEN.replace('trainer.json', 'woerter.json')).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { W = d; spaeter(function () { baueIndex(); if (gezeigt) tippbar(); }); }).catch(function () {});
+  }
+  function reiheVon(v, g) {
+    var K = basis.konj[v], M = W.v[v] && W.v[v][1];
+    if (g < 4 && K) return K[g] || null;
+    return M && M[g] ? M[g].split(' ').map(function (f) { return f === '-' ? '' : f; }) : null;
+  }
+  function baueIndex() {
+    if (wIndex) return;
+    wIndex = Object.create(null);
+    Object.keys(W.v).forEach(function (v) {
+      if (/-se$/.test(v)) return;
+      function rein(f, g, p) { if (f) (wIndex[f] = wIndex[f] || []).push({ v: v, g: g, p: p }); }
+      rein(v, -1, 0);
+      for (var g = 0; g <= 10; g++) (reiheVon(v, g) || []).forEach(function (f, p) { rein(f, g, p); });
+    });
+  }
+  /** Verbformen zu einem Wort, auch mit angehängtem me, te, se, o, a: { l: Treffer, pron, form } */
+  function verbformen(w) {
+    if (wIndex[w]) return { l: wIndex[w], pron: '', form: w };
+    var m = w.match(ANHANG); if (!m) return null;
+    var r = w.slice(0, m.index), end = { 'á': 'a', 'ê': 'e' }[r.slice(-1)];
+    // levantamo-nos verliert das s, vê-lo und fazê-lo verlieren das r.
+    var k = /^l[oa]/.test(m[1]) ? [end ? r.slice(0, -1) + end + 'r' : r + 'r', r + 's', r + 'z'] : m[1] === 'nos' ? [r + 's', r] : [r];
+    for (var i = 0; i < k.length; i++) if (wIndex[k[i]]) return { l: wIndex[k[i]], pron: m[1], form: k[i] };
+    return null;
+  }
+  function eintragVon(w) {
+    if (Object.prototype.hasOwnProperty.call(W.w, w)) return W.w[w];
+    // Karten aus dem Chat bringen Wörter mit, die beim Bau noch fehlten.
+    var b = nachPt[w] || nachPt['o ' + w] || nachPt['a ' + w];
+    if (b && b.pt.indexOf(' / ') < 0 && (!wIndex[w] || wIndex[w][0].g < 0)) return [b.de, b.notiz || ''];
+    var k = /s$/.test(w) ? [[w.slice(0, -1), 'Mehrzahl']] : /a$/.test(w) ? [[w.slice(0, -1) + 'o', 'Weibliche Form']] : [];
+    if (k.length && !wIndex[w] && Object.prototype.hasOwnProperty.call(W.w, k[0][0])) return [k[0][1] + ' von ' + k[0][0] + ': ' + W.w[k[0][0]][0]];
+    return null;
+  }
+
+  /** Bewertet, welche Verbform im Satz gemeint ist, und fasst je Verb zusammen. */
+  function verbDeuten(w, ws, i, a) {
+    var f = verbformen(w); if (!f) return [];
+    var vor = ws[i - 1] || '', davor = ws.slice(Math.max(0, i - 4), i), kj = a.kj || (a.verb && a.zeit ? [a.verb, ZEITEN.indexOf(a.zeit)] : null) || [], je = {}, verben = [];
+    var wer = { eu: 0, tu: 1, ele: 2, ela: 2, 'você': 2, gente: 2, 'nós': 3, eles: 4, elas: 4, 'vocês': 4 }[vor];
+    f.l.forEach(function (x) {
+      var p = x.g < 0 ? 3 : x.g < 4 || x.g === 8 || x.g === 9 ? 2 : x.g === 6 || x.g === 7 ? 0 : 1, wegen = '';
+      if (String(kj[0]).replace(/-se$/, '') === x.v) p += 5 + (kj[1] === x.g ? 3 : 0);
+      // „Se fosse a Lisboa“ ist ir, „se fosse fácil“ ist ser.
+      if (x.v === 'ser') p += 0.5; else if (x.v === 'ir' && /^(ao|aos|à|às|para|a)$/.test(ws[i + 1] || '')) p += 2;
+      if (wer != null && x.g >= 0 && x.g < 8) p += wer === x.p ? 3 : -3;
+      if (AUSLOESER[x.g]) {
+        var t = davor.filter(function (y) { return AUSLOESER[x.g].test(y); }).pop();
+        if (t && (x.g !== 7 || t === vor)) { wegen = t; p += t === 'que' ? 2 : 4; }
+      }
+      var e = { v: x.v, g: x.g, p: p, wegen: wegen, personen: [x.p], pron: f.pron, form: f.form }, alt = je[x.v];
+      if (!alt) { je[x.v] = e; verben.push(x.v); }
+      else if (alt.g === x.g && alt.p === p) alt.personen.push(x.p);
+      else if (p > alt.p) je[x.v] = e;
+      else if (p === alt.p) (alt.auch = alt.auch || []).push(x.g);
+    });
+    var l = verben.map(function (v) { return je[v]; }).sort(function (x, y) { return y.p - x.p; });
+    l = l.filter(function (x) { return x.p >= l[0].p - 1; }).slice(0, 2);
+    l.forEach(function (x) {
+      // „lembro-me“ und „não me lembro“ gehören zu lembrar-se.
+      var pr = x.pron || (/^(me|te|nos)$/.test(vor) || (vor === 'se' && i > 1 && x.g !== 5 && x.g !== 6) ? vor : '');
+      x.sich = !!(pr && W.v[x.v + '-se'] && (x.g < 0 || x.g > 7 ? /^(me|te|se|nos)$/.test(pr) : x.personen.some(function (p) { return SICH[p] === pr; })));
+      x.vor = vor; x.erstes = !i; x.kj = String(kj[0]).replace(/-se$/, '') === x.v;
+    });
+    return l;
+  }
+  function absatz(t, klasse) { if (t) el.blattRegel.appendChild(neuEl('p', klasse || '', t)); }
+  function zeigeVerb(x, w, auch) {
+    var v = x.v + (x.sich ? '-se' : ''), de = (W.v[v] || W.v[x.v])[0], r = reiheVon(x.v, x.g);
+    if (x.g < 0) { absatz(de, 'wortde'); absatz(x.pron ? 'Kommt von der Grundform ' + x.v + '.' : 'Das ist die Grundform, so steht das Verb im Wörterbuch.'); }
+    else {
+      absatz((auch && x.g !== 8 ? 'Kann auch von ' + v + ' kommen' : 'Kommt von ' + v) + ': ' + de, 'wortde');
+      if (x.g === 8) absatz('Diese Form beschreibt, was mit etwas passiert ist, so wie „gemacht“ zu „machen“ gehört.');
+      else if (x.g === 9) absatz('Diese Form heißt, dass jemand gerade dabei ist. In Portugal sagt man dafür meist estar a und die Grundform.');
+      else {
+        absatz((x.pron ? x.form : w) + ' ist die Form für ' + x.personen.map(function (p) { return PERSONEN[p]; }).join(' und ') + '.');
+        absatz(WOZU[x.g]);
+        if (x.auch && x.g < 2 && x.auch.some(function (g) { return g < 2; })) absatz('In Gegenwart und Vergangenheit sieht sie gleich aus.');
+        if (x.g === 4 && x.vor === 'não' && !x.wegen) absatz('Hier steht não davor, dann ist es ein Verbot: Tu das nicht!');
+        else if (x.wegen) absatz('In diesem Satz steht sie wegen ' + x.wegen + '.');
+        else if (x.g === 4 && x.personen.indexOf(2) >= 0) absatz('Ohne so ein Wort davor ist es eine höfliche Aufforderung an eine Person, die du siezt.');
+        if (x.g === 0 && x.erstes && x.personen.indexOf(2) >= 0) absatz('Am Satzanfang kann es auch eine Aufforderung an tu sein.');
+        var ich = reiheVon(x.v, 0), sie = reiheVon(x.v, 1);
+        if (x.g === 4) absatz(EIGEN.test(x.v) || !ich || !ich[0] ? 'Die Form ist unregelmäßig. Lern sie am besten wie ein eigenes Wort.' : 'Gebildet wird sie aus der Ich-Form: eu ' + ich[0] + ', daraus ' + r[0] + '.');
+        else if ((x.g === 5 || x.g === 6) && sie && sie[4]) absatz('Gebildet wird sie aus der Vergangenheit: eles ' + sie[4] + ', daraus ' + r[0] + '.');
+        else if (x.g < 3 && x.form.charAt(0) !== x.v.charAt(0)) absatz('Sie sieht ganz anders aus als ' + x.v + '. Das ist unregelmäßig, hier hilft nur Merken.');
+      }
+    }
+    if (x.pron) absatz(x.sich ? 'Das -' + x.pron + ' gehört fest zum Verb ' + x.v + '-se.' : 'Das -' + x.pron + ' am Ende heißt ' + PRONOMEN[x.pron] + '.');
+    if (r && GRUPPE[x.g] && !auch) {
+      absatz(x.v + ', ' + GRUPPE[x.g], 'worttab');
+      var tab = neuEl('div', 'konj');
+      r.forEach(function (f, i) {
+        if (!f) return;
+        var z = neuEl('div', 'konjzeile' + (x.personen.indexOf(i) >= 0 ? ' hier' : '')); z.appendChild(neuEl('span', '', PERSONEN[i])); z.appendChild(neuEl('b', '', f)); tab.appendChild(z);
+      });
+      el.blattRegel.appendChild(tab);
+    }
+  }
+  function zeigeWort(e, auch) { absatz((auch ? 'Kann auch heißen: ' : '') + e[0], 'wortde'); absatz(e[1] && e[1].charAt(0).toUpperCase() + e[1].slice(1)); }
+
+  function wortBlatt(roh, satz, i) {
+    var w = roh.toLowerCase(), ws = woerter(satz), a = aktuell.aufgabe, e = eintragVon(w), l = verbDeuten(w, ws, i, a), vor = ws[i - 1] || '';
+    text(el.blattTitel, w); el.blattRegel.textContent = '';
+    if (e && e[3] === 2) { if (l.length) { zeigeVerb(l[0], w); absatz(e[1]); } else zeigeWort(e); }
+    else if (e && l.length && l[0].g < 0 && !l[0].pron) { zeigeWort(e); absatz('Das ist die Grundform, so steht das Verb im Wörterbuch.'); }
+    else wortOderVerb();
+    function wortOderVerb() {
+      if (e && e[3] && !/^(eu|tu|ele|ela|não)$/.test(vor)) l = [];
+      if (e && l.length && l[0].g !== 8 && VOR_NOMEN.test(vor)) l = [];
+      if (e && l.length && l[0].g !== 8 && (l[0].kj || VOR_VERB.test(vor))) { zeigeVerb(l[0], w); zeigeWort(e, true); }
+      else if (e) { zeigeWort(e); if (l.length) zeigeVerb(l[0], w, true); }
+      else if (l.length) l.forEach(function (x, n) {
+        if (n && x.g === l[0].g) absatz('Genauso sieht die Form von ' + x.v + ' aus: ' + W.v[x.v][0] + '.'); else zeigeVerb(x, w, n > 0);
+      });
+      else {
+        absatz('Dieses Wort kenne ich noch nicht.', 'wortde'); absatz('Speichere es als Notiz oder frag mich im Chat, dann erkläre ich es dir.');
+        var m = neuEl('button', 'knopf neben', 'Als Notiz speichern'); m.type = 'button';
+        m.addEventListener('click', function () {
+          el.blattZu.click(); var alt = merkHat(merkFuer.id); merkAuf();
+          el.merkText.value = (alt ? alt + '\n' : '') + 'Bitte erklären: ' + w; merkSichern();
+        });
+        el.blattRegel.appendChild(m);
+      }
+      }
+    if (window.PTVorlesen) {
+      var h = neuEl('div', 'worthoeren');
+      [['Wort hören', w], ['Satz hören', satz]].forEach(function (x, n) {
+        if (n && ws.length < 2) return;
+        var b = neuEl('button', 'knopf neben', x[0]); b.type = 'button'; b.addEventListener('click', function () { sprich(x[1]); }); h.appendChild(b);
+      });
+      el.blattRegel.appendChild(h);
+    }
+    lokal(WORT_KEY, String((+lokal(WORT_KEY) || 0) + 1)); zeig(el.wortHinweis, false);
+    blattAuf();
+  }
+  function wortTipp(e) {
+    var s = e.target.closest && e.target.closest('.w'); if (!s || !gezeigt || !aktuell) return;
+    e.stopImmediatePropagation(); wortBlatt(s.textContent, s.dataset.satz, +s.dataset.nr);
+  }
+  /** Nach dem Aufdecken wird jedes portugiesische Wort antippbar, das die App erklären kann. */
+  function tippbar() {
+    if (!W || !aktuell || !gezeigt) return;
+    baueIndex();
+    var ri = aktuell.richtung, chat = aktuell.aufgabe.paket === 'chat' || aktuell.aufgabe.neuerText, n = 0;
+    var ziele = ri === 'de_pt' || ri === 'reihe' || ri === 'tippen' ? [el.antwort] : [el.frage];
+    ziele.concat(el.beispiel).forEach(function (z) {
+      if (z.classList.contains('versteckt') || z.querySelector('.w')) return;
+      var knoten = [], satz = '';
+      (function lauf(k) { Array.prototype.forEach.call(k.childNodes, function (x) { if (x.nodeType === 3) { knoten.push(x); satz += x.data; } else if (x.nodeName !== 'SMALL') lauf(x); }); })(z);
+      var nr = 0;
+      knoten.forEach(function (k) {
+        var t = k.data, stueck = document.createDocumentFragment(), ab = 0, m; WORT.lastIndex = 0;
+        while ((m = WORT.exec(t))) {
+          var w = m[0].toLowerCase(), i = nr++;
+          if (!chat && !eintragVon(w) && !verbformen(w)) continue;
+          stueck.appendChild(document.createTextNode(t.slice(ab, m.index)));
+          var s = neuEl('span', 'w', m[0]); s.dataset.nr = i; s.dataset.satz = satz; stueck.appendChild(s); ab = m.index + m[0].length; n++;
+        }
+        stueck.appendChild(document.createTextNode(t.slice(ab))); k.parentNode.replaceChild(stueck, k);
+      });
+    });
+    zeig(el.wortHinweis, n > 0 && (+lokal(WORT_KEY) || 0) < 2);
+  }
 
   // ------------------------------------------------------------------ Eigene Notiz an einer Karte
 

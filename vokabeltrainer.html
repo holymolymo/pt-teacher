@@ -149,6 +149,10 @@
   .merk { margin-top: 12px; } .merk textarea { display: block; width: 100%; min-height: 84px; font: inherit; font-size: 16px; line-height: 1.45; padding: 12px 14px; border-radius: 12px; border: 2px solid #2c4133; background: #16221a; color: #ecefea; resize: vertical; }
   .merk textarea:focus { outline: none; border-color: #5fa86b; } .merk small { display: block; font-size: 12.5px; color: #9da89f; line-height: 1.45; margin: 7px 2px 0; }
   .merkzeile { display: block; width: 100%; border: 0; border-left: 3px solid #d9a648; border-radius: 0 12px 12px 0; background: #1a251e; color: #ecefea; font: inherit; font-size: 14px; line-height: 1.5; text-align: left; padding: 11px 14px; margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; }
+  .w { cursor: pointer; text-decoration: underline dotted rgba(180,191,183,.5); text-decoration-thickness: 1.5px; text-underline-offset: 5px; -webkit-tap-highlight-color: rgba(95,168,107,.35); }
+  .worthinweis { font-size: 12.5px; color: #9da89f; text-align: center; line-height: 1.45; margin: 9px 8px 0; }
+  .regel .wortde { font-size: 17px; font-weight: 700; color: #ecefea; line-height: 1.4; } .regel p + .wortde { margin-top: 18px; } .regel .worttab { font-size: 12.5px; color: #9da89f; margin: 16px 0 0; }
+  .worthoeren { display: flex; gap: 9px; margin-top: 8px; }
   .noten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
   .note { border: 0; border-radius: 12px; padding: 14px 6px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; color: #0d1410; line-height: 1.25; }
   .note small { display: block; font-size: 11.5px; font-weight: 600; margin-top: 2px; }
@@ -162,13 +166,13 @@
   .schluss h2 { font-size: 20px; font-weight: 800; margin: 6px 0; }
   .schluss p { font-size: 14px; color: #b4bfb7; line-height: 1.6; margin-bottom: 18px; }
 </style>
-<link rel="stylesheet" href="css/app-shell.css?v=20261224a">
+<link rel="stylesheet" href="css/app-shell.css?v=20261226a">
 <script>
   /* Die Aufgabendatei braucht keines der Skripte, also wird sie sofort
      angefordert statt erst nach ihnen. Gemessen auf der echten Seite sparte
      das rund 450 Millisekunden beim kalten Start.
      KEIN link rel=preload: das lädt die Datei in Chrome zweimal. */
-  window.__ptDaten = fetch('daten/trainer.json?v=20261224a').then(function (r) {
+  window.__ptDaten = fetch('daten/trainer.json?v=20261226a').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   });
@@ -254,6 +258,7 @@
       <div class="hilf versteckt" id="hilf"></div>
       <div class="antwort versteckt" id="antwort"></div>
     </div>
+    <p class="worthinweis versteckt" id="wortHinweis">Tippe auf ein portugiesisches Wort, dann siehst du, was es heißt und woher es kommt.</p>
     <div class="optionen versteckt" id="optionen"></div>
     <div class="fuss versteckt" id="weissNicht" style="margin-top:4px"><button class="leise" type="button">Weiß ich nicht</button></div>
     <input class="eingabe versteckt" id="eingabe" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="done">
@@ -295,12 +300,12 @@
 </div>
 <div class="blatt versteckt" id="blatt" role="dialog" aria-modal="true"><div><h2 id="blattTitel"></h2><div class="regel" id="blattRegel"></div><button class="knopf haupt" id="blattZu" style="margin-top:16px">Weiter üben</button></div></div>
 
-<script src="js/progress.js?v=20261224a"></script>
-<script src="js/vorlesen.js?v=20261224a"></script>
-<script src="js/grammatik-regeln.js?v=20261224a"></script>
-<script src="js/srs.js?v=20261224a"></script>
-<script src="js/vokabel-sync.js?v=20261224a"></script>
-<script src="js/vokabeltrainer.js?v=20261224a"></script>
-<script src="js/app-shell.js?v=20261224a"></script>
+<script src="js/progress.js?v=20261226a"></script>
+<script src="js/vorlesen.js?v=20261226a"></script>
+<script src="js/grammatik-regeln.js?v=20261226a"></script>
+<script src="js/srs.js?v=20261226a"></script>
+<script src="js/vokabel-sync.js?v=20261226a"></script>
+<script src="js/vokabeltrainer.js?v=20261226a"></script>
+<script src="js/app-shell.js?v=20261226a"></script>
 </body>
 </html>
